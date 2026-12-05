@@ -19,15 +19,19 @@
 #include <QVBoxLayout>
 
 #include "DiagnosticDialog.h"
+#include "SoundPanel.h"
 #include "SurfaceView.h"
 #include "Translation.h"
 #include "Updater.h"
+#include "audio/Engine.h"
 #include "core/Languages.h"
 #include "core/UpdateInfo.h"
 #include "core/Version.h"
 #include "device/MiniLabDevice.h"
+#include "audio/Sounds.h"
 #include "device/OledText.h"
 
+using rt::audio::Engine;
 using rt::device::MiniLabDevice;
 
 namespace {
@@ -49,6 +53,7 @@ const char* kTranslating = "https://github.com/Luigi084/Ritournelle/blob/main/do
 
 MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     m_device = new MiniLabDevice(this);
+    m_engine = new Engine(this);
     m_updater = new Updater(this, [] { return true; });
     m_home = new QTimer(this);
     m_home->setSingleShot(true);
@@ -84,6 +89,9 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     bl->addWidget(m_reconnect, 0, Qt::AlignVCenter);
     lay->addWidget(banner);
 
+    m_sounds = new SoundPanel(m_engine);
+    lay->addWidget(m_sounds, 0);
+
     m_surface = new SurfaceView;
     lay->addWidget(m_surface, 1);
 
@@ -103,6 +111,8 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
             m_problem.clear();
             lightPads();
             showHome();
+        } else {
+            m_engine->allNotesOff();   // a note held while the cable was pulled would sound for ever
         }
         if (m_diagnostic) m_diagnostic->note(on ? QStringLiteral("Connected: %1").arg(m_device->inputPortName()) : QStringLiteral("Disconnected"));
         refreshStatus();
@@ -111,33 +121,55 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     connect(m_device, &MiniLabDevice::wrongModeChanged, this, &MainWindow::refreshStatus);
     connect(m_device, &MiniLabDevice::problem, this, &MainWindow::showProblem);
     connect(m_device, &MiniLabDevice::padChanged, this, [this](int pad, int velocity) {
+        m_engine->pad(pad, velocity);
         m_surface->setPad(pad, velocity);
         m_device->setPadColor(pad, velocity ? QColor(Qt::white) : padColor(pad));
         if (velocity) {
-            sendDisplay(oled(QT_TR_NOOP("Pad %1")).arg(pad + 1), oled(QT_TR_NOOP("Velocity %1")).arg(velocity));
+            sendDisplay(SoundPanel::drumName(rt::audio::padDrumNote(pad), true), oled(QT_TR_NOOP("Pad %1, velocity %2")).arg(pad + 1).arg(velocity));
             showBriefly();
         }
     });
+    connect(m_device, &MiniLabDevice::padBankChanged, this, [this](int bank) {
+        sendDisplay(oled(QT_TR_NOOP("Pads")), bank == 0 ? oled(QT_TR_NOOP("Bank A: basic kit")) : oled(QT_TR_NOOP("Bank B: extra drums")));
+        showBriefly();
+    });
     connect(m_device, &MiniLabDevice::knobChanged, this, [this](int knob, int value, int) {
         m_surface->setKnob(knob, value);
-        const QString l1 = oled(QT_TR_NOOP("Knob %1")).arg(knob + 1);
-        m_device->showValue(false, value, l1, QString::number(value));
-        m_surface->setDisplayText(QString::fromStdString(rt::device::toOledAscii(l1.toStdString())), QString::number(value));
-        showBriefly();
+        // Knob 1: volume of the keys, knob 2: their pan; the others are free for now.
+        QString l1;
+        if (knob == 0 || knob == 1) {
+            const Engine::Level level = knob == 0 ? Engine::KeysVolume : Engine::KeysPan;
+            m_engine->setLevel(level, value);
+            l1 = SoundPanel::levelName(level, true);
+        } else {
+            l1 = oled(QT_TR_NOOP("Knob %1")).arg(knob + 1);
+        }
+        showValue(false, value, l1);
     });
     connect(m_device, &MiniLabDevice::faderChanged, this, [this](int fader, int value) {
         m_surface->setFader(fader, value);
-        const QString l1 = oled(QT_TR_NOOP("Fader %1")).arg(fader + 1);
-        m_device->showValue(true, value, l1, QString::number(value));
-        m_surface->setDisplayText(QString::fromStdString(rt::device::toOledAscii(l1.toStdString())), QString::number(value));
-        showBriefly();
+        // Faders 1-4: master volume, reverb, chorus, drums.
+        static const Engine::Level levels[4] = {Engine::Master, Engine::Reverb, Engine::Chorus, Engine::Drums};
+        if (fader >= 0 && fader < 4) {
+            m_engine->setLevel(levels[fader], value);
+            showValue(true, value, SoundPanel::levelName(levels[fader], true));
+        } else {
+            showValue(true, value, oled(QT_TR_NOOP("Fader %1")).arg(fader + 1));
+        }
     });
     connect(m_device, &MiniLabDevice::encoderTurned, this, [this](int steps) {
         m_surface->encoderTurned(steps);
-        sendDisplay(QStringLiteral("Ritournelle"), oled(QT_TR_NOOP("Sound library: soon")));
-        showBriefly();
+        if (m_engine->sounds().empty()) {
+            sendDisplay(QStringLiteral("Ritournelle"), oled(QT_TR_NOOP("No sounds")));
+            showBriefly();
+            return;
+        }
+        m_engine->step(steps);   // the display follows (soundChanged)
     });
-    connect(m_device, &MiniLabDevice::encoderClicked, m_surface, &SurfaceView::setEncoderPressed);
+    connect(m_device, &MiniLabDevice::encoderClicked, this, [this](bool down) {
+        m_surface->setEncoderPressed(down);
+        if (down) m_engine->nextCategory();
+    });
     connect(m_device, &MiniLabDevice::buttonChanged, this, [this](int button, bool down) {
         if (!down) return;
         const QString name = transportName(button);
@@ -145,18 +177,30 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
         sendDisplay(QStringLiteral("Ritournelle"), name);
         showBriefly();
     });
-    connect(m_device, &MiniLabDevice::noteChanged, this, [this](int note, int velocity, int) { m_surface->setNote(note, velocity); });
-    connect(m_device, &MiniLabDevice::pitchBendChanged, m_surface, &SurfaceView::setPitchBend);
+    connect(m_device, &MiniLabDevice::noteChanged, this, [this](int note, int velocity, int channel) {
+        if (channel == 10) return;   // pads outside the 16 known (decoded as padChanged)
+        m_engine->keyNote(note, velocity);
+        m_surface->setNote(note, velocity);
+    });
+    connect(m_device, &MiniLabDevice::pitchBendChanged, this, [this](int value) {
+        m_engine->pitchBend(value);
+        m_surface->setPitchBend(value);
+    });
     connect(m_device, &MiniLabDevice::controlChanged, this, [this](int, int cc, int value) {
+        m_engine->control(cc, value);
         if (cc == 1) m_surface->setModulation(value);
         else if (cc == 64) m_surface->setSustain(value >= 64);
     });
+
+    // Sounds -> display of the MiniLab: the sound chosen stays shown (it is the home screen).
+    connect(m_engine, &Engine::soundChanged, this, [this] { showHome(); });
+    connect(m_engine, &Engine::stateChanged, this, [this] { showHome(); });
     connect(m_device, &MiniLabDevice::midiLogged, this, [this](bool in, const QByteArray& bytes, const QString& meaning) {
         if (m_diagnostic) m_diagnostic->log(in, bytes, meaning);
     });
 
     retranslate();
-    resize(1100, 720);
+    resize(1100, 820);
 }
 
 MainWindow::~MainWindow() {
@@ -164,9 +208,15 @@ MainWindow::~MainWindow() {
     m_device->disconnect(this);
     delete m_device;
     m_device = nullptr;
+    // Then the sound stops before the widgets that show it go.
+    m_engine->disconnect(this);
+    m_engine->disconnect(m_sounds);
+    delete m_engine;
+    m_engine = nullptr;
 }
 
 void MainWindow::startDevice() {
+    m_engine->start();
     m_device->start();
     refreshStatus();
     if (MiniLabDevice::compiledBackends().isEmpty()) showProblem(QStringLiteral("No MIDI system available"));
@@ -228,8 +278,9 @@ void MainWindow::retranslate() {
     m_title->setText(QStringLiteral("Ritournelle"));
     m_reconnect->setText(tr("Reconnect"));
     m_reconnect->setToolTip(tr("Closes the connection to the keyboard and searches for it again."));
-    m_hint->setText(tr("This first version shows your MiniLab 3 live and drives its display and pads. "
-                       "Sounds, looper and recording come in the next versions."));
+    m_hint->setText(tr("Main encoder: turn to change the sound, press for the next family. Pads: drums. "
+                       "Faders: volume, reverb, chorus, drums. Knobs 1 and 2: volume and pan of the keys. "
+                       "Looper and recording come in the next versions."));
     m_fileMenu->setTitle(tr("&File"));
     m_quit->setText(tr("&Quit"));
     m_keyboardMenu->setTitle(tr("&Keyboard"));
@@ -291,7 +342,23 @@ void MainWindow::sendDisplay(const QString& line1, const QString& line2) {
 
 void MainWindow::showHome() {
     m_home->stop();
-    sendDisplay(QStringLiteral("Ritournelle"), oled(QT_TR_NOOP("Ready to play")));
+    const auto& sounds = m_engine->sounds();
+    const int i = m_engine->currentSound();
+    if (i >= 0 && i < static_cast<int>(sounds.size())) {
+        // Family and number on the first line, the name of the sound on the second.
+        sendDisplay(QStringLiteral("%1 %2").arg(SoundPanel::familyName(sounds[i].category(), true)).arg(i + 1),
+                    QString::fromStdString(sounds[i].name));
+        return;
+    }
+    sendDisplay(QStringLiteral("Ritournelle"), m_engine->state() == Engine::State::Ready || m_engine->state() == Engine::State::Off
+                                                   ? oled(QT_TR_NOOP("Ready to play"))
+                                                   : oled(QT_TR_NOOP("No sound output")));
+}
+
+void MainWindow::showValue(bool fader, int value, const QString& line1) {
+    m_device->showValue(fader, value, line1, QString::number(value));
+    m_surface->setDisplayText(QString::fromStdString(rt::device::toOledAscii(line1.toStdString())), QString::number(value));
+    showBriefly();
 }
 
 void MainWindow::showBriefly() { m_home->start(); }
@@ -337,7 +404,8 @@ void MainWindow::about() {
     box.setText(QStringLiteral("<h3>Ritournelle %1</h3>").arg(QStringLiteral(RITOURNELLE_VERSION_LABEL)) +
                 tr("<p>Free software for the Arturia MiniLab 3: sounds, looper and recording.</p>"
                    "<p>Licence: GNU GPL version 3 or later. Source code and downloads: %1</p>"
-                   "<p>Uses Qt (LGPL), labsupport by Simon Peter (BSD-2-Clause) and RtMidi by Gary P. Scavone (MIT-like licence). "
+                   "<p>Uses Qt (LGPL), FluidSynth (LGPL), labsupport by Simon Peter (BSD-2-Clause), RtMidi and RtAudio by "
+                   "Gary P. Scavone (MIT-like licence), and the GeneralUser GS sounds by S. Christian Collins. "
                    "MiniLab is a trademark of Arturia; Ritournelle is not affiliated with Arturia.</p>")
                     .arg(QStringLiteral("<a href=\"%1\">%1</a>").arg(QString::fromLatin1(rt::core::kWebsite))));
     QPushButton* close = box.addButton(tr("Close"), QMessageBox::AcceptRole);

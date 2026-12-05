@@ -1,0 +1,308 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+#include "Engine.h"
+
+#include <QCoreApplication>
+#include <QDir>
+#include <QFile>
+#include <QFileInfo>
+#include <QMetaObject>
+#include <QSettings>
+#include <algorithm>
+#include <cstring>
+
+#include "audio/AudioOutput.h"
+#include "audio/Synth.h"
+
+namespace rt::audio {
+namespace {
+
+constexpr int kKeys = 0;     // MIDI channel 1
+constexpr int kDrums = 9;    // MIDI channel 10
+constexpr int kRetryMs = 3000;
+const char* kBankFile = "GeneralUser-GS.sf2";
+
+const std::vector<Sound>& none() {
+    static const std::vector<Sound> empty;
+    return empty;
+}
+
+// A file, or the best .sf2 of a folder (GeneralUser GS first).
+QString bankIn(const QString& path) {
+    const QFileInfo fi(path);
+    if (fi.isFile()) return fi.absoluteFilePath();
+    if (!fi.isDir()) return QString();
+    const QDir dir(path);
+    if (dir.exists(QString::fromLatin1(kBankFile))) return dir.absoluteFilePath(QString::fromLatin1(kBankFile));
+    const QStringList sf2 = dir.entryList({QStringLiteral("*.sf2"), QStringLiteral("*.SF2")}, QDir::Files, QDir::Name);
+    return sf2.isEmpty() ? QString() : dir.absoluteFilePath(sf2.first());
+}
+
+} // namespace
+
+Engine::Engine(QObject* parent) : QObject(parent) {
+    m_retry.setSingleShot(true);
+    m_retry.setInterval(kRetryMs);
+    connect(&m_retry, &QTimer::timeout, this, &Engine::openOutput);
+    QSettings s;
+    s.beginGroup(QStringLiteral("sound"));
+    static const char* keys[LevelCount] = {"master", "reverb", "chorus", "drums", "keysVolume", "keysPan"};
+    for (int i = 0; i < LevelCount; ++i)
+        m_levels[i] = std::clamp(s.value(QString::fromLatin1(keys[i]), m_levels[i]).toInt(), 0, 127);
+}
+
+Engine::~Engine() {
+    // The audio thread stops before the synthesizer it reads goes away.
+    m_live.store(nullptr);
+    m_output.reset();
+    m_synth.reset();
+}
+
+QStringList Engine::bankCandidates() {
+    QStringList out;
+    const QString env = qEnvironmentVariable("RITOURNELLE_SOUNDS");
+    if (!env.isEmpty()) out << env;
+    const QString app = QCoreApplication::applicationDirPath();
+    out << app + QStringLiteral("/sounds")                          // Windows, and the build folders
+        << app + QStringLiteral("/../share/ritournelle/sounds")     // AppImage, Linux installation
+        << app + QStringLiteral("/../Resources/sounds");            // macOS application bundle
+#if defined(Q_OS_LINUX)
+    // Banks of the distribution, if Ritournelle's own is missing.
+    out << QStringLiteral("/usr/share/ritournelle/sounds") << QStringLiteral("/usr/share/soundfonts/default.sf2")
+        << QStringLiteral("/usr/share/soundfonts/FluidR3_GM.sf2") << QStringLiteral("/usr/share/sounds/sf2/FluidR3_GM.sf2")
+        << QStringLiteral("/usr/share/sounds/sf2/default-GM.sf2");
+#endif
+    return out;
+}
+
+QString Engine::findBank() {
+    for (const QString& c : bankCandidates()) {
+        const QString f = bankIn(c);
+        if (!f.isEmpty()) return QDir::cleanPath(f);
+    }
+    return QString();
+}
+
+QStringList Engine::compiledAudioSystems() {
+    QStringList out;
+    for (const std::string& a : AudioOutput::compiledApis()) out << QString::fromStdString(a);
+    return out;
+}
+
+const std::vector<Sound>& Engine::sounds() const { return m_synth && m_synth->loaded() ? m_synth->sounds() : none(); }
+const std::vector<Sound>& Engine::drumKits() const { return m_synth && m_synth->loaded() ? m_synth->drumKits() : none(); }
+
+QString Engine::deviceName() const { return m_output ? QString::fromStdString(m_output->deviceName()) : QString(); }
+QString Engine::apiName() const { return m_output ? QString::fromStdString(m_output->apiName()) : QString(); }
+unsigned Engine::sampleRate() const { return m_output && m_output->isOpen() ? m_output->sampleRate() : 0; }
+double Engine::latencyMs() const { return m_output ? m_output->latencyMs() : 0.0; }
+
+void Engine::setState(State s, const QString& detail) {
+    if (s == m_state && detail == m_detail) return;   // the same failure again at each retry: said once
+    m_detail = detail;
+    m_state = s;
+    emit stateChanged(s);
+}
+
+void Engine::start() {
+    m_bankPath = findBank();
+    if (m_bankPath.isEmpty()) {
+        setState(State::NoBank);
+        return;
+    }
+    openOutput();
+}
+
+void Engine::openOutput() {
+    // No stream runs here (first start, or after a failure that closed it): the audio thread will see no
+    // synthesizer until the end, so the synthesizer can be made again safely.
+    if (m_output) m_output->close();
+    m_live.store(nullptr, std::memory_order_release);
+    if (!m_output) {
+        m_output = std::make_unique<AudioOutput>(
+            [this](float* out, unsigned frames) {
+                Synth* s = m_live.load(std::memory_order_acquire);
+                if (s) s->render(out, frames);
+                else std::memset(out, 0, sizeof(float) * frames * 2);
+            },
+            [this](const std::string& text) {
+                const QString t = QString::fromStdString(text);
+                QMetaObject::invokeMethod(this, [this, t] { streamProblem(t); }, Qt::QueuedConnection);
+            });
+    }
+    std::string error;
+    if (!m_output->open(error)) {
+        setState(m_output->noDevice() ? State::NoDevice : State::DeviceError, QString::fromStdString(error));
+        m_retry.start();
+        return;
+    }
+    const unsigned rate = m_output->sampleRate();
+    if (!m_synth || m_synth->sampleRate() != rate) {
+        // First start, or a device with another sample rate: the synthesizer is made for it.
+        if (!loadBank(rate)) {
+            m_output->close();
+            return;
+        }
+    }
+    applyAll();
+    m_live.store(m_synth.get(), std::memory_order_release);
+    setState(State::Ready);
+}
+
+bool Engine::loadBank(unsigned rate) {
+    auto synth = std::make_unique<Synth>(rate);
+    std::string error;
+    if (!synth->load(QFile::encodeName(m_bankPath).toStdString(), error)) {
+        setState(State::BankError, QString::fromStdString(error));
+        return false;
+    }
+    // The choices of the last session, found again by bank and program (the list may change with the bank).
+    QSettings st;
+    st.beginGroup(QStringLiteral("sound"));
+    const auto find = [](const std::vector<Sound>& list, int bank, int program) {
+        for (size_t i = 0; i < list.size(); ++i)
+            if (list[i].bank == bank && list[i].program == program) return static_cast<int>(i);
+        return list.empty() ? -1 : 0;
+    };
+    const int keep = m_sound >= 0 && m_synth ? m_sound : -1;
+    Sound wanted, wantedKit;
+    if (keep >= 0 && m_synth && keep < static_cast<int>(m_synth->sounds().size())) wanted = m_synth->sounds()[keep];
+    else {
+        wanted.bank = st.value(QStringLiteral("bank"), 0).toInt();
+        wanted.program = st.value(QStringLiteral("program"), 0).toInt();
+    }
+    if (m_kit >= 0 && m_synth && m_kit < static_cast<int>(m_synth->drumKits().size())) wantedKit = m_synth->drumKits()[m_kit];
+    else {
+        wantedKit.bank = st.value(QStringLiteral("kitBank"), 128).toInt();
+        wantedKit.program = st.value(QStringLiteral("kitProgram"), 0).toInt();
+    }
+    m_synth = std::move(synth);
+    m_sound = find(m_synth->sounds(), wanted.bank, wanted.program);
+    m_kit = find(m_synth->drumKits(), wantedKit.bank, wantedKit.program);
+    emit soundsLoaded();
+    emit soundChanged(m_sound);
+    emit kitChanged(m_kit);
+    return true;
+}
+
+void Engine::applyAll() {
+    if (!m_synth) return;
+    if (m_sound >= 0) m_synth->select(kKeys, m_synth->sounds()[m_sound]);
+    if (m_kit >= 0) m_synth->select(kDrums, m_synth->drumKits()[m_kit]);
+    for (int i = 0; i < LevelCount; ++i) setLevel(static_cast<Level>(i), m_levels[i]);
+}
+
+void Engine::streamProblem(const QString& text) {
+    // The output was lost (device unplugged, driver error): every note stops, and the default output is
+    // opened again in a moment.
+    if (m_synth) m_synth->allSoundsOff();
+    if (m_output) m_output->close();
+    setState(State::DeviceError, text);
+    m_retry.start();
+}
+
+void Engine::save() const {
+    QSettings s;
+    s.beginGroup(QStringLiteral("sound"));
+    if (m_synth && m_sound >= 0) {
+        s.setValue(QStringLiteral("bank"), m_synth->sounds()[m_sound].bank);
+        s.setValue(QStringLiteral("program"), m_synth->sounds()[m_sound].program);
+    }
+    if (m_synth && m_kit >= 0) {
+        s.setValue(QStringLiteral("kitBank"), m_synth->drumKits()[m_kit].bank);
+        s.setValue(QStringLiteral("kitProgram"), m_synth->drumKits()[m_kit].program);
+    }
+}
+
+void Engine::selectSound(int index) {
+    const auto& list = sounds();
+    if (index < 0 || index >= static_cast<int>(list.size())) return;
+    m_sound = index;
+    m_synth->select(kKeys, list[index]);
+    save();
+    emit soundChanged(index);
+}
+
+void Engine::step(int delta) {
+    const int n = static_cast<int>(sounds().size());
+    if (n == 0 || delta == 0) return;
+    selectSound(((std::max(m_sound, 0) + delta) % n + n) % n);
+}
+
+void Engine::nextCategory() {
+    const int i = nextCategoryStart(sounds(), m_sound);
+    if (i >= 0) selectSound(i);
+}
+
+void Engine::selectKit(int index) {
+    const auto& list = drumKits();
+    if (index < 0 || index >= static_cast<int>(list.size())) return;
+    m_kit = index;
+    m_synth->select(kDrums, list[index]);
+    save();
+    emit kitChanged(index);
+}
+
+void Engine::setLevel(Level l, int value) {
+    if (l < 0 || l >= LevelCount) return;
+    value = std::clamp(value, 0, 127);
+    const bool changed = m_levels[l] != value;
+    m_levels[l] = value;
+    if (m_synth) {
+        switch (l) {
+        case Master:
+            m_synth->setGain(0.9f * static_cast<float>(value) / 127.0f);
+            break;
+        case Reverb:
+            m_synth->controlChange(kKeys, 91, value);
+            m_synth->controlChange(kDrums, 91, value);
+            break;
+        case Chorus:
+            m_synth->controlChange(kKeys, 93, value);
+            break;
+        case Drums:
+            m_synth->controlChange(kDrums, 7, value);
+            break;
+        case KeysVolume:
+            m_synth->controlChange(kKeys, 7, value);
+            break;
+        case KeysPan:
+            m_synth->controlChange(kKeys, 10, value);
+            break;
+        case LevelCount:
+            break;
+        }
+    }
+    if (changed) {
+        static const char* keys[LevelCount] = {"master", "reverb", "chorus", "drums", "keysVolume", "keysPan"};
+        QSettings s;
+        s.setValue(QStringLiteral("sound/") + QString::fromLatin1(keys[l]), value);
+        emit levelChanged(l, value);
+    }
+}
+
+void Engine::keyNote(int note, int velocity) {
+    if (!m_synth) return;
+    if (velocity > 0) m_synth->noteOn(kKeys, note, velocity);
+    else m_synth->noteOff(kKeys, note);
+}
+
+void Engine::pad(int pad, int velocity) {
+    if (!m_synth) return;
+    const int note = padDrumNote(pad);
+    if (velocity > 0) m_synth->noteOn(kDrums, note, velocity);
+    else m_synth->noteOff(kDrums, note);
+}
+
+void Engine::pitchBend(int value) {
+    if (m_synth) m_synth->pitchBend(kKeys, value);
+}
+
+void Engine::control(int controller, int value) {
+    if (m_synth && (controller == 1 || controller == 64)) m_synth->controlChange(kKeys, controller, value);
+}
+
+void Engine::allNotesOff() {
+    if (m_synth) m_synth->allNotesOff();
+}
+
+} // namespace rt::audio

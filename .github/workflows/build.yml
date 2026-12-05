@@ -82,7 +82,8 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends cmake ninja-build g++ qt6-base-dev qmake6 \
-            libasound2-dev libxkbcommon-dev libgl1-mesa-dev libfontconfig-dev libx11-dev python3 \
+            libasound2-dev libpulse-dev libfluidsynth-dev pkg-config \
+            libxkbcommon-dev libgl1-mesa-dev libfontconfig-dev libx11-dev python3 \
             file patchelf desktop-file-utils
       - name: Compilation et tests
         if: ${{ needs.version.outputs.package != 'true' }}

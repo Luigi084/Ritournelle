@@ -1,0 +1,6 @@
+GeneralUser GS v2.0.3 by S. Christian Collins (licence: LICENSE.txt in this folder)
+https://github.com/mrbumpy409/GeneralUser-GS
+Commit 684543d5e5efaef08d02be50dcda8d552478fa60
+The bank itself (GeneralUser-GS.sf2, 32 319 396 bytes, SHA-256
+9575028c7a1f589f5770fccc8cff2734566af40cd26ed836944e9a5152688cfe) is not stored here: CMake downloads it from
+that commit of the GitHub repository when the project is configured, and checks its SHA-256.

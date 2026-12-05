@@ -11,9 +11,11 @@ class QMenu;
 class QPushButton;
 class QTimer;
 class DiagnosticDialog;
+class SoundPanel;
 class SurfaceView;
 class Updater;
 
+namespace rt::audio { class Engine; }
 namespace rt::device { class MiniLabDevice; }
 
 // Main window: the state of the keyboard (connected, mode to choose...), the MiniLab drawn live, and the
@@ -43,12 +45,15 @@ private:
     // English source text (the display only has ASCII).
     QString oled(const char* source) const;
     void sendDisplay(const QString& line1, const QString& line2);
-    void showHome();              // "Ritournelle / Ready to play" on the display
+    void showHome();              // the sound of the keys on the display (or "Ritournelle / Ready to play")
+    void showValue(bool fader, int value, const QString& line1);   // a level bar, then home again
     void showBriefly();           // the text just shown stays 2.5 s, then the display goes back home
     void lightPads();
     QString transportName(int button) const;
 
     rt::device::MiniLabDevice* m_device = nullptr;
+    rt::audio::Engine* m_engine = nullptr;
+    SoundPanel* m_sounds = nullptr;
     SurfaceView* m_surface = nullptr;
     Updater* m_updater = nullptr;
     QPointer<DiagnosticDialog> m_diagnostic;

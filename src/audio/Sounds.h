@@ -1,0 +1,37 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+#pragma once
+#include <string>
+#include <vector>
+
+namespace rt::audio {
+
+// One preset of a SoundFont bank: a sound to play.
+struct Sound {
+    int bank = 0;           // MIDI bank (0 = General MIDI; 128 = drum kits)
+    int program = 0;        // 0..127
+    std::string name;       // as written in the bank (ASCII, up to 20 characters)
+
+    bool isDrumKit() const { return bank >= 128; }
+    // General MIDI family: 0 = Pianos, 1 = Chromatic percussion... 15 = Sound effects (program / 8).
+    int category() const { return program / 8; }
+    bool operator==(const Sound& o) const { return bank == o.bank && program == o.program; }
+};
+
+// The 16 General MIDI families, in English (the interface translates them).
+constexpr int kCategoryCount = 16;
+const char* categoryName(int category);
+
+// Splits the presets of a bank: melodic sounds ordered by program then bank (each General MIDI sound
+// followed by its variations, so the families stay together), and drum kits ordered by program.
+void sortSounds(const std::vector<Sound>& all, std::vector<Sound>& melodic, std::vector<Sound>& kits);
+
+// Index of the next sound in the list after `from` (wrapping) whose family differs: the first sound of
+// the next family. -1 for an empty list.
+int nextCategoryStart(const std::vector<Sound>& sounds, int from);
+
+// Pads of the MiniLab 3: the General MIDI drum note each one plays (bank A: pads 1-8, bank B: 9-16).
+// Bank A is a basic kit (kick, snare, hi-hats, clap, toms, crash), bank B its extras.
+int padDrumNote(int pad);
+const char* drumNoteName(int note);   // English name of a General MIDI drum note ("Kick"...), or nullptr
+
+} // namespace rt::audio

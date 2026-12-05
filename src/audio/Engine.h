@@ -1,0 +1,101 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+#pragma once
+#include <QObject>
+#include <QString>
+#include <QTimer>
+#include <atomic>
+#include <memory>
+#include <vector>
+
+#include "audio/Sounds.h"
+
+namespace rt::audio {
+
+class AudioOutput;
+class Synth;
+
+// The instrument: the synthesizer on the default sound output, with the sound chosen for the keys
+// (channel 1) and the drum kit of the pads (channel 10). The interface and the MiniLab drive it; it
+// remembers the choices and levels between sessions (QSettings, group "sound").
+//
+// Every method is called on the thread that owns the object (the GUI thread); the audio thread only
+// renders.
+class Engine : public QObject {
+    Q_OBJECT
+public:
+    enum class State {
+        Off,          // not started
+        NoBank,       // no SoundFont bank found
+        BankError,    // the bank could not be read (detail())
+        NoDevice,     // no sound output on this computer (retried every few seconds)
+        DeviceError,  // the output could not be opened, or was lost (detail(); retried)
+        Ready,
+    };
+    Q_ENUM(State)
+
+    // Levels the faders and knobs set, 0..127.
+    enum Level { Master, Reverb, Chorus, Drums, KeysVolume, KeysPan, LevelCount };
+
+    explicit Engine(QObject* parent = nullptr);
+    ~Engine() override;
+
+    void start();
+    State state() const { return m_state; }
+    QString detail() const { return m_detail; }           // English, technical
+    QString bankPath() const { return m_bankPath; }
+    QString deviceName() const;
+    QString apiName() const;
+    unsigned sampleRate() const;
+    double latencyMs() const;
+
+    // Where Ritournelle looks for its sound bank, in order (environment RITOURNELLE_SOUNDS first).
+    static QStringList bankCandidates();
+    static QString findBank();
+    static QStringList compiledAudioSystems();
+
+    const std::vector<Sound>& sounds() const;
+    const std::vector<Sound>& drumKits() const;
+    int currentSound() const { return m_sound; }         // index in sounds(), -1 before the bank is loaded
+    int currentKit() const { return m_kit; }
+    void selectSound(int index);
+    void step(int delta);                                  // next / previous sound (wraps)
+    void nextCategory();                                   // first sound of the next family
+    void selectKit(int index);
+    int level(Level l) const { return m_levels[l]; }
+    void setLevel(Level l, int value);
+
+    // Playing. Keys: channel 1; pads: drum kit on channel 10 (see padDrumNote).
+    void keyNote(int note, int velocity);                  // velocity 0: released
+    void pad(int pad, int velocity);
+    void pitchBend(int value);
+    void control(int controller, int value);              // modulation (1) and sustain (64) of the keys
+    void allNotesOff();                                    // every note released (keyboard unplugged...)
+
+signals:
+    void stateChanged(State state);
+    void soundChanged(int index);
+    void kitChanged(int index);
+    void levelChanged(Level level, int value);
+    void soundsLoaded();
+
+private:
+    void openOutput();
+    bool loadBank(unsigned rate);
+    void applyAll();
+    void setState(State s, const QString& detail = QString());
+    void streamProblem(const QString& text);
+    void save() const;
+
+    std::unique_ptr<AudioOutput> m_output;
+    std::unique_ptr<Synth> m_synth;
+    std::atomic<Synth*> m_live{nullptr};      // read by the audio thread
+    QTimer m_retry;
+    State m_state = State::Off;
+    QString m_detail;
+    QString m_bankPath;
+    int m_sound = -1;
+    int m_kit = -1;
+    int m_levels[LevelCount] = {90, 40, 0, 100, 100, 64};
+};
+
+} // namespace rt::audio

@@ -5,6 +5,7 @@
 #include <string>
 #include <vector>
 
+#include "device/DeviceState.h"
 #include "device/Identity.h"
 #include "device/MidiPorts.h"
 #include "device/OledText.h"
@@ -106,7 +107,7 @@ static void identity() {
     CHECK_EQ(id.manufacturerHex(), std::string("00 20 6B"));
     CHECK_EQ(id.family, 2);
     CHECK_EQ(id.model, 4 | (1 << 7));
-    CHECK_EQ(id.versionString(), std::string("1.2.3.4"));
+    CHECK_EQ(id.versionString(), std::string("4.3.2.1"));   // least significant byte first
     CHECK_EQ(id.deviceId, 0x7F);
 
     // One-byte manufacturer (0x41).
@@ -172,8 +173,31 @@ static void displayText() {
     }
 }
 
+// Program and pad bank, as sent by a MiniLab 3 (firmware 1.1.1.78) when they change on the device.
+static void deviceState() {
+    const uint8_t bankB[] = {0xF0, 0x00, 0x20, 0x6B, 0x7F, 0x42, 0x02, 0x00, 0x40, 0x63, 0x01, 0xF7};
+    DeviceState s = parseDeviceState(bankB, sizeof bankB);
+    CHECK(s.kind == DeviceState::PadBank);
+    CHECK_EQ(s.value, 1);
+    const uint8_t user[] = {0xF0, 0x00, 0x20, 0x6B, 0x7F, 0x42, 0x02, 0x00, 0x40, 0x62, 0x01, 0xF7};
+    s = parseDeviceState(user, sizeof user);
+    CHECK(s.kind == DeviceState::Program);
+    CHECK(s.program() == DeviceProgram::User);
+    const uint8_t daw[] = {0xF0, 0x00, 0x20, 0x6B, 0x7F, 0x42, 0x02, 0x00, 0x40, 0x62, 0x02, 0xF7};
+    CHECK(parseDeviceState(daw, sizeof daw).program() == DeviceProgram::Daw);
+    // Anything else is not a state message.
+    const uint8_t other[] = {0xF0, 0x00, 0x20, 0x6B, 0x7F, 0x42, 0x02, 0x00, 0x40, 0x64, 0x01, 0xF7};
+    CHECK(parseDeviceState(other, sizeof other).kind == DeviceState::None);
+    CHECK(parseDeviceState(bankB, sizeof bankB - 1).kind == DeviceState::None);
+    CHECK(parseDeviceState(nullptr, 0).kind == DeviceState::None);
+    CHECK(isUserProgramControl(0xB0, 9));
+    CHECK(!isUserProgramControl(0xB0, 27));
+    CHECK(!isUserProgramControl(0xB1, 9));
+}
+
 int main() {
     portNames();
+    deviceState();
     choosingPorts();
     identity();
     displayText();

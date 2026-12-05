@@ -10,6 +10,7 @@
 #include <memory>
 #include <vector>
 
+#include "device/DeviceState.h"
 #include "device/Identity.h"
 #include "device/MidiPorts.h"
 #include "labsupport.h"
@@ -45,6 +46,7 @@ public:
     QString outputPortName() const { return QString::fromStdString(m_ports.outputName); }
     const DeviceIdentity& identity() const { return m_identity; }
     int padCount() const { return m_model ? m_model->pads : 16; }
+    int padBank() const { return m_padBank; }    // 0 = A, 1 = B, -1 unknown (until the user changes it)
     // What the user must do on the device for it to be in the right program (English, from labsupport).
     QString modeHint() const;
     // MIDI backends compiled into the application (ALSA, CoreMIDI, Windows MM...), for the self-test.
@@ -57,6 +59,8 @@ public:
     void showValue(bool fader, int value, const QString& line1, const QString& line2);
     // Pad light (0..15); kept and sent again like the text.
     void setPadColor(int pad, const QColor& color);
+    // Lamp of Shift + Pads 4-8 (cs_button CS_BTN_LOOP...); kept and sent again like the pads.
+    void setButtonLight(int csButton, const QColor& color);
     // Sends the identity request again (the answer arrives as identityReceived()).
     void requestIdentity();
 
@@ -65,6 +69,8 @@ signals:
     void identityReceived();
     void wrongModeChanged(bool wrongMode);
     void padChanged(int pad, int velocity);          // velocity 0: released
+    void padPressure(int pad, int value);            // polyphonic aftertouch of a held pad
+    void padBankChanged(int bank);                   // 0 = A, 1 = B (Shift + Pad 2 on the device)
     void knobChanged(int knob, int value, int delta);
     void faderChanged(int fader, int value);
     void encoderTurned(int steps);
@@ -104,6 +110,8 @@ private:
     bool m_wrongMode = false;
     QString m_line1, m_line2;
     std::vector<QColor> m_pads;
+    QColor m_buttonLights[64];   // by cs_button
+    int m_padBank = -1;
     QString m_lastProblem;
 };
 

@@ -8,6 +8,9 @@ It uses the following software, each under its own licence.
 | [Qt](https://www.qt.io) | 6 (system packages on Linux, vcpkg on Windows and macOS) | LGPL-3.0 | linked dynamically | user interface, network (updates) |
 | [labsupport](https://github.com/probonopd/labsupport) by Simon Peter | commit `5415573` (2026-12-01) | BSD-2-Clause | `third_party/labsupport/` (unchanged) | MiniLab 3 protocol: ports, controls, display, lights |
 | [RtMidi](https://github.com/thestk/rtmidi) by Gary P. Scavone | 6.0.0 | MIT-like (see `third_party/rtmidi/LICENSE`) | `third_party/rtmidi/` (unchanged) | MIDI ports (ALSA, CoreMIDI, Windows MM) |
+| [RtAudio](https://github.com/thestk/rtaudio) by Gary P. Scavone | 6.0.1 | MIT-like (see `third_party/rtaudio/LICENSE`) | `third_party/rtaudio/` (unchanged) | sound output (WASAPI, Core Audio, PulseAudio, ALSA) |
+| [FluidSynth](https://www.fluidsynth.org) | 2.6.3 (vcpkg, Windows and macOS); the distribution's on Linux | LGPL-2.1-or-later | linked dynamically | synthesizer (SoundFont 2 banks) |
+| [GeneralUser GS](https://github.com/mrbumpy409/GeneralUser-GS) by S. Christian Collins | 2.0.3 (commit `684543d`) | GeneralUser GS licence v2.0 (free use, including in software; see `third_party/generaluser-gs/LICENSE.txt`) | downloaded at build time, shipped in `sounds/` with its licence | the sounds: 274 instruments, 13 drum kits |
 
 Tools used to build the packages (not shipped): [linuxdeploy](https://github.com/linuxdeploy/linuxdeploy) and its Qt
 plugin (MIT), [Inno Setup](https://jrsoftware.org/isinfo.php) (Inno Setup licence), [vcpkg](https://github.com/microsoft/vcpkg) (MIT).

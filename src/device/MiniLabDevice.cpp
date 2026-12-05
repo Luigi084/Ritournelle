@@ -158,6 +158,7 @@ void MiniLabDevice::open(const DevicePorts& ports) {
     cs_decoder_init(&m_decoder, m_model);
     m_identity = DeviceIdentity{};
     m_wrongMode = false;
+    m_padBank = -1;
     emit connectedChanged(true);
     requestIdentity();
     takeDisplay();
@@ -192,6 +193,17 @@ void MiniLabDevice::takeDisplay() {
     if (!m_line1.isEmpty() || !m_line2.isEmpty()) showText(m_line1, m_line2);
     for (int i = 0; i < static_cast<int>(m_pads.size()); ++i)
         if (m_pads[i].isValid()) setPadColor(i, m_pads[i]);
+    for (int i = 0; i < 64; ++i)
+        if (m_buttonLights[i].isValid()) setButtonLight(i, m_buttonLights[i]);
+}
+
+void MiniLabDevice::setButtonLight(int csButton, const QColor& color) {
+    if (csButton < 0 || csButton >= 64) return;
+    m_buttonLights[csButton] = color;
+    if (!m_out || !m_model || m_wrongMode) return;
+    uint8_t buf[CS_SYSEX_MAX];
+    const size_t n = cs_button_light(m_model, csButton, color.red() / 2, color.green() / 2, color.blue() / 2, buf, sizeof buf);
+    if (n) send(buf, n, QStringLiteral("%1 light %2").arg(buttonName(csButton), color.name()));
 }
 
 void MiniLabDevice::requestIdentity() {
@@ -281,6 +293,24 @@ void MiniLabDevice::handle(const QByteArray& msg) {
             emit identityReceived();
             return;
         }
+        const DeviceState st = parseDeviceState(b, static_cast<size_t>(msg.size()));
+        if (st.kind == DeviceState::PadBank) {
+            emit midiLogged(true, msg, QStringLiteral("Pad bank %1").arg(st.value == 0 ? QStringLiteral("A") : QStringLiteral("B")));
+            if (m_padBank != st.value) {
+                m_padBank = st.value;
+                emit padBankChanged(st.value);
+            }
+            return;
+        }
+        if (st.kind == DeviceState::Program) {
+            const DeviceProgram p = st.program();
+            emit midiLogged(true, msg, QStringLiteral("Program %1").arg(p == DeviceProgram::Daw ? QStringLiteral("DAW")
+                                                                     : p == DeviceProgram::User ? QStringLiteral("User")
+                                                                     : p == DeviceProgram::Arturia ? QStringLiteral("Arturia")
+                                                                                                   : QString::number(st.value)));
+            setWrongMode(p != DeviceProgram::Daw);
+            return;
+        }
         const cs_event e = m_model ? cs_decode_mmc(m_model, b, static_cast<size_t>(msg.size())) : cs_event{};
         if (e.kind == CS_EV_BUTTON) {
             emit midiLogged(true, msg, QStringLiteral("%1 (MMC)").arg(buttonName(e.index)));
@@ -304,7 +334,7 @@ void MiniLabDevice::handleChannel(const QByteArray& msg) {
     const int channel = (status & 0x0F) + 1;
     m_lastActivity.restart();
 
-    if (m_model && cs_other_mode(m_model, status, d1, d2)) {
+    if (m_model && (cs_other_mode(m_model, status, d1, d2) || isUserProgramControl(status, d1))) {
         emit midiLogged(true, msg, QStringLiteral("Control of another program (not DAW)"));
         setWrongMode(true);
         return;
@@ -368,6 +398,12 @@ void MiniLabDevice::handleChannel(const QByteArray& msg) {
         emit pressureChanged(d1);
         return;
     case 0xA0:
+        // Pads (channel 10, notes 36-51): about every 7.5 ms while a pad is held.
+        if (channel == 10 && d1 >= 36 && d1 < 36 + padCount()) {
+            emit midiLogged(true, msg, QStringLiteral("Pad %1 pressure %2").arg(d1 - 35).arg(d2));
+            emit padPressure(d1 - 36, d2);
+            return;
+        }
         emit midiLogged(true, msg, QStringLiteral("Key pressure %1 (%2) = %3").arg(d1).arg(noteName(d1)).arg(d2));
         return;
     case 0xC0:

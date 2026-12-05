@@ -66,16 +66,20 @@
 <context>
     <name>MainWindow</name>
     <message>
-        <source>Ready to play</source>
-        <translation>准备就绪</translation>
+        <source>Pad %1, velocity %2</source>
+        <translation>打击垫 %1，力度 %2</translation>
     </message>
     <message>
-        <source>Pad %1</source>
-        <translation>打击垫 %1</translation>
+        <source>Pads</source>
+        <translation>打击垫</translation>
     </message>
     <message>
-        <source>Velocity %1</source>
-        <translation>力度 %1</translation>
+        <source>Bank A: basic kit</source>
+        <translation>A 组：基本鼓组</translation>
+    </message>
+    <message>
+        <source>Bank B: extra drums</source>
+        <translation>B 组：更多打击乐</translation>
     </message>
     <message>
         <source>Knob %1</source>
@@ -86,8 +90,8 @@
         <translation>推子 %1</translation>
     </message>
     <message>
-        <source>Sound library: soon</source>
-        <translation>音色库：即将推出</translation>
+        <source>No sounds</source>
+        <translation>没有音色</translation>
     </message>
     <message>
         <source>Reconnect</source>
@@ -98,8 +102,8 @@
         <translation>关闭与键盘的连接并重新搜索。</translation>
     </message>
     <message>
-        <source>This first version shows your MiniLab 3 live and drives its display and pads. Sounds, looper and recording come in the next versions.</source>
-        <translation>此首个版本实时显示您的 MiniLab 3，并控制其屏幕和打击垫。音色、循环器和录音功能将在后续版本中推出。</translation>
+        <source>Main encoder: turn to change the sound, press for the next family. Pads: drums. Faders: volume, reverb, chorus, drums. Knobs 1 and 2: volume and pan of the keys. Looper and recording come in the next versions.</source>
+        <translation>主编码器：旋转切换音色，按下跳到下一个类别。打击垫：鼓。推子：音量、混响、合唱、鼓。旋钮 1 和 2：键盘的音量和声像。循环器和录音将在后续版本中推出。</translation>
     </message>
     <message>
         <source>&amp;File</source>
@@ -186,6 +190,14 @@
         <translation>MIDI 问题：%1</translation>
     </message>
     <message>
+        <source>Ready to play</source>
+        <translation>准备就绪</translation>
+    </message>
+    <message>
+        <source>No sound output</source>
+        <translation>没有声音输出</translation>
+    </message>
+    <message>
         <source>Play</source>
         <translation>播放</translation>
     </message>
@@ -210,12 +222,271 @@
         <translation>关于 Ritournelle</translation>
     </message>
     <message>
-        <source>&lt;p&gt;Free software for the Arturia MiniLab 3: sounds, looper and recording.&lt;/p&gt;&lt;p&gt;Licence: GNU GPL version 3 or later. Source code and downloads: %1&lt;/p&gt;&lt;p&gt;Uses Qt (LGPL), labsupport by Simon Peter (BSD-2-Clause) and RtMidi by Gary P. Scavone (MIT-like licence). MiniLab is a trademark of Arturia; Ritournelle is not affiliated with Arturia.&lt;/p&gt;</source>
-        <translation>&lt;p&gt;适用于 Arturia MiniLab 3 的自由软件：音色、循环器和录音。&lt;/p&gt;&lt;p&gt;许可证：GNU GPL 第 3 版或更高版本。源代码和下载：%1&lt;/p&gt;&lt;p&gt;使用 Qt（LGPL）、Simon Peter 的 labsupport（BSD-2-Clause）和 Gary P. Scavone 的 RtMidi（类 MIT 许可证）。MiniLab 是 Arturia 的商标；Ritournelle 与 Arturia 无关联。&lt;/p&gt;</translation>
+        <source>&lt;p&gt;Free software for the Arturia MiniLab 3: sounds, looper and recording.&lt;/p&gt;&lt;p&gt;Licence: GNU GPL version 3 or later. Source code and downloads: %1&lt;/p&gt;&lt;p&gt;Uses Qt (LGPL), FluidSynth (LGPL), labsupport by Simon Peter (BSD-2-Clause), RtMidi and RtAudio by Gary P. Scavone (MIT-like licence), and the GeneralUser GS sounds by S. Christian Collins. MiniLab is a trademark of Arturia; Ritournelle is not affiliated with Arturia.&lt;/p&gt;</source>
+        <translation>&lt;p&gt;适用于 Arturia MiniLab 3 的自由软件：音色、循环器和录音。&lt;/p&gt;&lt;p&gt;许可证：GNU GPL 第 3 版或更高版本。源代码和下载：%1&lt;/p&gt;&lt;p&gt;使用 Qt（LGPL）、FluidSynth（LGPL）、Simon Peter 的 labsupport（BSD-2-Clause）、Gary P. Scavone 的 RtMidi 和 RtAudio（类 MIT 许可证），以及 S. Christian Collins 的 GeneralUser GS 音色。MiniLab 是 Arturia 的商标；Ritournelle 与 Arturia 无关联。&lt;/p&gt;</translation>
     </message>
     <message>
         <source>Close</source>
         <translation>关闭</translation>
+    </message>
+</context>
+<context>
+    <name>SoundPanel</name>
+    <message>
+        <source>Pianos</source>
+        <translation>钢琴</translation>
+    </message>
+    <message>
+        <source>Chromatic percussion</source>
+        <translation>半音阶打击乐器</translation>
+    </message>
+    <message>
+        <source>Organs</source>
+        <translation>风琴</translation>
+    </message>
+    <message>
+        <source>Guitars</source>
+        <translation>吉他</translation>
+    </message>
+    <message>
+        <source>Basses</source>
+        <translation>贝斯</translation>
+    </message>
+    <message>
+        <source>Strings</source>
+        <translation>弦乐</translation>
+    </message>
+    <message>
+        <source>Ensembles</source>
+        <translation>合奏</translation>
+    </message>
+    <message>
+        <source>Brass</source>
+        <translation>铜管</translation>
+    </message>
+    <message>
+        <source>Reeds</source>
+        <translation>簧管</translation>
+    </message>
+    <message>
+        <source>Pipes and flutes</source>
+        <translation>笛类</translation>
+    </message>
+    <message>
+        <source>Synth leads</source>
+        <translation>合成主音</translation>
+    </message>
+    <message>
+        <source>Synth pads</source>
+        <translation>合成音垫</translation>
+    </message>
+    <message>
+        <source>Synth effects</source>
+        <translation>合成效果</translation>
+    </message>
+    <message>
+        <source>World</source>
+        <translation>民族乐器</translation>
+    </message>
+    <message>
+        <source>Percussion</source>
+        <translation>打击乐</translation>
+    </message>
+    <message>
+        <source>Sound effects</source>
+        <translation>音效</translation>
+    </message>
+    <message>
+        <source>Kick 2</source>
+        <translation>底鼓 2</translation>
+    </message>
+    <message>
+        <source>Kick</source>
+        <translation>底鼓</translation>
+    </message>
+    <message>
+        <source>Side stick</source>
+        <translation>边击</translation>
+    </message>
+    <message>
+        <source>Snare</source>
+        <translation>军鼓</translation>
+    </message>
+    <message>
+        <source>Hand clap</source>
+        <translation>拍手</translation>
+    </message>
+    <message>
+        <source>Snare 2</source>
+        <translation>军鼓 2</translation>
+    </message>
+    <message>
+        <source>Low floor tom</source>
+        <translation>低音落地嗵鼓</translation>
+    </message>
+    <message>
+        <source>Closed hi-hat</source>
+        <translation>闭镲</translation>
+    </message>
+    <message>
+        <source>High floor tom</source>
+        <translation>高音落地嗵鼓</translation>
+    </message>
+    <message>
+        <source>Pedal hi-hat</source>
+        <translation>脚踏踩镲</translation>
+    </message>
+    <message>
+        <source>Low tom</source>
+        <translation>低音嗵鼓</translation>
+    </message>
+    <message>
+        <source>Open hi-hat</source>
+        <translation>开镲</translation>
+    </message>
+    <message>
+        <source>Low-mid tom</source>
+        <translation>中低音嗵鼓</translation>
+    </message>
+    <message>
+        <source>High-mid tom</source>
+        <translation>中高音嗵鼓</translation>
+    </message>
+    <message>
+        <source>Crash cymbal</source>
+        <translation>强音镲</translation>
+    </message>
+    <message>
+        <source>High tom</source>
+        <translation>高音嗵鼓</translation>
+    </message>
+    <message>
+        <source>Ride cymbal</source>
+        <translation>叮叮镲</translation>
+    </message>
+    <message>
+        <source>Chinese cymbal</source>
+        <translation>中国镲</translation>
+    </message>
+    <message>
+        <source>Ride bell</source>
+        <translation>叮叮镲帽</translation>
+    </message>
+    <message>
+        <source>Tambourine</source>
+        <translation>铃鼓</translation>
+    </message>
+    <message>
+        <source>Splash cymbal</source>
+        <translation>水镲</translation>
+    </message>
+    <message>
+        <source>Cowbell</source>
+        <translation>牛铃</translation>
+    </message>
+    <message>
+        <source>Crash cymbal 2</source>
+        <translation>强音镲 2</translation>
+    </message>
+    <message>
+        <source>Volume</source>
+        <translation>音量</translation>
+    </message>
+    <message>
+        <source>Reverb</source>
+        <translation>混响</translation>
+    </message>
+    <message>
+        <source>Chorus</source>
+        <translation>合唱</translation>
+    </message>
+    <message>
+        <source>Drums</source>
+        <translation>鼓</translation>
+    </message>
+    <message>
+        <source>Keys volume</source>
+        <translation>键盘音量</translation>
+    </message>
+    <message>
+        <source>Keys pan</source>
+        <translation>键盘声像</translation>
+    </message>
+    <message>
+        <source>Sound of the keys</source>
+        <translation>键盘音色</translation>
+    </message>
+    <message>
+        <source>Drums and mix</source>
+        <translation>鼓与混音</translation>
+    </message>
+    <message>
+        <source>Previous</source>
+        <translation>上一个</translation>
+    </message>
+    <message>
+        <source>Next</source>
+        <translation>下一个</translation>
+    </message>
+    <message>
+        <source>Next family</source>
+        <translation>下一个类别</translation>
+    </message>
+    <message>
+        <source>Previous sound (main encoder of the MiniLab turned left)</source>
+        <translation>上一个音色（向左旋转 MiniLab 的主编码器）</translation>
+    </message>
+    <message>
+        <source>Next sound (main encoder of the MiniLab turned right)</source>
+        <translation>下一个音色（向右旋转 MiniLab 的主编码器）</translation>
+    </message>
+    <message>
+        <source>First sound of the next family (main encoder of the MiniLab pressed)</source>
+        <translation>下一个类别的第一个音色（按下 MiniLab 的主编码器）</translation>
+    </message>
+    <message>
+        <source>Sounds</source>
+        <translation>音色</translation>
+    </message>
+    <message>
+        <source>Drum kit of the &amp;pads:</source>
+        <translation>打击垫鼓组(&amp;P)：</translation>
+    </message>
+    <message>
+        <source>Fader %1 of the MiniLab</source>
+        <translation>MiniLab 推子 %1</translation>
+    </message>
+    <message>
+        <source>No sound</source>
+        <translation>没有音色</translation>
+    </message>
+    <message>
+        <source>%1 - sound %2 of %3</source>
+        <translation>%1 - 第 %2 个音色，共 %3 个</translation>
+    </message>
+    <message>
+        <source>Sound: starting...</source>
+        <translation>声音：正在启动...</translation>
+    </message>
+    <message>
+        <source>No sound bank found: reinstall Ritournelle (or set the RITOURNELLE_SOUNDS variable to a folder of .sf2 files).</source>
+        <translation>未找到音色库：请重新安装 Ritournelle（或将 RITOURNELLE_SOUNDS 变量设为包含 .sf2 文件的文件夹）。</translation>
+    </message>
+    <message>
+        <source>The sound bank %1 cannot be read: %2</source>
+        <translation>无法读取音色库 %1：%2</translation>
+    </message>
+    <message>
+        <source>No sound output found: plug in headphones or speakers. Ritournelle tries again every few seconds.</source>
+        <translation>未找到声音输出：请连接耳机或扬声器。Ritournelle 每隔几秒会重试一次。</translation>
+    </message>
+    <message>
+        <source>The sound output cannot be used (%1). Close the programs that may hold it; Ritournelle tries again every few seconds.</source>
+        <translation>无法使用声音输出（%1）。请关闭可能占用它的程序；Ritournelle 每隔几秒会重试一次。</translation>
+    </message>
+    <message>
+        <source>Sound: %1 (%2), %3 kHz, latency about %4 ms.</source>
+        <translation>声音：%1（%2），%3 kHz，延迟约 %4 毫秒。</translation>
     </message>
 </context>
 <context>

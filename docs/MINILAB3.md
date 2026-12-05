@@ -33,6 +33,25 @@ user to switch (labsupport `cs_other_mode`).
 - The display shows 7-bit ASCII only, about 30 characters a line. A value bar is drawn only right after a control
   moved. The firmware may redraw its own screen: Ritournelle writes its text again after a pause.
 
+## Measured on a MiniLab 3, firmware 1.1.1.78 (December 2026, Ritournelle's MIDI diagnostic)
+
+- **Identity**: the four version bytes come least significant first (`4E 01 01 01` = 1.1.1.78), like the family
+  and model numbers.
+- **Keys**: channel 1. **Pitch strip**: full pitch-bend range. **Modulation strip**: CC 1, 0 to 124.
+  **Sustain pedal**: CC 64.
+- **Pads**: notes 36-43 (bank A) and 44-51 (bank B) on channel 10, then polyphonic pressure (`A9 <note> <value>`,
+  0-127) about every 7.5 ms while the pad is held.
+- **Knobs** (absolute): CC 86, 87, 89, 90, 110, 111, 116, 117. **Faders**: CC 14, 15, 30, 31.
+- **Main encoder**: CC 28, relative around 64 (65/66 one way, 61/62 the other), 2 to 3 messages per detent; its
+  click CC 118.
+- **Shift**: CC 27 in the DAW program, **CC 9 in the User program**. Shift + Pads 4-8: CC 105-109.
+- **State messages the keyboard sends by itself** (`src/device/DeviceState.cpp`):
+  `F0 00 20 6B 7F 42 02 00 40 63 <bank> F7` when the pad bank changes (00 = A, 01 = B), and
+  `F0 00 20 6B 7F 42 02 00 40 62 <program> F7` when the program changes (02 = DAW, 01 = User; 00 presumably
+  Arturia, not seen yet). Ritournelle uses them to show the bank and to ask for the DAW program.
+- **Hold and Oct** send nothing: the keyboard transposes and holds by itself. The arpeggiator sends the notes it
+  plays.
+
 ## Sources
 
 - [labsupport](https://github.com/probonopd/labsupport) (BSD-2-Clause), `src/cs_minilab3.c`: measured on a device.
@@ -43,8 +62,10 @@ user to switch (labsupport `cs_other_mode`).
 
 ## To check on a real keyboard (MIDI diagnostic window)
 
-- [ ] The order of the four firmware version bytes in the identity reply (shown as received).
+- [x] The order of the four firmware version bytes in the identity reply (least significant first).
+- [x] Touch strips: pitch bend and CC 1 (modulation) in the DAW program.
+- [x] Pad pressure (aftertouch): polyphonic pressure on channel 10.
+- [ ] Program byte of the Arturia program in the `40 62` message (00 presumed).
 - [ ] Ports under Windows 11 with the new Windows MIDI Services.
-- [ ] Touch strips: pitch bend and CC 1 (modulation) in the DAW program.
-- [ ] Pad pressure (aftertouch): which messages, on which channel.
 - [ ] The display after a program change and after the keyboard goes to sleep.
+- [ ] Propose these measurements to labsupport (CC 9 of the User program, state messages).

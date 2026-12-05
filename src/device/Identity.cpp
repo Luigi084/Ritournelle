@@ -15,7 +15,7 @@ std::string DeviceIdentity::manufacturerHex() const { return toHex(manufacturer.
 
 std::string DeviceIdentity::versionString() const {
     char buf[32];
-    std::snprintf(buf, sizeof buf, "%u.%u.%u.%u", version[0], version[1], version[2], version[3]);
+    std::snprintf(buf, sizeof buf, "%u.%u.%u.%u", version[3], version[2], version[1], version[0]);
     return buf;
 }
 

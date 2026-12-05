@@ -1,0 +1,77 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+#include "Sounds.h"
+
+#include <algorithm>
+
+namespace rt::audio {
+
+const char* categoryName(int category) {
+    static const char* names[kCategoryCount] = {
+        "Pianos", "Chromatic percussion", "Organs", "Guitars", "Basses", "Strings", "Ensembles", "Brass",
+        "Reeds", "Pipes and flutes", "Synth leads", "Synth pads", "Synth effects", "World", "Percussion",
+        "Sound effects"};
+    return category >= 0 && category < kCategoryCount ? names[category] : "";
+}
+
+void sortSounds(const std::vector<Sound>& all, std::vector<Sound>& melodic, std::vector<Sound>& kits) {
+    melodic.clear();
+    kits.clear();
+    for (const Sound& s : all) (s.isDrumKit() ? kits : melodic).push_back(s);
+    std::stable_sort(melodic.begin(), melodic.end(), [](const Sound& a, const Sound& b) {
+        return a.program != b.program ? a.program < b.program : a.bank < b.bank;
+    });
+    std::stable_sort(kits.begin(), kits.end(), [](const Sound& a, const Sound& b) {
+        return a.program != b.program ? a.program < b.program : a.bank < b.bank;
+    });
+}
+
+int nextCategoryStart(const std::vector<Sound>& sounds, int from) {
+    const int n = static_cast<int>(sounds.size());
+    if (n == 0) return -1;
+    if (from < 0 || from >= n) return 0;
+    const int cat = sounds[from].category();
+    for (int k = 1; k < n; ++k) {
+        const int i = (from + k) % n;
+        if (sounds[i].category() != cat) return i;
+    }
+    return from;
+}
+
+int padDrumNote(int pad) {
+    static const int notes[16] = {
+        36, 38, 42, 46, 39, 45, 50, 49,    // kick, snare, closed hi-hat, open hi-hat, clap, low tom, high tom, crash
+        37, 40, 44, 51, 53, 54, 56, 57,    // side stick, snare 2, pedal hi-hat, ride, ride bell, tambourine, cowbell, crash 2
+    };
+    return pad >= 0 && pad < 16 ? notes[pad] : 36 + pad;
+}
+
+const char* drumNoteName(int note) {
+    switch (note) {
+    case 35: return "Kick 2";
+    case 36: return "Kick";
+    case 37: return "Side stick";
+    case 38: return "Snare";
+    case 39: return "Hand clap";
+    case 40: return "Snare 2";
+    case 41: return "Low floor tom";
+    case 42: return "Closed hi-hat";
+    case 43: return "High floor tom";
+    case 44: return "Pedal hi-hat";
+    case 45: return "Low tom";
+    case 46: return "Open hi-hat";
+    case 47: return "Low-mid tom";
+    case 48: return "High-mid tom";
+    case 49: return "Crash cymbal";
+    case 50: return "High tom";
+    case 51: return "Ride cymbal";
+    case 52: return "Chinese cymbal";
+    case 53: return "Ride bell";
+    case 54: return "Tambourine";
+    case 55: return "Splash cymbal";
+    case 56: return "Cowbell";
+    case 57: return "Crash cymbal 2";
+    default: return nullptr;
+    }
+}
+
+} // namespace rt::audio

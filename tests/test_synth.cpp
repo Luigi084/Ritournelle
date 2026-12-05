@@ -1,0 +1,161 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Tests of the sound layer without a sound card: the sound list, the pads' drum notes, and, when the
+// GeneralUser GS bank was downloaded at configure time, notes actually rendered by FluidSynth.
+#include <cmath>
+#include <cstdio>
+#include <cstring>
+#include <fstream>
+#include <string>
+#include <vector>
+
+#include "audio/AudioOutput.h"
+#include "audio/Sounds.h"
+#include "audio/Synth.h"
+
+using namespace rt::audio;
+
+static int g_failures = 0;
+static int g_checks = 0;
+#define CHECK(cond)                                                                    \
+    do {                                                                               \
+        ++g_checks;                                                                    \
+        if (!(cond)) {                                                                 \
+            ++g_failures;                                                              \
+            std::printf("FAIL %s:%d: %s\n", __FILE__, __LINE__, #cond);                \
+        }                                                                              \
+    } while (0)
+
+static Sound sound(int bank, int program, const char* name) {
+    Sound s;
+    s.bank = bank;
+    s.program = program;
+    s.name = name;
+    return s;
+}
+
+static void catalogue() {
+    const std::vector<Sound> all = {sound(0, 1, "Bright"), sound(128, 25, "TR-808"), sound(8, 0, "Piano var"),
+                                    sound(0, 0, "Piano"), sound(0, 40, "Violin"), sound(128, 0, "Standard"),
+                                    sound(0, 33, "Bass")};
+    std::vector<Sound> melodic, kits;
+    sortSounds(all, melodic, kits);
+    CHECK(melodic.size() == 5);
+    CHECK(kits.size() == 2);
+    CHECK(melodic[0].name == "Piano");        // program 0 bank 0, then its variation (bank 8)
+    CHECK(melodic[1].name == "Piano var");
+    CHECK(melodic[2].name == "Bright");
+    CHECK(melodic[3].name == "Bass");
+    CHECK(kits[0].name == "Standard");
+    CHECK(kits[1].isDrumKit());
+    CHECK(melodic[3].category() == 4);        // Basses
+    CHECK(std::string(categoryName(0)) == "Pianos");
+    CHECK(std::string(categoryName(15)) == "Sound effects");
+    CHECK(std::string(categoryName(16)).empty());
+    CHECK(nextCategoryStart(melodic, 0) == 3);   // pianos -> basses
+    CHECK(nextCategoryStart(melodic, 3) == 4);   // basses -> strings
+    CHECK(nextCategoryStart(melodic, 4) == 0);   // wraps
+    CHECK(nextCategoryStart({}, 0) == -1);
+
+    // Pads: every one plays a named General MIDI drum, and no two the same.
+    for (int p = 0; p < 16; ++p) {
+        CHECK(drumNoteName(padDrumNote(p)) != nullptr);
+        for (int q = 0; q < p; ++q) CHECK(padDrumNote(p) != padDrumNote(q));
+    }
+    CHECK(padDrumNote(0) == 36);   // pad 1: kick
+    CHECK(padDrumNote(1) == 38);   // pad 2: snare
+}
+
+static double rms(const std::vector<float>& b) {
+    double s = 0;
+    for (float v : b) s += double(v) * v;
+    return b.empty() ? 0.0 : std::sqrt(s / b.size());
+}
+
+static double peak(const std::vector<float>& b) {
+    double p = 0;
+    for (float v : b) p = std::max(p, double(std::fabs(v)));
+    return p;
+}
+
+static void rendering(const char* bank) {
+    if (!bank || !*bank || !std::ifstream(bank).good()) {
+        std::printf("SKIP rendering: no sound bank (%s)\n", bank ? bank : "");
+        return;
+    }
+    Synth synth(48000);
+    CHECK(synth.ok());
+    std::string error;
+    const bool loaded = synth.load(bank, error);
+    if (!loaded) std::printf("load: %s\n", error.c_str());
+    CHECK(loaded);
+    if (!loaded) return;
+    CHECK(synth.sounds().size() >= 128);
+    CHECK(!synth.drumKits().empty());
+    std::printf("%zu sounds, %zu drum kits; first: %s, kit: %s\n", synth.sounds().size(), synth.drumKits().size(),
+                synth.sounds().front().name.c_str(), synth.drumKits().front().name.c_str());
+    CHECK(synth.sounds().front().program == 0 && synth.sounds().front().bank == 0);
+
+    std::vector<float> buf(4800 * 2);
+    synth.render(buf.data(), 4800);
+    CHECK(peak(buf) == 0.0);                       // nothing played yet: silence
+
+    synth.select(0, synth.sounds().front());
+    synth.noteOn(0, 60, 100);
+    synth.render(buf.data(), 4800);                // 0.1 s of piano
+    const double piano = rms(buf);
+    std::printf("piano C4: rms %.4f, peak %.4f\n", piano, peak(buf));
+    CHECK(piano > 0.005);
+    CHECK(peak(buf) < 1.0);                        // no clipping at the default gain
+    synth.noteOff(0, 60);
+    synth.allSoundsOff();
+    for (int i = 0; i < 10; ++i) synth.render(buf.data(), 4800);
+    CHECK(peak(buf) < 1e-3);                       // silence again (reverb tail gone after 1 s)
+
+    synth.select(9, synth.drumKits().front());
+    synth.noteOn(9, padDrumNote(0), 127);
+    synth.render(buf.data(), 4800);
+    std::printf("kick: rms %.4f\n", rms(buf));
+    CHECK(rms(buf) > 0.005);
+
+    synth.allSoundsOff();
+    for (int i = 0; i < 10; ++i) synth.render(buf.data(), 4800);
+    synth.setGain(0.0f);
+    synth.noteOn(0, 64, 127);
+    synth.render(buf.data(), 4800);
+    CHECK(peak(buf) < 1e-4);                       // master volume at zero
+
+    // Loud: a full chord on every channel at the highest gain never goes past full scale.
+    synth.setGain(1.0f);
+    for (int ch = 0; ch < 8; ++ch) {
+        synth.select(ch, synth.sounds()[static_cast<size_t>(ch) * 20]);
+        for (int k = 48; k < 72; k += 3) synth.noteOn(ch, k, 127);
+    }
+    double loudest = 0;
+    for (int i = 0; i < 5; ++i) {
+        synth.render(buf.data(), 4800);
+        loudest = std::max(loudest, peak(buf));
+    }
+    std::printf("64 notes at full gain: peak %.3f\n", loudest);
+    CHECK(loudest <= 1.0);
+    CHECK(loudest > 0.5);
+}
+
+static void limiter() {
+    std::vector<float> b = {0.0f, 0.5f, -0.5f, 0.8f, 1.0f, -3.0f, 50.0f};
+    Synth::softLimit(b.data(), b.size());
+    CHECK(b[0] == 0.0f && b[1] == 0.5f && b[2] == -0.5f && b[3] == 0.8f);   // untouched below 0.8
+    CHECK(b[4] > 0.8f && b[4] < 1.0f);
+    CHECK(b[5] < -0.8f && b[5] >= -1.0f);
+    CHECK(b[6] > 0.99f && b[6] <= 1.0f);
+}
+
+int main(int argc, char** argv) {
+    catalogue();
+    limiter();
+    rendering(argc > 1 ? argv[1] : nullptr);
+    const std::vector<std::string> apis = AudioOutput::compiledApis();
+    std::printf("audio systems:");
+    for (const std::string& a : apis) std::printf(" %s", a.c_str());
+    std::printf("\n%d checks, %d failures\n", g_checks, g_failures);
+    return g_failures == 0 ? 0 : 1;
+}

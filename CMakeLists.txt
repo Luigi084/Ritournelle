@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.25)
-project(Ritournelle VERSION 0.0.1 LANGUAGES C CXX)
+project(Ritournelle VERSION 0.0.2 LANGUAGES C CXX)
 # Label shown to the user (title, About, installer, file names). Raise both lines for each release.
-set(RITOURNELLE_VERSION_LABEL "alpha 0.01")
+set(RITOURNELLE_VERSION_LABEL "alpha 0.02")
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -17,8 +17,11 @@ if(WIN32)
     enable_language(RC)
 endif()
 
-# For a build without any MIDI system (continuous integration of the device layer only).
+# For a build without any MIDI or audio system (continuous integration of the layers below the interface only).
 option(RITOURNELLE_DUMMY_MIDI "Build RtMidi without any MIDI system (tests only)" OFF)
+option(RITOURNELLE_DUMMY_AUDIO "Build RtAudio without any audio system (tests only)" OFF)
+# The sound bank GeneralUser GS is downloaded when the project is configured (see below).
+option(RITOURNELLE_DOWNLOAD_SOUNDS "Download the GeneralUser GS sound bank (32 MB) when configuring" ON)
 
 find_package(Qt6 6.4 REQUIRED COMPONENTS Core Gui Widgets Network Test)
 find_package(Threads REQUIRED)
@@ -49,11 +52,87 @@ else()
     target_link_libraries(rtmidi PUBLIC ALSA::ALSA Threads::Threads)
 endif()
 
+# RtAudio 6.0.1 (MIT-like): the sound output on Windows (WASAPI), macOS (Core Audio) and Linux (PulseAudio,
+# which PipeWire provides too, and ALSA).
+add_library(rtaudio STATIC third_party/rtaudio/RtAudio.cpp third_party/rtaudio/RtAudio.h)
+target_include_directories(rtaudio PUBLIC third_party/rtaudio)
+target_link_libraries(rtaudio PUBLIC Threads::Threads)
+if(RITOURNELLE_DUMMY_AUDIO)
+    # No audio system defined: RtAudio builds its "dummy" one by itself.
+elseif(WIN32)
+    target_compile_definitions(rtaudio PUBLIC __WINDOWS_WASAPI__)
+    target_link_libraries(rtaudio PUBLIC ksuser mfplat mfuuid wmcodecdspuuid ole32 winmm)
+elseif(APPLE)
+    target_compile_definitions(rtaudio PUBLIC __MACOSX_CORE__)
+    target_link_libraries(rtaudio PUBLIC "-framework CoreAudio" "-framework CoreFoundation")
+else()
+    find_package(ALSA REQUIRED)
+    target_compile_definitions(rtaudio PUBLIC __LINUX_ALSA__)
+    target_link_libraries(rtaudio PUBLIC ALSA::ALSA)
+    find_package(PkgConfig QUIET)
+    if(PkgConfig_FOUND)
+        pkg_check_modules(PULSE_SIMPLE IMPORTED_TARGET libpulse libpulse-simple)
+    endif()
+    if(PULSE_SIMPLE_FOUND)
+        target_compile_definitions(rtaudio PUBLIC __LINUX_PULSE__)
+        target_link_libraries(rtaudio PUBLIC PkgConfig::PULSE_SIMPLE)
+    else()
+        message(WARNING "libpulse-simple not found: sound through ALSA only (install pulseaudio-libs-devel or libpulse-dev)")
+    endif()
+endif()
+
+# FluidSynth (LGPL-2.1-or-later): the synthesizer. vcpkg (Windows, macOS) installs its CMake package;
+# Linux distributions give at least pkg-config (Fedora: fluidsynth-devel, Ubuntu / Debian: libfluidsynth-dev).
+find_package(FluidSynth CONFIG QUIET)
+if(TARGET FluidSynth::libfluidsynth)
+    set(RITOURNELLE_FLUIDSYNTH FluidSynth::libfluidsynth)
+    message(STATUS "FluidSynth ${FluidSynth_VERSION} (CMake package)")
+else()
+    find_package(PkgConfig REQUIRED)
+    pkg_check_modules(FLUIDSYNTH REQUIRED IMPORTED_TARGET fluidsynth>=2.2)
+    set(RITOURNELLE_FLUIDSYNTH PkgConfig::FLUIDSYNTH)
+    message(STATUS "FluidSynth ${FLUIDSYNTH_VERSION} (pkg-config)")
+endif()
+
+# GeneralUser GS v2.0.3 by S. Christian Collins (free licence: third_party/generaluser-gs/LICENSE.txt): the sounds.
+# Downloaded once into the build folder from a fixed commit of its GitHub repository, checked by its SHA-256,
+# then copied next to the executable (sounds/) after each build; the packaging scripts take it from there.
+# Without network the build goes on, and Ritournelle says that it has no sounds.
+set(RITOURNELLE_SOUNDS_DIR ${CMAKE_BINARY_DIR}/sounds)
+set(GUGS_FILE ${RITOURNELLE_SOUNDS_DIR}/GeneralUser-GS.sf2)
+set(GUGS_SHA256 9575028c7a1f589f5770fccc8cff2734566af40cd26ed836944e9a5152688cfe)
+set(GUGS_URL https://raw.githubusercontent.com/mrbumpy409/GeneralUser-GS/684543d5e5efaef08d02be50dcda8d552478fa60/GeneralUser-GS.sf2)
+configure_file(third_party/generaluser-gs/LICENSE.txt ${RITOURNELLE_SOUNDS_DIR}/GeneralUser-GS-LICENSE.txt COPYONLY)
+if(EXISTS ${GUGS_FILE})
+    file(SHA256 ${GUGS_FILE} _gugs_hash)
+    if(NOT _gugs_hash STREQUAL GUGS_SHA256)
+        message(WARNING "${GUGS_FILE}: unexpected content, downloaded again")
+        file(REMOVE ${GUGS_FILE})
+    endif()
+endif()
+if(RITOURNELLE_DOWNLOAD_SOUNDS AND NOT EXISTS ${GUGS_FILE})
+    message(STATUS "Downloading the GeneralUser GS sound bank (32 MB)")
+    file(DOWNLOAD ${GUGS_URL} ${GUGS_FILE}.part STATUS _gugs_status TLS_VERIFY ON INACTIVITY_TIMEOUT 60)
+    list(GET _gugs_status 0 _gugs_code)
+    set(_gugs_hash "")
+    if(_gugs_code EQUAL 0)
+        file(SHA256 ${GUGS_FILE}.part _gugs_hash)
+    endif()
+    if(_gugs_hash STREQUAL GUGS_SHA256)
+        file(RENAME ${GUGS_FILE}.part ${GUGS_FILE})
+    else()
+        file(REMOVE ${GUGS_FILE}.part)
+        message(WARNING "The GeneralUser GS sound bank could not be downloaded (${_gugs_status}${_gugs_hash}): "
+                        "Ritournelle will have no sounds. Configure again with network access.")
+    endif()
+endif()
+
 # --- Device layer without Qt: port names, identity, display text (tested without a device) ---
 add_library(rt_device_core STATIC
     src/device/MidiPorts.cpp src/device/MidiPorts.h
     src/device/Identity.cpp src/device/Identity.h
-    src/device/OledText.cpp src/device/OledText.h)
+    src/device/OledText.cpp src/device/OledText.h
+    src/device/DeviceState.cpp src/device/DeviceState.h)
 target_include_directories(rt_device_core PUBLIC src)
 target_link_libraries(rt_device_core PUBLIC labsupport)
 
@@ -70,11 +149,24 @@ target_link_libraries(rt_core PUBLIC Qt6::Core)
 add_library(rt_device STATIC src/device/MiniLabDevice.cpp src/device/MiniLabDevice.h)
 target_link_libraries(rt_device PUBLIC rt_device_core rtmidi Qt6::Core Qt6::Gui)
 
+# --- Sound without Qt: synthesizer, sound list, sound output (tested without a sound card) ---
+add_library(rt_audio_core STATIC
+    src/audio/Synth.cpp src/audio/Synth.h
+    src/audio/Sounds.cpp src/audio/Sounds.h
+    src/audio/AudioOutput.cpp src/audio/AudioOutput.h)
+target_include_directories(rt_audio_core PUBLIC src)
+target_link_libraries(rt_audio_core PUBLIC rtaudio ${RITOURNELLE_FLUIDSYNTH})
+
+# --- The instrument seen by the application (Qt Core) ---
+add_library(rt_audio STATIC src/audio/Engine.cpp src/audio/Engine.h)
+target_link_libraries(rt_audio PUBLIC rt_audio_core Qt6::Core)
+
 # --- Application ---
 add_executable(ritournelle WIN32 MACOSX_BUNDLE
     src/main.cpp
     src/ui/MainWindow.cpp src/ui/MainWindow.h
     src/ui/SurfaceView.cpp src/ui/SurfaceView.h
+    src/ui/SoundPanel.cpp src/ui/SoundPanel.h
     src/ui/DiagnosticDialog.cpp src/ui/DiagnosticDialog.h
     src/ui/Dialogs.cpp src/ui/Dialogs.h
     src/ui/Translation.cpp src/ui/Translation.h
@@ -102,7 +194,21 @@ if(APPLE)
         MACOSX_BUNDLE_INFO_STRING "Ritournelle ${RITOURNELLE_VERSION_LABEL}"
         MACOSX_BUNDLE_COPYRIGHT "GPL-3.0-or-later - Luigi Laplace and contributors")
 endif()
-target_link_libraries(ritournelle PRIVATE rt_core rt_device Qt6::Widgets Qt6::Network)
+target_link_libraries(ritournelle PRIVATE rt_core rt_device rt_audio Qt6::Widgets Qt6::Network)
+
+# The sound bank where the executable looks for it: sounds/ next to it (Windows, Linux build folder), or
+# Contents/Resources/sounds in the macOS application.
+if(EXISTS ${GUGS_FILE})
+    if(APPLE)
+        set(_sounds_dest "$<TARGET_BUNDLE_CONTENT_DIR:ritournelle>/Resources/sounds")
+    else()
+        set(_sounds_dest "$<TARGET_FILE_DIR:ritournelle>/sounds")
+    endif()
+    add_custom_command(TARGET ritournelle POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E make_directory "${_sounds_dest}"
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different "${GUGS_FILE}" "${RITOURNELLE_SOUNDS_DIR}/GeneralUser-GS-LICENSE.txt"
+                "${_sounds_dest}/")
+endif()
 
 # Windows: the Qt display plugin next to the executable, so that it starts from the build folder.
 if(WIN32)
@@ -118,6 +224,10 @@ enable_testing()
 add_executable(test_device_core tests/test_device_core.cpp)
 target_link_libraries(test_device_core PRIVATE rt_device_core)
 add_test(NAME test_device_core COMMAND test_device_core)
+
+add_executable(test_synth tests/test_synth.cpp)
+target_link_libraries(test_synth PRIVATE rt_audio_core)
+add_test(NAME test_synth COMMAND test_synth ${GUGS_FILE})
 
 add_executable(test_update tests/test_update.cpp)
 target_link_libraries(test_update PRIVATE rt_core Qt6::Test)

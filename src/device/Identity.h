@@ -21,11 +21,11 @@ struct DeviceIdentity {
     std::vector<uint8_t> manufacturer;   // 1 or 3 bytes
     int family = 0;
     int model = 0;
-    std::array<uint8_t, 4> version{};    // as received; the meaning of each byte is the maker's
+    std::array<uint8_t, 4> version{};    // as received: least significant first, like family and model
 
     bool isArturia() const;              // manufacturer 00 20 6B
     std::string manufacturerHex() const; // "00 20 6B"
-    std::string versionString() const;   // the four bytes in decimal, as received: "1.2.0.4"
+    std::string versionString() const;   // most significant first: MiniLab 3 sends 4E 01 01 01 for "1.1.1.78"
 };
 
 // The identity in a complete SysEx message (F0 ... F7), or an invalid one when it is not an identity reply.

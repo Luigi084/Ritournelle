@@ -66,16 +66,20 @@
 <context>
     <name>MainWindow</name>
     <message>
-        <source>Ready to play</source>
-        <translation>演奏の準備ができました</translation>
+        <source>Pad %1, velocity %2</source>
+        <translation>パッド %1、ベロシティ %2</translation>
     </message>
     <message>
-        <source>Pad %1</source>
-        <translation>パッド %1</translation>
+        <source>Pads</source>
+        <translation>パッド</translation>
     </message>
     <message>
-        <source>Velocity %1</source>
-        <translation>ベロシティ %1</translation>
+        <source>Bank A: basic kit</source>
+        <translation>バンク A：基本キット</translation>
+    </message>
+    <message>
+        <source>Bank B: extra drums</source>
+        <translation>バンク B：追加の打楽器</translation>
     </message>
     <message>
         <source>Knob %1</source>
@@ -86,8 +90,8 @@
         <translation>フェーダー %1</translation>
     </message>
     <message>
-        <source>Sound library: soon</source>
-        <translation>音色ライブラリ：近日公開</translation>
+        <source>No sounds</source>
+        <translation>音色がありません</translation>
     </message>
     <message>
         <source>Reconnect</source>
@@ -98,8 +102,8 @@
         <translation>キーボードとの接続を閉じて、もう一度探します。</translation>
     </message>
     <message>
-        <source>This first version shows your MiniLab 3 live and drives its display and pads. Sounds, looper and recording come in the next versions.</source>
-        <translation>この最初のバージョンでは、MiniLab 3 の状態をリアルタイムで表示し、ディスプレイとパッドを制御します。音色、ルーパー、録音は今後のバージョンで追加されます。</translation>
+        <source>Main encoder: turn to change the sound, press for the next family. Pads: drums. Faders: volume, reverb, chorus, drums. Knobs 1 and 2: volume and pan of the keys. Looper and recording come in the next versions.</source>
+        <translation>メインエンコーダー：回すと音色を切り替え、押すと次のカテゴリーへ。パッド：ドラム。フェーダー：音量、リバーブ、コーラス、ドラム。ノブ 1 と 2：鍵盤の音量とパン。ルーパーと録音は今後のバージョンで追加されます。</translation>
     </message>
     <message>
         <source>&amp;File</source>
@@ -186,6 +190,14 @@
         <translation>MIDI の問題: %1</translation>
     </message>
     <message>
+        <source>Ready to play</source>
+        <translation>演奏の準備ができました</translation>
+    </message>
+    <message>
+        <source>No sound output</source>
+        <translation>音声出力がありません</translation>
+    </message>
+    <message>
         <source>Play</source>
         <translation>再生</translation>
     </message>
@@ -210,12 +222,271 @@
         <translation>Ritournelle について</translation>
     </message>
     <message>
-        <source>&lt;p&gt;Free software for the Arturia MiniLab 3: sounds, looper and recording.&lt;/p&gt;&lt;p&gt;Licence: GNU GPL version 3 or later. Source code and downloads: %1&lt;/p&gt;&lt;p&gt;Uses Qt (LGPL), labsupport by Simon Peter (BSD-2-Clause) and RtMidi by Gary P. Scavone (MIT-like licence). MiniLab is a trademark of Arturia; Ritournelle is not affiliated with Arturia.&lt;/p&gt;</source>
-        <translation>&lt;p&gt;Arturia MiniLab 3 のためのフリーソフトウェア：音色、ルーパー、録音。&lt;/p&gt;&lt;p&gt;ライセンス：GNU GPL バージョン 3 以降。ソースコードとダウンロード：%1&lt;/p&gt;&lt;p&gt;Qt（LGPL）、Simon Peter による labsupport（BSD-2-Clause）、Gary P. Scavone による RtMidi（MIT 系ライセンス）を使用しています。MiniLab は Arturia の商標です。Ritournelle は Arturia とは関係ありません。&lt;/p&gt;</translation>
+        <source>&lt;p&gt;Free software for the Arturia MiniLab 3: sounds, looper and recording.&lt;/p&gt;&lt;p&gt;Licence: GNU GPL version 3 or later. Source code and downloads: %1&lt;/p&gt;&lt;p&gt;Uses Qt (LGPL), FluidSynth (LGPL), labsupport by Simon Peter (BSD-2-Clause), RtMidi and RtAudio by Gary P. Scavone (MIT-like licence), and the GeneralUser GS sounds by S. Christian Collins. MiniLab is a trademark of Arturia; Ritournelle is not affiliated with Arturia.&lt;/p&gt;</source>
+        <translation>&lt;p&gt;Arturia MiniLab 3 のためのフリーソフトウェア：音色、ルーパー、録音。&lt;/p&gt;&lt;p&gt;ライセンス：GNU GPL バージョン 3 以降。ソースコードとダウンロード：%1&lt;/p&gt;&lt;p&gt;Qt（LGPL）、FluidSynth（LGPL）、Simon Peter による labsupport（BSD-2-Clause）、Gary P. Scavone による RtMidi と RtAudio（MIT 系ライセンス）、S. Christian Collins による GeneralUser GS の音色を使用しています。MiniLab は Arturia の商標です。Ritournelle は Arturia とは関係ありません。&lt;/p&gt;</translation>
     </message>
     <message>
         <source>Close</source>
         <translation>閉じる</translation>
+    </message>
+</context>
+<context>
+    <name>SoundPanel</name>
+    <message>
+        <source>Pianos</source>
+        <translation>ピアノ</translation>
+    </message>
+    <message>
+        <source>Chromatic percussion</source>
+        <translation>クロマチック・パーカッション</translation>
+    </message>
+    <message>
+        <source>Organs</source>
+        <translation>オルガン</translation>
+    </message>
+    <message>
+        <source>Guitars</source>
+        <translation>ギター</translation>
+    </message>
+    <message>
+        <source>Basses</source>
+        <translation>ベース</translation>
+    </message>
+    <message>
+        <source>Strings</source>
+        <translation>ストリングス</translation>
+    </message>
+    <message>
+        <source>Ensembles</source>
+        <translation>アンサンブル</translation>
+    </message>
+    <message>
+        <source>Brass</source>
+        <translation>ブラス</translation>
+    </message>
+    <message>
+        <source>Reeds</source>
+        <translation>リード</translation>
+    </message>
+    <message>
+        <source>Pipes and flutes</source>
+        <translation>パイプ・フルート</translation>
+    </message>
+    <message>
+        <source>Synth leads</source>
+        <translation>シンセ・リード</translation>
+    </message>
+    <message>
+        <source>Synth pads</source>
+        <translation>シンセ・パッド</translation>
+    </message>
+    <message>
+        <source>Synth effects</source>
+        <translation>シンセ・エフェクト</translation>
+    </message>
+    <message>
+        <source>World</source>
+        <translation>民族楽器</translation>
+    </message>
+    <message>
+        <source>Percussion</source>
+        <translation>パーカッション</translation>
+    </message>
+    <message>
+        <source>Sound effects</source>
+        <translation>効果音</translation>
+    </message>
+    <message>
+        <source>Kick 2</source>
+        <translation>バスドラム 2</translation>
+    </message>
+    <message>
+        <source>Kick</source>
+        <translation>バスドラム</translation>
+    </message>
+    <message>
+        <source>Side stick</source>
+        <translation>サイドスティック</translation>
+    </message>
+    <message>
+        <source>Snare</source>
+        <translation>スネア</translation>
+    </message>
+    <message>
+        <source>Hand clap</source>
+        <translation>ハンドクラップ</translation>
+    </message>
+    <message>
+        <source>Snare 2</source>
+        <translation>スネア 2</translation>
+    </message>
+    <message>
+        <source>Low floor tom</source>
+        <translation>ロー・フロアタム</translation>
+    </message>
+    <message>
+        <source>Closed hi-hat</source>
+        <translation>クローズド・ハイハット</translation>
+    </message>
+    <message>
+        <source>High floor tom</source>
+        <translation>ハイ・フロアタム</translation>
+    </message>
+    <message>
+        <source>Pedal hi-hat</source>
+        <translation>ペダル・ハイハット</translation>
+    </message>
+    <message>
+        <source>Low tom</source>
+        <translation>ロータム</translation>
+    </message>
+    <message>
+        <source>Open hi-hat</source>
+        <translation>オープン・ハイハット</translation>
+    </message>
+    <message>
+        <source>Low-mid tom</source>
+        <translation>ロー・ミッドタム</translation>
+    </message>
+    <message>
+        <source>High-mid tom</source>
+        <translation>ハイ・ミッドタム</translation>
+    </message>
+    <message>
+        <source>Crash cymbal</source>
+        <translation>クラッシュ・シンバル</translation>
+    </message>
+    <message>
+        <source>High tom</source>
+        <translation>ハイタム</translation>
+    </message>
+    <message>
+        <source>Ride cymbal</source>
+        <translation>ライド・シンバル</translation>
+    </message>
+    <message>
+        <source>Chinese cymbal</source>
+        <translation>チャイナ・シンバル</translation>
+    </message>
+    <message>
+        <source>Ride bell</source>
+        <translation>ライド・ベル</translation>
+    </message>
+    <message>
+        <source>Tambourine</source>
+        <translation>タンバリン</translation>
+    </message>
+    <message>
+        <source>Splash cymbal</source>
+        <translation>スプラッシュ・シンバル</translation>
+    </message>
+    <message>
+        <source>Cowbell</source>
+        <translation>カウベル</translation>
+    </message>
+    <message>
+        <source>Crash cymbal 2</source>
+        <translation>クラッシュ・シンバル 2</translation>
+    </message>
+    <message>
+        <source>Volume</source>
+        <translation>音量</translation>
+    </message>
+    <message>
+        <source>Reverb</source>
+        <translation>リバーブ</translation>
+    </message>
+    <message>
+        <source>Chorus</source>
+        <translation>コーラス</translation>
+    </message>
+    <message>
+        <source>Drums</source>
+        <translation>ドラム</translation>
+    </message>
+    <message>
+        <source>Keys volume</source>
+        <translation>鍵盤の音量</translation>
+    </message>
+    <message>
+        <source>Keys pan</source>
+        <translation>鍵盤のパン</translation>
+    </message>
+    <message>
+        <source>Sound of the keys</source>
+        <translation>鍵盤の音色</translation>
+    </message>
+    <message>
+        <source>Drums and mix</source>
+        <translation>ドラムとミックス</translation>
+    </message>
+    <message>
+        <source>Previous</source>
+        <translation>前へ</translation>
+    </message>
+    <message>
+        <source>Next</source>
+        <translation>次へ</translation>
+    </message>
+    <message>
+        <source>Next family</source>
+        <translation>次のカテゴリー</translation>
+    </message>
+    <message>
+        <source>Previous sound (main encoder of the MiniLab turned left)</source>
+        <translation>前の音色（MiniLab のメインエンコーダーを左に回す）</translation>
+    </message>
+    <message>
+        <source>Next sound (main encoder of the MiniLab turned right)</source>
+        <translation>次の音色（MiniLab のメインエンコーダーを右に回す）</translation>
+    </message>
+    <message>
+        <source>First sound of the next family (main encoder of the MiniLab pressed)</source>
+        <translation>次のカテゴリーの最初の音色（MiniLab のメインエンコーダーを押す）</translation>
+    </message>
+    <message>
+        <source>Sounds</source>
+        <translation>音色</translation>
+    </message>
+    <message>
+        <source>Drum kit of the &amp;pads:</source>
+        <translation>パッドのドラムキット(&amp;P)：</translation>
+    </message>
+    <message>
+        <source>Fader %1 of the MiniLab</source>
+        <translation>MiniLab のフェーダー %1</translation>
+    </message>
+    <message>
+        <source>No sound</source>
+        <translation>音色なし</translation>
+    </message>
+    <message>
+        <source>%1 - sound %2 of %3</source>
+        <translation>%1 - 音色 %2 / %3</translation>
+    </message>
+    <message>
+        <source>Sound: starting...</source>
+        <translation>サウンド：起動中...</translation>
+    </message>
+    <message>
+        <source>No sound bank found: reinstall Ritournelle (or set the RITOURNELLE_SOUNDS variable to a folder of .sf2 files).</source>
+        <translation>音色バンクが見つかりません：Ritournelle を再インストールしてください（または RITOURNELLE_SOUNDS 変数に .sf2 ファイルのフォルダーを設定してください）。</translation>
+    </message>
+    <message>
+        <source>The sound bank %1 cannot be read: %2</source>
+        <translation>音色バンク %1 を読み込めません：%2</translation>
+    </message>
+    <message>
+        <source>No sound output found: plug in headphones or speakers. Ritournelle tries again every few seconds.</source>
+        <translation>音声出力が見つかりません：ヘッドホンまたはスピーカーを接続してください。Ritournelle は数秒ごとに再試行します。</translation>
+    </message>
+    <message>
+        <source>The sound output cannot be used (%1). Close the programs that may hold it; Ritournelle tries again every few seconds.</source>
+        <translation>音声出力を使用できません（%1）。使用している可能性のあるプログラムを閉じてください。Ritournelle は数秒ごとに再試行します。</translation>
+    </message>
+    <message>
+        <source>Sound: %1 (%2), %3 kHz, latency about %4 ms.</source>
+        <translation>サウンド：%1（%2）、%3 kHz、レイテンシー約 %4 ms。</translation>
     </message>
 </context>
 <context>

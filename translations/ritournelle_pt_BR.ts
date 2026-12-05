@@ -66,16 +66,20 @@
 <context>
     <name>MainWindow</name>
     <message>
-        <source>Ready to play</source>
-        <translation>Pronto para tocar</translation>
+        <source>Pad %1, velocity %2</source>
+        <translation>Pad %1, velocidade %2</translation>
     </message>
     <message>
-        <source>Pad %1</source>
-        <translation>Pad %1</translation>
+        <source>Pads</source>
+        <translation>Pads</translation>
     </message>
     <message>
-        <source>Velocity %1</source>
-        <translation>Velocidade %1</translation>
+        <source>Bank A: basic kit</source>
+        <translation>Banco A: kit básico</translation>
+    </message>
+    <message>
+        <source>Bank B: extra drums</source>
+        <translation>Banco B: mais percussão</translation>
     </message>
     <message>
         <source>Knob %1</source>
@@ -86,8 +90,8 @@
         <translation>Fader %1</translation>
     </message>
     <message>
-        <source>Sound library: soon</source>
-        <translation>Sons: em breve</translation>
+        <source>No sounds</source>
+        <translation>Sem sons</translation>
     </message>
     <message>
         <source>Reconnect</source>
@@ -98,8 +102,8 @@
         <translation>Fecha a conexão com o teclado e o procura novamente.</translation>
     </message>
     <message>
-        <source>This first version shows your MiniLab 3 live and drives its display and pads. Sounds, looper and recording come in the next versions.</source>
-        <translation>Esta primeira versão mostra o seu MiniLab 3 ao vivo e controla a tela e os pads. Sons, looper e gravação chegam nas próximas versões.</translation>
+        <source>Main encoder: turn to change the sound, press for the next family. Pads: drums. Faders: volume, reverb, chorus, drums. Knobs 1 and 2: volume and pan of the keys. Looper and recording come in the next versions.</source>
+        <translation>Encoder principal: gire para trocar de som, pressione para a próxima família. Pads: bateria. Faders: volume, reverberação, chorus, bateria. Knobs 1 e 2: volume e pan do teclado. O looper e a gravação chegam nas próximas versões.</translation>
     </message>
     <message>
         <source>&amp;File</source>
@@ -186,6 +190,14 @@
         <translation>Problema MIDI: %1</translation>
     </message>
     <message>
+        <source>Ready to play</source>
+        <translation>Pronto para tocar</translation>
+    </message>
+    <message>
+        <source>No sound output</source>
+        <translation>Sem saída de som</translation>
+    </message>
+    <message>
         <source>Play</source>
         <translation>Tocar</translation>
     </message>
@@ -210,12 +222,271 @@
         <translation>Sobre o Ritournelle</translation>
     </message>
     <message>
-        <source>&lt;p&gt;Free software for the Arturia MiniLab 3: sounds, looper and recording.&lt;/p&gt;&lt;p&gt;Licence: GNU GPL version 3 or later. Source code and downloads: %1&lt;/p&gt;&lt;p&gt;Uses Qt (LGPL), labsupport by Simon Peter (BSD-2-Clause) and RtMidi by Gary P. Scavone (MIT-like licence). MiniLab is a trademark of Arturia; Ritournelle is not affiliated with Arturia.&lt;/p&gt;</source>
-        <translation>&lt;p&gt;Software livre para o Arturia MiniLab 3: sons, looper e gravação.&lt;/p&gt;&lt;p&gt;Licença: GNU GPL versão 3 ou posterior. Código-fonte e downloads: %1&lt;/p&gt;&lt;p&gt;Usa Qt (LGPL), labsupport de Simon Peter (BSD-2-Clause) e RtMidi de Gary P. Scavone (licença do tipo MIT). MiniLab é uma marca da Arturia; o Ritournelle não é afiliado à Arturia.&lt;/p&gt;</translation>
+        <source>&lt;p&gt;Free software for the Arturia MiniLab 3: sounds, looper and recording.&lt;/p&gt;&lt;p&gt;Licence: GNU GPL version 3 or later. Source code and downloads: %1&lt;/p&gt;&lt;p&gt;Uses Qt (LGPL), FluidSynth (LGPL), labsupport by Simon Peter (BSD-2-Clause), RtMidi and RtAudio by Gary P. Scavone (MIT-like licence), and the GeneralUser GS sounds by S. Christian Collins. MiniLab is a trademark of Arturia; Ritournelle is not affiliated with Arturia.&lt;/p&gt;</source>
+        <translation>&lt;p&gt;Software livre para o Arturia MiniLab 3: sons, looper e gravação.&lt;/p&gt;&lt;p&gt;Licença: GNU GPL versão 3 ou posterior. Código-fonte e downloads: %1&lt;/p&gt;&lt;p&gt;Usa Qt (LGPL), FluidSynth (LGPL), labsupport de Simon Peter (BSD-2-Clause), RtMidi e RtAudio de Gary P. Scavone (licença do tipo MIT) e os sons GeneralUser GS de S. Christian Collins. MiniLab é uma marca da Arturia; o Ritournelle não é afiliado à Arturia.&lt;/p&gt;</translation>
     </message>
     <message>
         <source>Close</source>
         <translation>Fechar</translation>
+    </message>
+</context>
+<context>
+    <name>SoundPanel</name>
+    <message>
+        <source>Pianos</source>
+        <translation>Pianos</translation>
+    </message>
+    <message>
+        <source>Chromatic percussion</source>
+        <translation>Percussão cromática</translation>
+    </message>
+    <message>
+        <source>Organs</source>
+        <translation>Órgãos</translation>
+    </message>
+    <message>
+        <source>Guitars</source>
+        <translation>Violões e guitarras</translation>
+    </message>
+    <message>
+        <source>Basses</source>
+        <translation>Baixos</translation>
+    </message>
+    <message>
+        <source>Strings</source>
+        <translation>Cordas</translation>
+    </message>
+    <message>
+        <source>Ensembles</source>
+        <translation>Conjuntos</translation>
+    </message>
+    <message>
+        <source>Brass</source>
+        <translation>Metais</translation>
+    </message>
+    <message>
+        <source>Reeds</source>
+        <translation>Palhetas</translation>
+    </message>
+    <message>
+        <source>Pipes and flutes</source>
+        <translation>Flautas</translation>
+    </message>
+    <message>
+        <source>Synth leads</source>
+        <translation>Synth lead</translation>
+    </message>
+    <message>
+        <source>Synth pads</source>
+        <translation>Synth pad</translation>
+    </message>
+    <message>
+        <source>Synth effects</source>
+        <translation>Efeitos de synth</translation>
+    </message>
+    <message>
+        <source>World</source>
+        <translation>Étnicos</translation>
+    </message>
+    <message>
+        <source>Percussion</source>
+        <translation>Percussão</translation>
+    </message>
+    <message>
+        <source>Sound effects</source>
+        <translation>Efeitos sonoros</translation>
+    </message>
+    <message>
+        <source>Kick 2</source>
+        <translation>Bumbo 2</translation>
+    </message>
+    <message>
+        <source>Kick</source>
+        <translation>Bumbo</translation>
+    </message>
+    <message>
+        <source>Side stick</source>
+        <translation>Batida de aro</translation>
+    </message>
+    <message>
+        <source>Snare</source>
+        <translation>Caixa</translation>
+    </message>
+    <message>
+        <source>Hand clap</source>
+        <translation>Palmas</translation>
+    </message>
+    <message>
+        <source>Snare 2</source>
+        <translation>Caixa 2</translation>
+    </message>
+    <message>
+        <source>Low floor tom</source>
+        <translation>Surdo grave</translation>
+    </message>
+    <message>
+        <source>Closed hi-hat</source>
+        <translation>Chimbal fechado</translation>
+    </message>
+    <message>
+        <source>High floor tom</source>
+        <translation>Surdo agudo</translation>
+    </message>
+    <message>
+        <source>Pedal hi-hat</source>
+        <translation>Chimbal de pedal</translation>
+    </message>
+    <message>
+        <source>Low tom</source>
+        <translation>Tom grave</translation>
+    </message>
+    <message>
+        <source>Open hi-hat</source>
+        <translation>Chimbal aberto</translation>
+    </message>
+    <message>
+        <source>Low-mid tom</source>
+        <translation>Tom médio grave</translation>
+    </message>
+    <message>
+        <source>High-mid tom</source>
+        <translation>Tom médio agudo</translation>
+    </message>
+    <message>
+        <source>Crash cymbal</source>
+        <translation>Prato de ataque</translation>
+    </message>
+    <message>
+        <source>High tom</source>
+        <translation>Tom agudo</translation>
+    </message>
+    <message>
+        <source>Ride cymbal</source>
+        <translation>Prato de condução</translation>
+    </message>
+    <message>
+        <source>Chinese cymbal</source>
+        <translation>Prato chinês</translation>
+    </message>
+    <message>
+        <source>Ride bell</source>
+        <translation>Cúpula do prato de condução</translation>
+    </message>
+    <message>
+        <source>Tambourine</source>
+        <translation>Pandeirola</translation>
+    </message>
+    <message>
+        <source>Splash cymbal</source>
+        <translation>Prato splash</translation>
+    </message>
+    <message>
+        <source>Cowbell</source>
+        <translation>Cowbell</translation>
+    </message>
+    <message>
+        <source>Crash cymbal 2</source>
+        <translation>Prato de ataque 2</translation>
+    </message>
+    <message>
+        <source>Volume</source>
+        <translation>Volume</translation>
+    </message>
+    <message>
+        <source>Reverb</source>
+        <translation>Reverberação</translation>
+    </message>
+    <message>
+        <source>Chorus</source>
+        <translation>Chorus</translation>
+    </message>
+    <message>
+        <source>Drums</source>
+        <translation>Bateria</translation>
+    </message>
+    <message>
+        <source>Keys volume</source>
+        <translation>Volume do teclado</translation>
+    </message>
+    <message>
+        <source>Keys pan</source>
+        <translation>Pan do teclado</translation>
+    </message>
+    <message>
+        <source>Sound of the keys</source>
+        <translation>Som do teclado</translation>
+    </message>
+    <message>
+        <source>Drums and mix</source>
+        <translation>Bateria e mixagem</translation>
+    </message>
+    <message>
+        <source>Previous</source>
+        <translation>Anterior</translation>
+    </message>
+    <message>
+        <source>Next</source>
+        <translation>Próximo</translation>
+    </message>
+    <message>
+        <source>Next family</source>
+        <translation>Próxima família</translation>
+    </message>
+    <message>
+        <source>Previous sound (main encoder of the MiniLab turned left)</source>
+        <translation>Som anterior (encoder principal do MiniLab girado para a esquerda)</translation>
+    </message>
+    <message>
+        <source>Next sound (main encoder of the MiniLab turned right)</source>
+        <translation>Próximo som (encoder principal do MiniLab girado para a direita)</translation>
+    </message>
+    <message>
+        <source>First sound of the next family (main encoder of the MiniLab pressed)</source>
+        <translation>Primeiro som da próxima família (encoder principal do MiniLab pressionado)</translation>
+    </message>
+    <message>
+        <source>Sounds</source>
+        <translation>Sons</translation>
+    </message>
+    <message>
+        <source>Drum kit of the &amp;pads:</source>
+        <translation>Kit de bateria dos &amp;pads:</translation>
+    </message>
+    <message>
+        <source>Fader %1 of the MiniLab</source>
+        <translation>Fader %1 do MiniLab</translation>
+    </message>
+    <message>
+        <source>No sound</source>
+        <translation>Nenhum som</translation>
+    </message>
+    <message>
+        <source>%1 - sound %2 of %3</source>
+        <translation>%1 - som %2 de %3</translation>
+    </message>
+    <message>
+        <source>Sound: starting...</source>
+        <translation>Som: iniciando...</translation>
+    </message>
+    <message>
+        <source>No sound bank found: reinstall Ritournelle (or set the RITOURNELLE_SOUNDS variable to a folder of .sf2 files).</source>
+        <translation>Nenhum banco de sons encontrado: reinstale o Ritournelle (ou defina a variável RITOURNELLE_SOUNDS com uma pasta de arquivos .sf2).</translation>
+    </message>
+    <message>
+        <source>The sound bank %1 cannot be read: %2</source>
+        <translation>Não é possível ler o banco de sons %1: %2</translation>
+    </message>
+    <message>
+        <source>No sound output found: plug in headphones or speakers. Ritournelle tries again every few seconds.</source>
+        <translation>Nenhuma saída de som encontrada: conecte fones de ouvido ou caixas de som. O Ritournelle tenta de novo a cada poucos segundos.</translation>
+    </message>
+    <message>
+        <source>The sound output cannot be used (%1). Close the programs that may hold it; Ritournelle tries again every few seconds.</source>
+        <translation>Não é possível usar a saída de som (%1). Feche os programas que possam estar usando-a; o Ritournelle tenta de novo a cada poucos segundos.</translation>
+    </message>
+    <message>
+        <source>Sound: %1 (%2), %3 kHz, latency about %4 ms.</source>
+        <translation>Som: %1 (%2), %3 kHz, latência de cerca de %4 ms.</translation>
     </message>
 </context>
 <context>

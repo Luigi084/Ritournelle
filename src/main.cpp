@@ -16,7 +16,12 @@
 #include <QTimer>
 #include <cstring>
 #include <memory>
+#include <string>
+#include <vector>
 
+#include "audio/Engine.h"
+#include "audio/Sounds.h"
+#include "audio/Synth.h"
 #include "core/Languages.h"
 #include "core/TsTranslator.h"
 #include "core/Version.h"
@@ -51,7 +56,8 @@ QPixmap splashPixmap() {
 }
 
 // Self-test of an installed copy (used by the packaging scripts before anything is published):
-// Qt display plugin, MIDI system compiled in, labsupport, translations, TLS (updates), images.
+// Qt display plugin, MIDI system compiled in, labsupport, translations, TLS (updates), audio system, sound
+// bank and synthesizer, images.
 // Exit code 0 when everything is right; the details go to the file given after --selftest (optional).
 int selfTest(int argc, char* argv[]) {
     QString report;
@@ -116,6 +122,46 @@ int selfTest(int argc, char* argv[]) {
             line(QStringLiteral("ERROR: TLS (https) unavailable: Qt tls plugin missing (available: %1)")
                      .arg(QSslSocket::availableBackends().join(QStringLiteral(", "))));
             code = 6;
+        }
+        // Sound: an audio system compiled in, the sound bank shipped, and a note actually rendered
+        // (offline: the build machines have no sound card).
+        const QStringList audio = rt::audio::Engine::compiledAudioSystems();
+        if (audio.isEmpty()) {
+            line(QStringLiteral("ERROR: no audio system compiled in"));
+            code = 8;
+        } else {
+            line(QStringLiteral("Audio: %1").arg(audio.join(QStringLiteral(", "))));
+        }
+        const QString bank = rt::audio::Engine::findBank();
+        if (bank.isEmpty()) {
+            line(QStringLiteral("ERROR: no sound bank (looked in: %1)").arg(rt::audio::Engine::bankCandidates().join(QStringLiteral(", "))));
+            code = 9;
+        } else {
+            rt::audio::Synth synth(48000);
+            std::string error;
+            if (!synth.load(QFile::encodeName(bank).toStdString(), error)) {
+                line(QStringLiteral("ERROR: sound bank %1 unreadable: %2").arg(bank, QString::fromStdString(error)));
+                code = 9;
+            } else {
+                if (!synth.sounds().empty()) {
+                    synth.select(0, synth.sounds().front());
+                    synth.noteOn(0, 60, 100);
+                } else {
+                    synth.select(9, synth.drumKits().front());
+                    synth.noteOn(9, 36, 100);
+                }
+                std::vector<float> buf(4800 * 2);
+                synth.render(buf.data(), 4800);
+                float peak = 0;
+                for (float v : buf) peak = qMax(peak, qAbs(v));
+                if (peak < 0.001f) {
+                    line(QStringLiteral("ERROR: the synthesizer renders silence (%1)").arg(bank));
+                    code = 9;
+                } else {
+                    line(QStringLiteral("Sounds: %1 (%2 sounds, %3 drum kits), test note peak %4")
+                             .arg(bank).arg(synth.sounds().size()).arg(synth.drumKits().size()).arg(peak, 0, 'f', 3));
+                }
+            }
         }
         if (splashPixmap().isNull() || QIcon(QStringLiteral(":/images/ritournelle.png")).isNull()) {
             line(QStringLiteral("ERROR: images (splash screen, icon) missing"));

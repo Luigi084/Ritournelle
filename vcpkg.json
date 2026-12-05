@@ -1,6 +1,7 @@
 {
   "name": "ritournelle",
   "dependencies": [
-    { "name": "qtbase", "features": ["widgets", "network"] }
+    { "name": "qtbase", "features": ["widgets", "network"] },
+    { "name": "fluidsynth", "platform": "windows | osx" }
   ]
 }

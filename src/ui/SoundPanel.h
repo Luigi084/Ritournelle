@@ -1,0 +1,55 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+#pragma once
+#include <QString>
+#include <QWidget>
+
+#include "audio/Engine.h"
+
+class QComboBox;
+class QGroupBox;
+class QLabel;
+class QPushButton;
+class QSlider;
+class QTreeWidget;
+class QTreeWidgetItem;
+
+// The sounds: the one the keys play (with every sound of the bank, by family, to choose with the mouse
+// or the arrow keys), the drum kit of the pads, the levels the faders set, and the state of the sound
+// output. Everything here follows the engine, whoever changes it (this panel or the MiniLab).
+class SoundPanel : public QWidget {
+    Q_OBJECT
+public:
+    explicit SoundPanel(rt::audio::Engine* engine, QWidget* parent = nullptr);
+
+    // Names in the language of the interface. With forDisplay, the English name when the translation
+    // cannot be written on the MiniLab's display (ASCII only, see OledText.h).
+    static QString familyName(int category, bool forDisplay = false);
+    static QString drumName(int note, bool forDisplay = false);
+    static QString levelName(rt::audio::Engine::Level level, bool forDisplay = false);
+
+protected:
+    void changeEvent(QEvent* e) override;
+
+private:
+    void retranslate();
+    void rebuildList();
+    void showSound(int index);
+    void showKits();
+    void refreshState();
+
+    rt::audio::Engine* m_engine;
+    QGroupBox* m_soundBox = nullptr;
+    QGroupBox* m_mixBox = nullptr;
+    QLabel* m_name = nullptr;
+    QLabel* m_family = nullptr;
+    QPushButton* m_prev = nullptr;
+    QPushButton* m_next = nullptr;
+    QPushButton* m_nextFamily = nullptr;
+    QTreeWidget* m_tree = nullptr;
+    QLabel* m_kitLabel = nullptr;
+    QComboBox* m_kits = nullptr;
+    QSlider* m_sliders[4] = {};
+    QLabel* m_sliderLabels[4] = {};
+    QLabel* m_state = nullptr;
+    bool m_updating = false;
+};

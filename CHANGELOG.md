@@ -3,6 +3,24 @@
 Each section `## <label> — <date>` becomes the text of the GitHub release and of the "Update available"
 window. / Chaque section devient le texte de la version sur GitHub et de la fenêtre « Mise à jour disponible ».
 
+## alpha 0.02 — 2026-12-06
+
+First sounds. / Premiers sons.
+
+- Plug in the MiniLab 3 and play: 274 sounds and 13 drum kits (GeneralUser GS, free), through the computer's
+  default sound output. / Branchez le MiniLab 3 et jouez : 274 sons et 13 kits de batterie (GeneralUser GS,
+  libre), sur la sortie son par défaut de l'ordinateur.
+- Main encoder: turn to change the sound, press for the next family; the name on the MiniLab's display.
+  / Encodeur principal : tourner pour changer de son, appuyer pour la famille suivante ; le nom sur l'écran.
+- Pads: drums. Faders: volume, reverb, chorus, drums. Knobs 1 and 2: volume and pan of the keys. Touch strips
+  and sustain pedal. / Pads : batterie. Faders : volume, réverbération, chorus, batterie. Encodeurs 1 et 2 :
+  volume et panoramique du clavier. Bandes tactiles et pédale de sustain.
+- Sound panel in the window: every sound by family, drum kit, levels, state of the sound output; the choices
+  are kept for the next session. / Panneau des sons : tous les sons par famille, kit de batterie, niveaux, état
+  de la sortie son ; les choix sont gardés pour la prochaine fois.
+- The keyboard: pad bank (A/B) and User program recognised, firmware version in the right order (1.1.1.78).
+  / Le clavier : banque de pads (A/B) et programme User reconnus, version du firmware dans le bon ordre.
+
 ## alpha 0.01 — 2026-12-05
 
 First version: the foundations. / Première version : les fondations.

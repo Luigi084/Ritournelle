@@ -66,16 +66,20 @@
 <context>
     <name>MainWindow</name>
     <message>
-        <source>Ready to play</source>
-        <translation>Готово к игре</translation>
+        <source>Pad %1, velocity %2</source>
+        <translation>Пэд %1, скорость %2</translation>
     </message>
     <message>
-        <source>Pad %1</source>
-        <translation>Пэд %1</translation>
+        <source>Pads</source>
+        <translation>Пэды</translation>
     </message>
     <message>
-        <source>Velocity %1</source>
-        <translation>Скорость %1</translation>
+        <source>Bank A: basic kit</source>
+        <translation>Банк A: основной набор</translation>
+    </message>
+    <message>
+        <source>Bank B: extra drums</source>
+        <translation>Банк B: доп. ударные</translation>
     </message>
     <message>
         <source>Knob %1</source>
@@ -86,8 +90,8 @@
         <translation>Фейдер %1</translation>
     </message>
     <message>
-        <source>Sound library: soon</source>
-        <translation>Звуки: скоро</translation>
+        <source>No sounds</source>
+        <translation>Нет звуков</translation>
     </message>
     <message>
         <source>Reconnect</source>
@@ -98,8 +102,8 @@
         <translation>Закрывает соединение с клавиатурой и ищет её заново.</translation>
     </message>
     <message>
-        <source>This first version shows your MiniLab 3 live and drives its display and pads. Sounds, looper and recording come in the next versions.</source>
-        <translation>Эта первая версия показывает ваш MiniLab 3 в реальном времени и управляет его экраном и пэдами. Звуки, лупер и запись появятся в следующих версиях.</translation>
+        <source>Main encoder: turn to change the sound, press for the next family. Pads: drums. Faders: volume, reverb, chorus, drums. Knobs 1 and 2: volume and pan of the keys. Looper and recording come in the next versions.</source>
+        <translation>Главный энкодер: поверните, чтобы сменить звук, нажмите — следующее семейство. Пэды: ударные. Фейдеры: громкость, реверберация, хорус, ударные. Ручки 1 и 2: громкость и панорама клавиш. Лупер и запись появятся в следующих версиях.</translation>
     </message>
     <message>
         <source>&amp;File</source>
@@ -186,6 +190,14 @@
         <translation>Проблема MIDI: %1</translation>
     </message>
     <message>
+        <source>Ready to play</source>
+        <translation>Готово к игре</translation>
+    </message>
+    <message>
+        <source>No sound output</source>
+        <translation>Нет звукового выхода</translation>
+    </message>
+    <message>
         <source>Play</source>
         <translation>Воспр.</translation>
     </message>
@@ -210,12 +222,271 @@
         <translation>О программе Ritournelle</translation>
     </message>
     <message>
-        <source>&lt;p&gt;Free software for the Arturia MiniLab 3: sounds, looper and recording.&lt;/p&gt;&lt;p&gt;Licence: GNU GPL version 3 or later. Source code and downloads: %1&lt;/p&gt;&lt;p&gt;Uses Qt (LGPL), labsupport by Simon Peter (BSD-2-Clause) and RtMidi by Gary P. Scavone (MIT-like licence). MiniLab is a trademark of Arturia; Ritournelle is not affiliated with Arturia.&lt;/p&gt;</source>
-        <translation>&lt;p&gt;Свободная программа для Arturia MiniLab 3: звуки, лупер и запись.&lt;/p&gt;&lt;p&gt;Лицензия: GNU GPL версии 3 или более поздней. Исходный код и загрузки: %1&lt;/p&gt;&lt;p&gt;Использует Qt (LGPL), labsupport Саймона Питера (BSD-2-Clause) и RtMidi Гэри П. Скавоне (лицензия типа MIT). MiniLab — товарный знак Arturia; Ritournelle не связан с Arturia.&lt;/p&gt;</translation>
+        <source>&lt;p&gt;Free software for the Arturia MiniLab 3: sounds, looper and recording.&lt;/p&gt;&lt;p&gt;Licence: GNU GPL version 3 or later. Source code and downloads: %1&lt;/p&gt;&lt;p&gt;Uses Qt (LGPL), FluidSynth (LGPL), labsupport by Simon Peter (BSD-2-Clause), RtMidi and RtAudio by Gary P. Scavone (MIT-like licence), and the GeneralUser GS sounds by S. Christian Collins. MiniLab is a trademark of Arturia; Ritournelle is not affiliated with Arturia.&lt;/p&gt;</source>
+        <translation>&lt;p&gt;Свободная программа для Arturia MiniLab 3: звуки, лупер и запись.&lt;/p&gt;&lt;p&gt;Лицензия: GNU GPL версии 3 или более поздней. Исходный код и загрузки: %1&lt;/p&gt;&lt;p&gt;Использует Qt (LGPL), FluidSynth (LGPL), labsupport Саймона Питера (BSD-2-Clause), RtMidi и RtAudio Гэри П. Скавоне (лицензия типа MIT), а также звуки GeneralUser GS С. Кристиана Коллинза. MiniLab — товарный знак Arturia; Ritournelle не связан с Arturia.&lt;/p&gt;</translation>
     </message>
     <message>
         <source>Close</source>
         <translation>Закрыть</translation>
+    </message>
+</context>
+<context>
+    <name>SoundPanel</name>
+    <message>
+        <source>Pianos</source>
+        <translation>Фортепиано</translation>
+    </message>
+    <message>
+        <source>Chromatic percussion</source>
+        <translation>Хроматическая перкуссия</translation>
+    </message>
+    <message>
+        <source>Organs</source>
+        <translation>Органы</translation>
+    </message>
+    <message>
+        <source>Guitars</source>
+        <translation>Гитары</translation>
+    </message>
+    <message>
+        <source>Basses</source>
+        <translation>Басы</translation>
+    </message>
+    <message>
+        <source>Strings</source>
+        <translation>Струнные</translation>
+    </message>
+    <message>
+        <source>Ensembles</source>
+        <translation>Ансамбли</translation>
+    </message>
+    <message>
+        <source>Brass</source>
+        <translation>Медные духовые</translation>
+    </message>
+    <message>
+        <source>Reeds</source>
+        <translation>Язычковые</translation>
+    </message>
+    <message>
+        <source>Pipes and flutes</source>
+        <translation>Флейты</translation>
+    </message>
+    <message>
+        <source>Synth leads</source>
+        <translation>Синт-соло</translation>
+    </message>
+    <message>
+        <source>Synth pads</source>
+        <translation>Синт-пэды</translation>
+    </message>
+    <message>
+        <source>Synth effects</source>
+        <translation>Синт-эффекты</translation>
+    </message>
+    <message>
+        <source>World</source>
+        <translation>Этнические</translation>
+    </message>
+    <message>
+        <source>Percussion</source>
+        <translation>Перкуссия</translation>
+    </message>
+    <message>
+        <source>Sound effects</source>
+        <translation>Звуковые эффекты</translation>
+    </message>
+    <message>
+        <source>Kick 2</source>
+        <translation>Бас-барабан 2</translation>
+    </message>
+    <message>
+        <source>Kick</source>
+        <translation>Бас-барабан</translation>
+    </message>
+    <message>
+        <source>Side stick</source>
+        <translation>Удар по ободу</translation>
+    </message>
+    <message>
+        <source>Snare</source>
+        <translation>Малый барабан</translation>
+    </message>
+    <message>
+        <source>Hand clap</source>
+        <translation>Хлопок</translation>
+    </message>
+    <message>
+        <source>Snare 2</source>
+        <translation>Малый барабан 2</translation>
+    </message>
+    <message>
+        <source>Low floor tom</source>
+        <translation>Низкий напольный том</translation>
+    </message>
+    <message>
+        <source>Closed hi-hat</source>
+        <translation>Закрытый хай-хэт</translation>
+    </message>
+    <message>
+        <source>High floor tom</source>
+        <translation>Высокий напольный том</translation>
+    </message>
+    <message>
+        <source>Pedal hi-hat</source>
+        <translation>Хай-хэт педалью</translation>
+    </message>
+    <message>
+        <source>Low tom</source>
+        <translation>Низкий том</translation>
+    </message>
+    <message>
+        <source>Open hi-hat</source>
+        <translation>Открытый хай-хэт</translation>
+    </message>
+    <message>
+        <source>Low-mid tom</source>
+        <translation>Средне-низкий том</translation>
+    </message>
+    <message>
+        <source>High-mid tom</source>
+        <translation>Средне-высокий том</translation>
+    </message>
+    <message>
+        <source>Crash cymbal</source>
+        <translation>Тарелка крэш</translation>
+    </message>
+    <message>
+        <source>High tom</source>
+        <translation>Высокий том</translation>
+    </message>
+    <message>
+        <source>Ride cymbal</source>
+        <translation>Тарелка райд</translation>
+    </message>
+    <message>
+        <source>Chinese cymbal</source>
+        <translation>Китайская тарелка</translation>
+    </message>
+    <message>
+        <source>Ride bell</source>
+        <translation>Купол райда</translation>
+    </message>
+    <message>
+        <source>Tambourine</source>
+        <translation>Бубен</translation>
+    </message>
+    <message>
+        <source>Splash cymbal</source>
+        <translation>Тарелка сплэш</translation>
+    </message>
+    <message>
+        <source>Cowbell</source>
+        <translation>Коровий колокольчик</translation>
+    </message>
+    <message>
+        <source>Crash cymbal 2</source>
+        <translation>Тарелка крэш 2</translation>
+    </message>
+    <message>
+        <source>Volume</source>
+        <translation>Громкость</translation>
+    </message>
+    <message>
+        <source>Reverb</source>
+        <translation>Реверберация</translation>
+    </message>
+    <message>
+        <source>Chorus</source>
+        <translation>Хорус</translation>
+    </message>
+    <message>
+        <source>Drums</source>
+        <translation>Ударные</translation>
+    </message>
+    <message>
+        <source>Keys volume</source>
+        <translation>Громкость клавиш</translation>
+    </message>
+    <message>
+        <source>Keys pan</source>
+        <translation>Панорама клавиш</translation>
+    </message>
+    <message>
+        <source>Sound of the keys</source>
+        <translation>Звук клавиш</translation>
+    </message>
+    <message>
+        <source>Drums and mix</source>
+        <translation>Ударные и микс</translation>
+    </message>
+    <message>
+        <source>Previous</source>
+        <translation>Предыдущий</translation>
+    </message>
+    <message>
+        <source>Next</source>
+        <translation>Следующий</translation>
+    </message>
+    <message>
+        <source>Next family</source>
+        <translation>Следующее семейство</translation>
+    </message>
+    <message>
+        <source>Previous sound (main encoder of the MiniLab turned left)</source>
+        <translation>Предыдущий звук (главный энкодер MiniLab повёрнут влево)</translation>
+    </message>
+    <message>
+        <source>Next sound (main encoder of the MiniLab turned right)</source>
+        <translation>Следующий звук (главный энкодер MiniLab повёрнут вправо)</translation>
+    </message>
+    <message>
+        <source>First sound of the next family (main encoder of the MiniLab pressed)</source>
+        <translation>Первый звук следующего семейства (главный энкодер MiniLab нажат)</translation>
+    </message>
+    <message>
+        <source>Sounds</source>
+        <translation>Звуки</translation>
+    </message>
+    <message>
+        <source>Drum kit of the &amp;pads:</source>
+        <translation>Набор ударных для &amp;пэдов:</translation>
+    </message>
+    <message>
+        <source>Fader %1 of the MiniLab</source>
+        <translation>Фейдер %1 MiniLab</translation>
+    </message>
+    <message>
+        <source>No sound</source>
+        <translation>Нет звука</translation>
+    </message>
+    <message>
+        <source>%1 - sound %2 of %3</source>
+        <translation>%1 — звук %2 из %3</translation>
+    </message>
+    <message>
+        <source>Sound: starting...</source>
+        <translation>Звук: запуск...</translation>
+    </message>
+    <message>
+        <source>No sound bank found: reinstall Ritournelle (or set the RITOURNELLE_SOUNDS variable to a folder of .sf2 files).</source>
+        <translation>Банк звуков не найден: переустановите Ritournelle (или укажите в переменной RITOURNELLE_SOUNDS папку с файлами .sf2).</translation>
+    </message>
+    <message>
+        <source>The sound bank %1 cannot be read: %2</source>
+        <translation>Не удаётся прочитать банк звуков %1: %2</translation>
+    </message>
+    <message>
+        <source>No sound output found: plug in headphones or speakers. Ritournelle tries again every few seconds.</source>
+        <translation>Звуковой выход не найден: подключите наушники или колонки. Ritournelle пробует снова каждые несколько секунд.</translation>
+    </message>
+    <message>
+        <source>The sound output cannot be used (%1). Close the programs that may hold it; Ritournelle tries again every few seconds.</source>
+        <translation>Звуковой выход недоступен (%1). Закройте программы, которые могут его занимать; Ritournelle пробует снова каждые несколько секунд.</translation>
+    </message>
+    <message>
+        <source>Sound: %1 (%2), %3 kHz, latency about %4 ms.</source>
+        <translation>Звук: %1 (%2), %3 кГц, задержка около %4 мс.</translation>
     </message>
 </context>
 <context>
