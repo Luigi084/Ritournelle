@@ -22,7 +22,7 @@ jobs:
           - name: Windows
             runner: windows-2022
             sep: '\'
-            prefix: "vcpkg-"
+            prefix: "vcpkg-windows-"
           - name: macOS arm64
             runner: macos-15
             sep: '/'

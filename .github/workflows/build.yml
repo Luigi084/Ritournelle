@@ -115,19 +115,41 @@ jobs:
           git -C $env:VCPKG_ROOT checkout $env:VCPKG_COMMIT
           & "$env:VCPKG_ROOT\bootstrap-vcpkg.bat" -disableMetrics
           New-Item -ItemType Directory -Force $env:VCPKG_DEFAULT_BINARY_CACHE | Out-Null
-      # Qt compiled once (about an hour), then reused from this cache.
-      - name: Cache des bibliothèques compilées par vcpkg
-        uses: actions/cache@v5
+      # Qt compiled once (about an hour), then reused from this cache. Restored and saved separately: the cache
+      # is saved even when a later step fails (a compile error in Ritournelle must not cost another hour of Qt).
+      - name: Cache vcpkg (restauration)
+        uses: actions/cache/restore@v5
         with:
           path: ${{ github.workspace }}\vcpkg-cache
-          key: vcpkg-${{ env.VCPKG_COMMIT }}-${{ hashFiles('vcpkg.json') }}
-          restore-keys: vcpkg-${{ env.VCPKG_COMMIT }}-
+          key: vcpkg-windows-${{ env.VCPKG_COMMIT }}-${{ hashFiles('vcpkg.json') }}-${{ github.run_id }}
+          restore-keys: |
+            vcpkg-windows-${{ env.VCPKG_COMMIT }}-${{ hashFiles('vcpkg.json') }}-
+            vcpkg-windows-${{ env.VCPKG_COMMIT }}-
+      - name: Cache vcpkg (archives avant compilation)
+        shell: pwsh
+        run: |
+          $n = (Get-ChildItem -Recurse -File "$env:VCPKG_DEFAULT_BINARY_CACHE" -ErrorAction SilentlyContinue | Measure-Object).Count
+          "VCPKG_CACHE_BEFORE=$n" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
+          Write-Host "Cache restauré : $n archive(s)."
       - name: Inno Setup
         shell: pwsh
         run: choco install innosetup -y --no-progress
       - name: Compilation et tests
         shell: cmd
         run: build_windows.bat
+      - name: Cache vcpkg (enregistrement, même en cas d'échec)
+        if: ${{ always() }}
+        shell: pwsh
+        run: |
+          $n = (Get-ChildItem -Recurse -File "$env:VCPKG_DEFAULT_BINARY_CACHE" -ErrorAction SilentlyContinue | Measure-Object).Count
+          Write-Host "Archives : $env:VCPKG_CACHE_BEFORE -> $n"
+          if ($n -gt [int]("0$env:VCPKG_CACHE_BEFORE")) { "VCPKG_CACHE_SAVE=true" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV }
+      - name: Cache vcpkg (envoi)
+        if: ${{ always() && env.VCPKG_CACHE_SAVE == 'true' }}
+        uses: actions/cache/save@v5
+        with:
+          path: ${{ github.workspace }}\vcpkg-cache
+          key: vcpkg-windows-${{ env.VCPKG_COMMIT }}-${{ hashFiles('vcpkg.json') }}-${{ github.run_id }}
       - name: Installateur (auto-test inclus)
         shell: pwsh
         run: .\package_windows.ps1

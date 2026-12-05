@@ -1,0 +1,1 @@
+RtMidi 6.0.0, commit 1e5b49925aa60065db52de44c366d446a902547b (https://github.com/thestk/rtmidi), unchanged.
