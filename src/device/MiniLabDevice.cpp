@@ -1,0 +1,381 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+#include "MiniLabDevice.h"
+
+#include <QMetaObject>
+
+#include "RtMidi.h"
+#include "device/OledText.h"
+
+namespace rt::device {
+namespace {
+
+constexpr int kScanMs = 1500;
+constexpr int kRefreshMs = 10000;     // display written again after this long without activity
+constexpr const char* kClientName = "Ritournelle";
+
+QString noteName(int n) {
+    static const char* names[12] = {"C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"};
+    return QStringLiteral("%1%2").arg(QLatin1String(names[n % 12])).arg(n / 12 - 1);   // 60 = C4
+}
+
+QString buttonName(int b) {
+    switch (b) {
+    case CS_BTN_PLAY: return QStringLiteral("Play");
+    case CS_BTN_STOP: return QStringLiteral("Stop");
+    case CS_BTN_RECORD: return QStringLiteral("Record");
+    case CS_BTN_LOOP: return QStringLiteral("Loop");
+    case CS_BTN_TAP: return QStringLiteral("Tap tempo");
+    case CS_BTN_REWIND: return QStringLiteral("Rewind");
+    case CS_BTN_FORWARD: return QStringLiteral("Forward");
+    default: return QStringLiteral("Button %1").arg(b);
+    }
+}
+
+void errorCallback(RtMidiError::Type type, const std::string& text, void* user) {
+    // Warnings (a port that vanished while being listed...) are part of normal life: only errors are reported.
+    if (type == RtMidiError::WARNING || type == RtMidiError::DEBUG_WARNING) return;
+    auto* self = static_cast<MiniLabDevice*>(user);
+    const QString message = QString::fromStdString(text);
+    QMetaObject::invokeMethod(self, [self, message] { emit self->problem(message); }, Qt::QueuedConnection);
+}
+
+QStringList portNames(RtMidi* m) {
+    QStringList out;
+    if (!m) return out;
+    const unsigned n = m->getPortCount();
+    for (unsigned i = 0; i < n; ++i) out << QString::fromStdString(m->getPortName(i));
+    return out;
+}
+
+std::vector<std::string> toStd(const QStringList& l) {
+    std::vector<std::string> v;
+    v.reserve(l.size());
+    for (const QString& s : l) v.push_back(s.toStdString());
+    return v;
+}
+
+} // namespace
+
+MiniLabDevice::MiniLabDevice(QObject* parent) : QObject(parent), m_pads(16) {
+    m_clock.start();
+    m_lastActivity.start();
+    m_scanTimer.setInterval(kScanMs);
+    connect(&m_scanTimer, &QTimer::timeout, this, &MiniLabDevice::scan);
+    m_refresh.setInterval(1000);
+    connect(&m_refresh, &QTimer::timeout, this, [this] {
+        // The firmware may draw its own screen (a knob touched, a program change): ours is written again
+        // after a pause, never while the user is playing with the controls.
+        if (!m_out || m_wrongMode || m_lastActivity.elapsed() < kRefreshMs) return;
+        m_lastActivity.restart();
+        if (!m_line1.isEmpty() || !m_line2.isEmpty()) showText(m_line1, m_line2);
+    });
+}
+
+MiniLabDevice::~MiniLabDevice() { close(false); }
+
+QStringList MiniLabDevice::compiledBackends() {
+    std::vector<RtMidi::Api> apis;
+    RtMidi::getCompiledApi(apis);
+    QStringList out;
+    for (RtMidi::Api a : apis) out << QString::fromStdString(RtMidi::getApiDisplayName(a));
+    return out;
+}
+
+QString MiniLabDevice::modelName() const { return m_model ? QString::fromUtf8(m_model->name) : QString(); }
+
+QString MiniLabDevice::modeHint() const {
+    const char* h = m_model ? cs_mode_hint(m_model) : nullptr;
+    return h ? QString::fromUtf8(h) : QString();
+}
+
+void MiniLabDevice::start() {
+    scan();
+    m_scanTimer.start();
+    m_refresh.start();
+}
+
+void MiniLabDevice::rescan() {
+    close(true);
+    scan();
+}
+
+void MiniLabDevice::scan() {
+    try {
+        if (!m_probeIn) {
+            m_probeIn = std::make_unique<RtMidiIn>(RtMidi::UNSPECIFIED, std::string(kClientName) + " (scan)");
+            m_probeIn->setErrorCallback(&errorCallback, this);
+        }
+        if (!m_probeOut) {
+            m_probeOut = std::make_unique<RtMidiOut>(RtMidi::UNSPECIFIED, std::string(kClientName) + " (scan)");
+            m_probeOut->setErrorCallback(&errorCallback, this);
+        }
+    } catch (const RtMidiError& e) {
+        const QString msg = QString::fromStdString(e.getMessage());
+        if (msg != m_lastProblem) {
+            m_lastProblem = msg;
+            emit problem(msg);
+        }
+        return;
+    }
+    const QStringList ins = portNames(m_probeIn.get());
+    const QStringList outs = portNames(m_probeOut.get());
+    const DevicePorts found = chooseDevicePorts(toStd(ins), toStd(outs));
+    if (m_in) {
+        // Still there (by name: numbers change when other devices come and go)?
+        const bool inStill = ins.contains(QString::fromStdString(m_ports.inputName));
+        const bool outStill = m_ports.outputName.empty() || outs.contains(QString::fromStdString(m_ports.outputName));
+        if (inStill && outStill) return;
+        close(true);
+    }
+    if (found.found()) open(found);
+}
+
+void MiniLabDevice::open(const DevicePorts& ports) {
+    try {
+        auto in = std::make_unique<RtMidiIn>(RtMidi::UNSPECIFIED, kClientName, 1000);
+        in->setErrorCallback(&errorCallback, this);
+        in->openPort(static_cast<unsigned>(ports.input), std::string(kClientName) + " in");
+        if (!in->isPortOpen()) return;
+        in->ignoreTypes(false, true, true);   // SysEx wanted (identity); clock and active sensing ignored
+        in->setCallback(&MiniLabDevice::onMidi, this);
+        std::unique_ptr<RtMidiOut> out;
+        if (ports.output >= 0) {
+            out = std::make_unique<RtMidiOut>(RtMidi::UNSPECIFIED, kClientName);
+            out->setErrorCallback(&errorCallback, this);
+            out->openPort(static_cast<unsigned>(ports.output), std::string(kClientName) + " out");
+            if (!out->isPortOpen()) out.reset();
+        }
+        m_in = std::move(in);
+        m_out = std::move(out);
+    } catch (const RtMidiError& e) {
+        emit problem(QString::fromStdString(e.getMessage()));
+        m_in.reset();
+        m_out.reset();
+        return;
+    }
+    m_ports = ports;
+    m_model = ports.model;
+    cs_decoder_init(&m_decoder, m_model);
+    m_identity = DeviceIdentity{};
+    m_wrongMode = false;
+    emit connectedChanged(true);
+    requestIdentity();
+    takeDisplay();
+}
+
+void MiniLabDevice::close(bool notify) {
+    if (!m_in && !m_out) return;
+    if (m_out && m_model) {
+        uint8_t buf[CS_SYSEX_MAX];
+        const size_t n = cs_disconnect(m_model, buf, sizeof buf);
+        if (n) send(buf, n, QStringLiteral("Display given back to the device"));
+    }
+    if (m_in) m_in->cancelCallback();
+    m_in.reset();
+    m_out.reset();
+    m_ports = DevicePorts{};
+    m_model = nullptr;
+    m_identity = DeviceIdentity{};
+    const bool wasWrong = m_wrongMode;
+    m_wrongMode = false;
+    if (notify) {
+        if (wasWrong) emit wrongModeChanged(false);
+        emit connectedChanged(false);
+    }
+}
+
+void MiniLabDevice::takeDisplay() {
+    if (!m_out || !m_model) return;
+    uint8_t buf[CS_SYSEX_MAX];
+    const size_t n = cs_connect(m_model, buf, sizeof buf);
+    if (n) send(buf, n, QStringLiteral("Display taken by Ritournelle"));
+    if (!m_line1.isEmpty() || !m_line2.isEmpty()) showText(m_line1, m_line2);
+    for (int i = 0; i < static_cast<int>(m_pads.size()); ++i)
+        if (m_pads[i].isValid()) setPadColor(i, m_pads[i]);
+}
+
+void MiniLabDevice::requestIdentity() {
+    const std::vector<uint8_t> req = identityRequest();
+    send(req.data(), req.size(), QStringLiteral("Identity request"));
+}
+
+void MiniLabDevice::showText(const QString& line1, const QString& line2) {
+    m_line1 = line1;
+    m_line2 = line2;
+    if (!m_out || !m_model || m_wrongMode) return;
+    const std::string a = toOledAscii(line1.toStdString());
+    const std::string b = toOledAscii(line2.toStdString());
+    uint8_t buf[CS_SYSEX_MAX];
+    const size_t n = cs_text(m_model, a.c_str(), b.c_str(), buf, sizeof buf);
+    if (n) send(buf, n, QStringLiteral("Display: \"%1\" / \"%2\"").arg(QString::fromStdString(a), QString::fromStdString(b)));
+}
+
+void MiniLabDevice::showValue(bool fader, int value, const QString& line1, const QString& line2) {
+    if (!m_out || !m_model || m_wrongMode) return;
+    const std::string a = toOledAscii(line1.toStdString());
+    const std::string b = toOledAscii(line2.toStdString());
+    uint8_t buf[CS_SYSEX_MAX];
+    const size_t n = cs_value(m_model, fader ? CS_BAR_FADER : CS_BAR_KNOB, qBound(0, value, 127), a.c_str(), b.c_str(),
+                              buf, sizeof buf);
+    if (n) send(buf, n, QStringLiteral("Display: value %1 \"%2\" / \"%3\"").arg(value).arg(QString::fromStdString(a), QString::fromStdString(b)));
+}
+
+void MiniLabDevice::setPadColor(int pad, const QColor& color) {
+    if (pad < 0 || pad >= static_cast<int>(m_pads.size())) return;
+    m_pads[pad] = color;
+    if (!m_out || !m_model || m_wrongMode) return;
+    uint8_t buf[CS_SYSEX_MAX];
+    const size_t n = cs_pad_light(m_model, pad, color.red() / 2, color.green() / 2, color.blue() / 2, buf, sizeof buf);
+    if (n) send(buf, n, QStringLiteral("Pad %1 light %2").arg(pad + 1).arg(color.name()));
+}
+
+void MiniLabDevice::send(const uint8_t* data, size_t len, const QString& meaning) {
+    if (!m_out || !data || !len) return;
+    // A writer may return several SysEx messages in a row: each one is sent on its own.
+    size_t start = 0;
+    while (start < len) {
+        size_t end = start + 1;
+        if (data[start] == 0xF0) {
+            while (end < len && data[end - 1] != 0xF7) ++end;
+        } else {
+            end = len;
+        }
+        try {
+            m_out->sendMessage(data + start, end - start);
+        } catch (const RtMidiError& e) {
+            emit problem(QString::fromStdString(e.getMessage()));
+            return;
+        }
+        emit midiLogged(false, QByteArray(reinterpret_cast<const char*>(data + start), static_cast<int>(end - start)), meaning);
+        start = end;
+    }
+}
+
+void MiniLabDevice::onMidi(double, std::vector<unsigned char>* message, void* user) {
+    if (!message || message->empty()) return;
+    auto* self = static_cast<MiniLabDevice*>(user);
+    const QByteArray bytes(reinterpret_cast<const char*>(message->data()), static_cast<int>(message->size()));
+    // Queued to the object's thread; dropped by Qt if the object is gone meanwhile.
+    QMetaObject::invokeMethod(self, [self, bytes] { self->handle(bytes); }, Qt::QueuedConnection);
+}
+
+void MiniLabDevice::setWrongMode(bool on) {
+    if (on == m_wrongMode) return;
+    m_wrongMode = on;
+    emit wrongModeChanged(on);
+    // Back in the DAW program: the device forgot the host, it is taken again.
+    if (!on) takeDisplay();
+}
+
+void MiniLabDevice::handle(const QByteArray& msg) {
+    if (!m_in || msg.isEmpty()) return;
+    const auto* b = reinterpret_cast<const uint8_t*>(msg.constData());
+    if (b[0] == 0xF0) {
+        const DeviceIdentity id = parseIdentityReply(b, static_cast<size_t>(msg.size()));
+        if (id.valid) {
+            m_identity = id;
+            emit midiLogged(true, msg, QStringLiteral("Identity: maker %1, family %2, model %3, version %4")
+                                           .arg(QString::fromStdString(id.manufacturerHex()))
+                                           .arg(id.family).arg(id.model)
+                                           .arg(QString::fromStdString(id.versionString())));
+            emit identityReceived();
+            return;
+        }
+        const cs_event e = m_model ? cs_decode_mmc(m_model, b, static_cast<size_t>(msg.size())) : cs_event{};
+        if (e.kind == CS_EV_BUTTON) {
+            emit midiLogged(true, msg, QStringLiteral("%1 (MMC)").arg(buttonName(e.index)));
+            emit buttonChanged(e.index, true);
+            return;
+        }
+        emit midiLogged(true, msg, QStringLiteral("SysEx"));
+        return;
+    }
+    handleChannel(msg);
+}
+
+void MiniLabDevice::handleChannel(const QByteArray& msg) {
+    const auto at = [&](int i) { return i < msg.size() ? static_cast<uint8_t>(msg[i]) : 0; };
+    const int status = at(0), d1 = at(1), d2 = at(2);
+    if (status < 0x80 || status >= 0xF0) {
+        emit midiLogged(true, msg, QStringLiteral("System message"));
+        return;
+    }
+    const int type = status & 0xF0;
+    const int channel = (status & 0x0F) + 1;
+    m_lastActivity.restart();
+
+    if (m_model && cs_other_mode(m_model, status, d1, d2)) {
+        emit midiLogged(true, msg, QStringLiteral("Control of another program (not DAW)"));
+        setWrongMode(true);
+        return;
+    }
+    const cs_event e = m_model ? cs_decode(&m_decoder, status, d1, d2, m_clock.elapsed()) : cs_event{};
+    if (e.kind != CS_EV_NONE) setWrongMode(false);
+    switch (e.kind) {
+    case CS_EV_PAD:
+        emit midiLogged(true, msg, e.value ? QStringLiteral("Pad %1 pressed, velocity %2").arg(e.index + 1).arg(e.value)
+                                           : QStringLiteral("Pad %1 released").arg(e.index + 1));
+        emit padChanged(e.index, e.value);
+        return;
+    case CS_EV_KNOB:
+        emit midiLogged(true, msg, QStringLiteral("Knob %1 = %2").arg(e.index + 1).arg(e.value));
+        emit knobChanged(e.index, e.value, e.delta);
+        return;
+    case CS_EV_FADER:
+        emit midiLogged(true, msg, QStringLiteral("Fader %1 = %2").arg(e.index + 1).arg(e.value));
+        emit faderChanged(e.index, e.value);
+        return;
+    case CS_EV_ENCODER:
+        emit midiLogged(true, msg, QStringLiteral("Main encoder %1%2").arg(e.delta > 0 ? QStringLiteral("+") : QString()).arg(e.delta));
+        emit encoderTurned(e.delta);
+        return;
+    case CS_EV_CLICK:
+        emit midiLogged(true, msg, e.value ? QStringLiteral("Main encoder pressed") : QStringLiteral("Main encoder released"));
+        emit encoderClicked(e.value != 0);
+        return;
+    case CS_EV_BUTTON:
+        emit midiLogged(true, msg, QStringLiteral("%1 %2").arg(buttonName(e.index), e.value ? QStringLiteral("down") : QStringLiteral("up")));
+        emit buttonChanged(e.index, e.value != 0);
+        return;
+    case CS_EV_SWALLOWED:
+        emit midiLogged(true, msg, QStringLiteral("Control (no event of its own)"));
+        return;
+    case CS_EV_NONE:
+        break;
+    }
+    // Played: keys, touch strips, pedal.
+    switch (type) {
+    case 0x90:
+    case 0x80: {
+        const int vel = type == 0x90 ? d2 : 0;
+        emit midiLogged(true, msg, vel ? QStringLiteral("Note %1 (%2) on, velocity %3, channel %4").arg(d1).arg(noteName(d1)).arg(vel).arg(channel)
+                                       : QStringLiteral("Note %1 (%2) off, channel %3").arg(d1).arg(noteName(d1)).arg(channel));
+        emit noteChanged(d1, vel, channel);
+        return;
+    }
+    case 0xE0: {
+        const int v = ((d2 << 7) | d1) - 8192;
+        emit midiLogged(true, msg, QStringLiteral("Pitch bend %1").arg(v));
+        emit pitchBendChanged(v);
+        return;
+    }
+    case 0xB0:
+        emit midiLogged(true, msg, QStringLiteral("Control change %1 = %2, channel %3").arg(d1).arg(d2).arg(channel));
+        emit controlChanged(channel, d1, d2);
+        return;
+    case 0xD0:
+        emit midiLogged(true, msg, QStringLiteral("Channel pressure %1").arg(d1));
+        emit pressureChanged(d1);
+        return;
+    case 0xA0:
+        emit midiLogged(true, msg, QStringLiteral("Key pressure %1 (%2) = %3").arg(d1).arg(noteName(d1)).arg(d2));
+        return;
+    case 0xC0:
+        emit midiLogged(true, msg, QStringLiteral("Program change %1, channel %2").arg(d1 + 1).arg(channel));
+        return;
+    default:
+        emit midiLogged(true, msg, QString());
+    }
+}
+
+} // namespace rt::device

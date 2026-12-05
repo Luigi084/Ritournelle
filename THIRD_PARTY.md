@@ -1,0 +1,20 @@
+# Third-party software / Logiciels tiers
+
+Ritournelle is free software under the GNU General Public License, version 3 or later (see `LICENSE`).
+It uses the following software, each under its own licence.
+
+| Software | Version | Licence | Where | Use |
+|---|---|---|---|---|
+| [Qt](https://www.qt.io) | 6 (system packages on Linux, vcpkg on Windows and macOS) | LGPL-3.0 | linked dynamically | user interface, network (updates) |
+| [labsupport](https://github.com/probonopd/labsupport) by Simon Peter | commit `5415573` (2026-12-01) | BSD-2-Clause | `third_party/labsupport/` (unchanged) | MiniLab 3 protocol: ports, controls, display, lights |
+| [RtMidi](https://github.com/thestk/rtmidi) by Gary P. Scavone | 6.0.0 | MIT-like (see `third_party/rtmidi/LICENSE`) | `third_party/rtmidi/` (unchanged) | MIDI ports (ALSA, CoreMIDI, Windows MM) |
+
+Tools used to build the packages (not shipped): [linuxdeploy](https://github.com/linuxdeploy/linuxdeploy) and its Qt
+plugin (MIT), [Inno Setup](https://jrsoftware.org/isinfo.php) (Inno Setup licence), [vcpkg](https://github.com/microsoft/vcpkg) (MIT).
+
+The protocol knowledge of the MiniLab 3 also comes from the work, published under free licences, of
+[soyersoyer/sysex-controls](https://github.com/soyersoyer/sysex-controls) (GPL-3.0) and the community notes listed in
+`docs/MINILAB3.md`.
+
+MiniLab and Arturia are trademarks of Arturia. Ritournelle is an independent project, not affiliated with
+nor endorsed by Arturia.

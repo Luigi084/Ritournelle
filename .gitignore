@@ -1,0 +1,9 @@
+build/
+dist/
+vcpkg_installed/
+tools/linux/
+*.user
+.vscode/
+.idea/
+__pycache__/
+*.AppImage

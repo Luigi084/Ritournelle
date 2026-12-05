@@ -1,0 +1,272 @@
+# Build, tests and publication of Ritournelle.
+#  - Push on main with a NEW version in CMakeLists.txt (no tag "vX.Y.Z" yet): Windows installer, Linux AppImage
+#    and universal macOS disk image, then the GitHub release is published with its tag. That is where an
+#    installed Ritournelle looks for its updates: every change pushed with a new number becomes an update.
+#  - Push on main without a new version (already published): Linux build + tests only.
+#  - Tag "vX.Y.Z" pushed by hand: same publication (still accepted).
+#  - Started by hand (Actions tab > Run workflow): installer, AppImage and dmg as artefacts, nothing published.
+name: Ritournelle
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# Deux pushes rapprochés : le second attend la fin du premier (jamais deux publications en même temps).
+concurrency:
+  group: ritournelle-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  # vcpkg pinned to one commit: the same version of Qt for every build.
+  VCPKG_COMMIT: ba33ef1a2fb3c6519e819cd767bb8fd1677f1323
+
+jobs:
+  # Décide s'il faut publier : version du code (CMakeLists.txt) pas encore publiée sous étiquette.
+  version:
+    name: Version
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+      tag: ${{ steps.v.outputs.tag }}
+      label: ${{ steps.v.outputs.label }}
+      publish: ${{ steps.v.outputs.publish }}
+      package: ${{ steps.v.outputs.package }}
+    steps:
+      - uses: actions/checkout@v5
+      - id: v
+        run: |
+          version=$(sed -n 's/^project(Ritournelle VERSION \([0-9.]*\).*/\1/p' CMakeLists.txt)
+          label=$(sed -n 's/^set(RITOURNELLE_VERSION_LABEL "\(.*\)").*/\1/p' CMakeLists.txt)
+          tag="v$version"
+          publish=false
+          if [ "$GITHUB_REF_TYPE" = "tag" ]; then
+            if [ "$GITHUB_REF_NAME" != "$tag" ]; then
+              echo "::error::Étiquette $GITHUB_REF_NAME, mais CMakeLists.txt indique la version $version."
+              exit 1
+            fi
+            publish=true
+          elif [ "$GITHUB_EVENT_NAME" = "push" ] && [ "$GITHUB_REF" = "refs/heads/main" ]; then
+            if git ls-remote --exit-code --tags origin "refs/tags/$tag" >/dev/null; then
+              echo "Version $label ($tag) déjà publiée : compilation et tests seulement."
+              # Bien visible dans le résumé de l'exécution : rien n'est publié tant que la version n'a pas changé.
+              msg="$label est déjà publiée : ce push est compilé et testé, mais AUCUN fichier n'est publié. Pour publier, augmentez la version dans CMakeLists.txt (project(Ritournelle VERSION ...) et RITOURNELLE_VERSION_LABEL)."
+              echo "::warning title=Pas de publication::$msg"
+              echo "### ⚠️ Pas de publication" >> "$GITHUB_STEP_SUMMARY"
+              echo "$msg" >> "$GITHUB_STEP_SUMMARY"
+            else
+              echo "Nouvelle version $label : elle sera publiée sous l'étiquette $tag."
+              echo "### Publication de $label ($tag)" >> "$GITHUB_STEP_SUMMARY"
+              publish=true
+            fi
+          fi
+          package=$publish
+          [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ] && package=true
+          {
+            echo "version=$version"; echo "tag=$tag"; echo "label=$label"
+            echo "publish=$publish"; echo "package=$package"
+          } >> "$GITHUB_OUTPUT"
+
+  linux:
+    name: Linux (tests + AppImage)
+    needs: version
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - name: Dépendances
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends cmake ninja-build g++ qt6-base-dev qmake6 \
+            libasound2-dev libxkbcommon-dev libgl1-mesa-dev libfontconfig-dev libx11-dev python3 \
+            file patchelf desktop-file-utils
+      - name: Compilation et tests
+        if: ${{ needs.version.outputs.package != 'true' }}
+        run: ./build_linux.sh
+      - name: AppImage (compile, teste, assemble, auto-teste)
+        if: ${{ needs.version.outputs.package == 'true' }}
+        run: ./package_linux.sh
+      - uses: actions/upload-artifact@v6
+        if: ${{ needs.version.outputs.package == 'true' }}
+        with:
+          name: ritournelle-linux
+          path: dist/*.AppImage
+          if-no-files-found: error
+
+  windows:
+    name: Windows (installateur)
+    needs: version
+    if: ${{ needs.version.outputs.package == 'true' }}
+    runs-on: windows-2022
+    timeout-minutes: 300
+    env:
+      VCPKG_ROOT: ${{ github.workspace }}\vcpkg
+      VCPKG_DEFAULT_BINARY_CACHE: ${{ github.workspace }}\vcpkg-cache
+    steps:
+      - uses: actions/checkout@v5
+      - name: vcpkg
+        shell: pwsh
+        run: |
+          git clone https://github.com/microsoft/vcpkg.git $env:VCPKG_ROOT
+          git -C $env:VCPKG_ROOT checkout $env:VCPKG_COMMIT
+          & "$env:VCPKG_ROOT\bootstrap-vcpkg.bat" -disableMetrics
+          New-Item -ItemType Directory -Force $env:VCPKG_DEFAULT_BINARY_CACHE | Out-Null
+      # Qt compiled once (about an hour), then reused from this cache.
+      - name: Cache des bibliothèques compilées par vcpkg
+        uses: actions/cache@v5
+        with:
+          path: ${{ github.workspace }}\vcpkg-cache
+          key: vcpkg-${{ env.VCPKG_COMMIT }}-${{ hashFiles('vcpkg.json') }}
+          restore-keys: vcpkg-${{ env.VCPKG_COMMIT }}-
+      - name: Inno Setup
+        shell: pwsh
+        run: choco install innosetup -y --no-progress
+      - name: Compilation et tests
+        shell: cmd
+        run: build_windows.bat
+      - name: Installateur (auto-test inclus)
+        shell: pwsh
+        run: .\package_windows.ps1
+      - uses: actions/upload-artifact@v6
+        with:
+          name: ritournelle-windows
+          path: |
+            dist/Ritournelle-Setup-*.exe
+            dist/*-portable.zip
+          if-no-files-found: error
+
+  # macOS : compilé séparément sur Mac Apple Silicon (arm64) et sur Mac Intel (x86_64), chaque version testée
+  # sur sa propre machine, puis les deux sont fusionnées en une application universelle (macos-universal).
+  macos:
+    name: macOS ${{ matrix.arch }}
+    needs: version
+    if: ${{ needs.version.outputs.package == 'true' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: arm64
+            runner: macos-15
+            triplet: arm64-osx-ritournelle
+          - arch: x86_64
+            runner: macos-15-intel
+            triplet: x64-osx-ritournelle
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 300
+    env:
+      VCPKG_ROOT: ${{ github.workspace }}/vcpkg
+      VCPKG_DEFAULT_BINARY_CACHE: ${{ github.workspace }}/vcpkg-cache
+    steps:
+      - uses: actions/checkout@v5
+      - name: Outils
+        run: brew install ninja pkg-config autoconf autoconf-archive automake libtool nasm || true
+      - name: vcpkg
+        run: |
+          git clone https://github.com/microsoft/vcpkg.git "$VCPKG_ROOT"
+          git -C "$VCPKG_ROOT" checkout "$VCPKG_COMMIT"
+          "$VCPKG_ROOT/bootstrap-vcpkg.sh" -disableMetrics
+          mkdir -p "$VCPKG_DEFAULT_BINARY_CACHE"
+      # Qt compiled once per architecture (about an hour), then reused from this cache.
+      # Restauration et enregistrement séparés : le cache est enregistré même si une étape suivante échoue
+      # (sinon une erreur de paquet après deux heures de compilation ferait tout recompiler à l'essai suivant).
+      - name: Cache vcpkg (restauration)
+        id: vcpkg-restore
+        uses: actions/cache/restore@v5
+        with:
+          path: ${{ github.workspace }}/vcpkg-cache
+          key: vcpkg-${{ matrix.triplet }}-${{ env.VCPKG_COMMIT }}-${{ hashFiles('triplets/*.cmake') }}-${{ github.run_id }}
+          restore-keys: vcpkg-${{ matrix.triplet }}-${{ env.VCPKG_COMMIT }}-${{ hashFiles('triplets/*.cmake') }}-
+      - name: Bibliothèques (Qt) par vcpkg
+        run: |
+          before=$(find "$VCPKG_DEFAULT_BINARY_CACHE" -type f | wc -l | tr -d ' ')
+          echo "VCPKG_CACHE_BEFORE=$before" >> "$GITHUB_ENV"
+          echo "Cache restauré : $before archive(s)."
+          "$VCPKG_ROOT/vcpkg" install --triplet ${{ matrix.triplet }} --host-triplet ${{ matrix.triplet }} \
+            --overlay-triplets="$PWD/triplets" --x-install-root="$PWD/vcpkg_installed"
+      - name: Cache vcpkg (enregistrement, même en cas d'échec)
+        if: ${{ always() }}
+        run: |
+          after=$(find "$VCPKG_DEFAULT_BINARY_CACHE" -type f | wc -l | tr -d ' ')
+          echo "Archives : ${VCPKG_CACHE_BEFORE:-0} -> $after"
+          if [ "$after" -gt "${VCPKG_CACHE_BEFORE:-0}" ]; then echo "VCPKG_CACHE_SAVE=true" >> "$GITHUB_ENV"; fi
+      - name: Cache vcpkg (envoi)
+        if: ${{ always() && env.VCPKG_CACHE_SAVE == 'true' }}
+        uses: actions/cache/save@v5
+        with:
+          path: ${{ github.workspace }}/vcpkg-cache
+          key: vcpkg-${{ matrix.triplet }}-${{ env.VCPKG_COMMIT }}-${{ hashFiles('triplets/*.cmake') }}-${{ github.run_id }}
+      - name: Compilation, tests, application autonome (auto-test inclus)
+        run: ./package_macos.sh ${{ matrix.arch }}
+      - name: Journaux vcpkg (en cas d'échec)
+        if: failure()
+        run: find "$VCPKG_ROOT/buildtrees" -name '*-err.log' -size +0 -exec sh -c 'echo "=== $1"; tail -n 60 "$1"' _ {} \; || true
+      - uses: actions/upload-artifact@v6
+        with:
+          name: ritournelle-macos-${{ matrix.arch }}
+          path: dist/Ritournelle-${{ matrix.arch }}.app.tar.gz
+          if-no-files-found: error
+
+  macos-universal:
+    name: macOS universel (dmg)
+    needs: [version, macos]
+    if: ${{ needs.version.outputs.package == 'true' }}
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: ritournelle-macos-*
+          path: dist
+          merge-multiple: true
+      - name: Application universelle et image disque (auto-tests arm64 et x86_64)
+        run: ./package_macos_universal.sh
+      - uses: actions/upload-artifact@v6
+        with:
+          name: ritournelle-macos
+          path: dist/Ritournelle-*-macos-universal.dmg
+          if-no-files-found: error
+
+  release:
+    name: Publication
+    needs: [version, linux, windows, macos-universal]
+    # Linux et Windows obligatoires ; si macOS échoue, la version sort quand même (sans .dmg, avec un avertissement).
+    if: ${{ always() && needs.version.outputs.publish == 'true' && needs.linux.result == 'success' && needs.windows.result == 'success' }}
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v7
+        with:
+          path: artefacts
+          merge-multiple: true
+      - name: Fichiers publiés
+        # Les deux applications macOS mono-architecture servent seulement à fabriquer l'universelle.
+        run: |
+          rm -f artefacts/Ritournelle-arm64.app.tar.gz artefacts/Ritournelle-x86_64.app.tar.gz
+          if ! ls artefacts/*-macos-universal.dmg >/dev/null 2>&1; then
+            echo "::warning title=Pas de version macOS::La compilation macOS a échoué : cette version est publiée sans .dmg (voir les jobs macOS)."
+          fi
+      - name: Liste
+        run: ls -l artefacts
+      - name: Publier la version
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.version.outputs.tag }}
+          LABEL: ${{ needs.version.outputs.label }}
+        run: |
+          # Notes : section correspondante du CHANGELOG (de « ## <label> » à la section suivante).
+          awk -v l="## $LABEL" 'index($0,l)==1{f=1;next} /^## /{if(f)exit} f' CHANGELOG.md > notes.md
+          printf '\n---\nWindows: Ritournelle-Setup-*.exe - Linux: *.AppImage - macOS: *-macos-universal.dmg\n' >> notes.md
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            # Version déjà publiée (relance de la compilation) : fichiers et texte remplacés.
+            gh release upload "$TAG" artefacts/* --clobber
+            gh release edit "$TAG" --title "Ritournelle $LABEL" --notes-file notes.md --latest
+          else
+            # L'étiquette est créée ici, sur le commit compilé (une étiquette créée par le jeton
+            # du workflow ne relance pas de compilation).
+            gh release create "$TAG" artefacts/* --target "$GITHUB_SHA" \
+              --title "Ritournelle $LABEL" --notes-file notes.md --latest
+          fi

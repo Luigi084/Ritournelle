@@ -1,0 +1,77 @@
+# Architecture de Ritournelle
+
+Objectif : exploiter 100 % de l'Arturia MiniLab 3 (sons choisis depuis le clavier, jeu, boucles, enregistrement
+haute qualité) sous Windows 10/11, Linux (Fedora KDE en tête) et macOS (application universelle), en logiciel
+libre (GPL-3.0), multilingue, avec mises à jour automatiques par GitHub.
+
+## Principes
+
+- **Libre de bout en bout** : uniquement des bibliothèques libres compatibles GPL-3.0, des formats ouverts
+  (SFZ, SF2, FLAC, Ogg Opus), des banques de sons sous licence libre (CC0, CC-BY, GPL ; jamais « NC »).
+- **Robuste** : la couche qui parle au clavier est testée sans clavier ; chaque paquet est auto-testé avant
+  publication (`--selftest`) ; rien n'est publié si un test échoue.
+- **Simple pour l'utilisateur** : le clavier est trouvé tout seul, l'état est toujours affiché en clair
+  (« appuyez sur Shift + Pad 3 »…), les mises à jour s'installent en un clic.
+- **Ouvert à tous** : 9 langues dès la première version, ajout d'une langue sans programmer, navigation au clavier
+  et lecteurs d'écran (noms et descriptions accessibles).
+
+## Couches (état alpha 0.01)
+
+```
+src/
+  device/    Le clavier
+    MidiPorts      noms de ports des 3 systèmes -> ports du MiniLab (C++ pur, testé)
+    Identity       demande / réponse d'identité MIDI (C++ pur, testé)
+    OledText       texte UTF-8 -> ASCII de l'écran (accents, cyrillique...) (C++ pur, testé)
+    MiniLabDevice  QObject : branchement / débranchement, décodage en signaux, écran, lumières
+  core/      Sans interface (Qt Core)
+    UpdateInfo     lecture de l'API GitHub « releases/latest », comparaison des versions (repris de VLCAD)
+    Languages      langues proposées, choix selon la langue du système
+    TsTranslator   lit directement les fichiers .ts (pas d'étape lrelease sur aucune plateforme)
+  ui/        Interface (Qt Widgets)
+    MainWindow, SurfaceView (le MiniLab dessiné en direct), DiagnosticDialog, Updater, Dialogs, Translation
+third_party/
+  labsupport     protocole du MiniLab 3 et des KeyLab (BSD-2-Clause), inchangé
+  rtmidi         RtMidi 6.0.0 (ALSA, CoreMIDI, Windows MM), inchangé
+```
+
+**Fils d'exécution.** RtMidi livre les messages sur son propre fil ; `MiniLabDevice::onMidi` les copie et les
+passe au fil de l'interface (`QMetaObject::invokeMethod`, connexion différée). Tout le reste se passe sur le fil
+de l'interface. Le futur moteur audio aura son propre fil temps réel : il ne recevra que des événements par une
+file sans verrou, jamais d'appel Qt.
+
+**Pourquoi RtMidi et labsupport dans le dépôt** (et pas via vcpkg / paquets) : mêmes versions partout, aucune
+différence de noms de ports entre distributions, compilation universelle macOS sans souci, et labsupport n'est
+pas empaqueté.
+
+## Feuille de route
+
+1. **alpha 0.01 — fondations** (fait) : détection, vue en direct, écran et pads, diagnostic MIDI, 9 langues,
+   CI 3 plateformes, mises à jour.
+2. **Son** : moteur audio (RtAudio : WASAPI / CoreAudio / ALSA-PulseAudio-PipeWire-JACK), lecteur SFZ avec
+   [sfizz](https://github.com/sfztools/sfizz) (BSD-2) et SF2 avec FluidSynth (LGPL-2.1) ; latence réglable ;
+   choix du son avec l'encodeur principal et affichage sur l'écran du MiniLab ; pads = batterie.
+3. **Bibliothèque** : gestionnaire de banques libres téléchargées à la demande (pas dans l'installateur), avec
+   licence et attribution affichées : Salamander Grand Piano, Splendid Grand Piano, VSCO 2 CE, VCSL,
+   jRhodes3d, kits Hydrogen, GeneralUser GS… (licence vérifiée une par une).
+4. **Looper** : pistes MIDI et audio synchronisées au tempo, enregistrement / overdub / annuler, quantification,
+   métronome, tap tempo (Shift + Pad 8), transport sur Shift + Pads 4-8, arpégiateur et accords logiciels.
+5. **Enregistrement** : rendu interne 24 bits jusqu'à 192 kHz, FLAC (libFLAC) et Ogg Opus (libopus /
+   libopusenc), normalisation, nommage automatique.
+6. **Réglages du clavier** : programmes User (protocole établi par sysex-controls), courbes de vélocité.
+7. **Plus tard** : Ableton Link, effets (réverbération, délai), autres claviers Arturia gérés par labsupport
+   (KeyLab), arabe (écriture de droite à gauche), chinois traditionnel.
+
+## Langues
+
+Texte source en anglais dans le code (`tr()`), un fichier `.ts` par langue, lu directement par
+`TsTranslator`. `tools/i18n/ts_tool.py` tient les fichiers à jour (`update`) et le test `translations` vérifie
+qu'aucun `%1` ou balise n'est perdu (`check`). Changement de langue immédiat, sans redémarrer.
+L'écran du MiniLab n'affichant que de l'ASCII, les textes qui lui sont destinés sont translittérés
+(`OledText`), avec repli sur l'anglais quand c'est impossible (chinois, japonais).
+
+## Publication
+
+Identique à VLCAD (voir `PUBLIER.md`) : numéro de version dans `CMakeLists.txt`, push sur `main`, GitHub Actions
+compile, teste, auto-teste les paquets et publie. Mises à jour : installateur Inno Setup (Windows, multilingue),
+AppImage remplacée sur place (Linux), image disque ouverte dans le Finder (macOS).

@@ -1,0 +1,15 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+#pragma once
+#include <QCoreApplication>
+#include <QString>
+
+class QWidget;
+
+// Message boxes whose buttons are translated by Ritournelle itself (Qt's standard buttons would stay in
+// English: Qt's own translations are not shipped).
+class Dialogs {
+    Q_DECLARE_TR_FUNCTIONS(Dialogs)
+public:
+    static void information(QWidget* parent, const QString& title, const QString& text);
+    static void warning(QWidget* parent, const QString& title, const QString& text);
+};

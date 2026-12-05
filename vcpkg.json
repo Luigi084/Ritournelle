@@ -1,0 +1,6 @@
+{
+  "name": "ritournelle",
+  "dependencies": [
+    { "name": "qtbase", "features": ["widgets", "network"] }
+  ]
+}

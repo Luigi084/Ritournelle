@@ -1,0 +1,332 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+#include "SurfaceView.h"
+
+#include <QEvent>
+#include <QFontDatabase>
+#include <QList>
+#include <QPair>
+#include <QPainter>
+#include <QPainterPath>
+#include <QTimer>
+#include <QtMath>
+
+namespace {
+
+// The device keeps its own colours whatever the theme of the desktop (it is a picture of the device).
+const QColor kBody(0x23, 0x2a, 0x35);
+const QColor kEdge(0x3a, 0x43, 0x52);
+const QColor kText(0xd9, 0xde, 0xe6);
+const QColor kDim(0x8a, 0x94, 0xa3);
+const QColor kAccent(0xff, 0x8a, 0x1f);
+const QColor kScreen(0x05, 0x08, 0x0d);
+const QColor kScreenText(0x9f, 0xe8, 0xff);
+
+constexpr qreal kW = 1000;
+constexpr qreal kH = 470;
+
+bool isBlack(int note) {
+    const int n = note % 12;
+    return n == 1 || n == 3 || n == 6 || n == 8 || n == 10;
+}
+
+QString noteName(int n) {
+    static const char* names[12] = {"C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"};
+    return QStringLiteral("%1%2").arg(QLatin1String(names[((n % 12) + 12) % 12])).arg(n / 12 - 1);
+}
+
+} // namespace
+
+SurfaceView::SurfaceView(QWidget* parent) : QWidget(parent) {
+    setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
+    setFocusPolicy(Qt::StrongFocus);   // reachable with the keyboard, for screen readers
+    m_padColor.fill(QColor());
+    updateDescription();
+}
+
+void SurfaceView::changeEvent(QEvent* e) {
+    if (e->type() == QEvent::LanguageChange) updateDescription();
+    QWidget::changeEvent(e);
+}
+
+void SurfaceView::updateDescription() {
+    setAccessibleName(tr("MiniLab 3 view"));
+    setAccessibleDescription(tr("Shows the knobs, faders, pads and keys of the MiniLab 3 as you play them."));
+}
+
+void SurfaceView::setConnected(bool on) {
+    m_connected = on;
+    if (!on) clearPlaying();
+    update();
+}
+
+void SurfaceView::clearPlaying() {
+    m_padVelocity.fill(0);
+    m_notes.clear();
+    m_pitch = 0;
+    m_sustain = false;
+    m_encoderDown = false;
+    update();
+}
+
+void SurfaceView::setPad(int pad, int velocity) {
+    if (pad < 0 || pad >= 16) return;
+    m_padVelocity[pad] = velocity;
+    if (velocity > 0) m_bank = pad / 8;
+    update();
+}
+
+void SurfaceView::setPadColor(int pad, const QColor& color) {
+    if (pad < 0 || pad >= 16) return;
+    m_padColor[pad] = color;
+    update();
+}
+
+void SurfaceView::setKnob(int knob, int value) {
+    if (knob < 0 || knob >= 8) return;
+    m_knob[knob] = qBound(0, value, 127);
+    update();
+}
+
+void SurfaceView::setFader(int fader, int value) {
+    if (fader < 0 || fader >= 4) return;
+    m_fader[fader] = qBound(0, value, 127);
+    update();
+}
+
+void SurfaceView::encoderTurned(int steps) {
+    m_encoderAngle = (m_encoderAngle + steps * 15) % 360;
+    update();
+}
+
+void SurfaceView::setEncoderPressed(bool down) {
+    m_encoderDown = down;
+    update();
+}
+
+void SurfaceView::setNote(int note, int velocity) {
+    if (velocity > 0) {
+        m_notes.insert(note);
+        // The 25 keys drawn follow the octave played (octave buttons, transpose).
+        if (note < m_keyboardBase) m_keyboardBase = 12 * (note / 12);
+        else if (note > m_keyboardBase + 24) m_keyboardBase = 12 * (note / 12) - 12;
+    } else {
+        m_notes.remove(note);
+    }
+    update();
+}
+
+void SurfaceView::setPitchBend(int value) {
+    m_pitch = qBound(-8192, value, 8191);
+    update();
+}
+
+void SurfaceView::setModulation(int value) {
+    m_mod = qBound(0, value, 127);
+    update();
+}
+
+void SurfaceView::setSustain(bool down) {
+    m_sustain = down;
+    update();
+}
+
+void SurfaceView::setDisplayText(const QString& line1, const QString& line2) {
+    m_line1 = line1;
+    m_line2 = line2;
+    update();
+}
+
+void SurfaceView::setTransport(const QString& name) {
+    m_transport = name;
+    m_transportShown.start();
+    update();
+    QTimer::singleShot(2100, this, [this] { update(); });
+}
+
+void SurfaceView::paintEvent(QPaintEvent*) {
+    QPainter p(this);
+    p.setRenderHint(QPainter::Antialiasing);
+    const qreal scale = qMin(width() / kW, height() / kH);
+    p.translate((width() - kW * scale) / 2, (height() - kH * scale) / 2);
+    p.scale(scale, scale);
+    if (!m_connected) p.setOpacity(0.45);
+
+    QFont small = font();
+    small.setPixelSize(13);
+    QFont label = font();
+    label.setPixelSize(15);
+    label.setBold(true);
+
+    // Body
+    p.setPen(QPen(kEdge, 2));
+    p.setBrush(kBody);
+    p.drawRoundedRect(QRectF(10, 10, 980, 450), 22, 22);
+
+    // Touch strips: pitch (from the centre) and modulation (from the bottom)
+    const auto strip = [&](qreal x, const QString& name, qreal from, qreal to) {
+        const QRectF r(x, 40, 34, 190);
+        p.setPen(QPen(kEdge, 1.5));
+        p.setBrush(kBody.darker(130));
+        p.drawRoundedRect(r, 8, 8);
+        const qreal y1 = r.bottom() - from * r.height(), y2 = r.bottom() - to * r.height();
+        p.setPen(Qt::NoPen);
+        p.setBrush(kAccent);
+        p.drawRoundedRect(QRectF(r.left() + 5, qMin(y1, y2), r.width() - 10, qMax(2.0, qAbs(y2 - y1))), 4, 4);
+        p.setPen(kDim);
+        p.setFont(small);
+        p.drawText(QRectF(x - 10, 236, 54, 18), Qt::AlignCenter, name);
+    };
+    strip(40, tr("Pitch"), 0.5, 0.5 + m_pitch / 16384.0);
+    strip(90, tr("Mod"), 0.0, m_mod / 127.0);
+
+    // Sustain pedal
+    {
+        const QRectF r(36, 262, 92, 22);
+        p.setPen(QPen(m_sustain ? kAccent : kEdge, 1.5));
+        p.setBrush(m_sustain ? kAccent.darker(160) : kBody);
+        p.drawRoundedRect(r, 11, 11);
+        p.setPen(m_sustain ? kText : kDim);
+        p.setFont(small);
+        p.drawText(r, Qt::AlignCenter, tr("Sustain"));
+    }
+
+    // Display
+    {
+        const QRectF r(150, 45, 236, 82);
+        p.setPen(QPen(kEdge, 2));
+        p.setBrush(kScreen);
+        p.drawRoundedRect(r, 8, 8);
+        QFont mono = QFontDatabase::systemFont(QFontDatabase::FixedFont);
+        mono.setPixelSize(17);
+        p.setFont(mono);
+        p.setPen(kScreenText);
+        const QFontMetricsF fm(mono);
+        const auto line = [&](const QString& s, qreal y) {
+            p.drawText(QPointF(r.left() + 12, y), fm.elidedText(s, Qt::ElideRight, r.width() - 24));
+        };
+        line(m_connected ? m_line1 : QStringLiteral("--"), r.top() + 33);
+        line(m_connected ? m_line2 : QString(), r.top() + 62);
+    }
+
+    // Main encoder
+    {
+        const QPointF c(268, 185);
+        p.setPen(QPen(m_encoderDown ? kAccent : kEdge, m_encoderDown ? 4 : 2));
+        p.setBrush(kBody.lighter(125));
+        p.drawEllipse(c, 36, 36);
+        const qreal a = qDegreesToRadians(static_cast<qreal>(m_encoderAngle) - 90);
+        p.setPen(QPen(kText, 4, Qt::SolidLine, Qt::RoundCap));
+        p.drawLine(c + QPointF(qCos(a) * 12, qSin(a) * 12), c + QPointF(qCos(a) * 28, qSin(a) * 28));
+    }
+
+    // Last transport button (Shift + pads 4-8), shown two seconds
+    if (!m_transport.isEmpty() && m_transportShown.isValid() && m_transportShown.elapsed() < 2000) {
+        p.setPen(kAccent);
+        p.setFont(label);
+        p.drawText(QRectF(150, 232, 236, 22), Qt::AlignCenter, m_transport);
+    }
+
+    // Knobs: two rows of four, value arc over 270 degrees
+    for (int i = 0; i < 8; ++i) {
+        const QPointF c(450 + (i % 4) * 100, 62 + (i / 4) * 78);
+        const qreal r = 26;
+        p.setPen(QPen(kEdge, 5, Qt::SolidLine, Qt::RoundCap));
+        p.setBrush(Qt::NoBrush);
+        const QRectF arc(c.x() - r - 6, c.y() - r - 6, 2 * (r + 6), 2 * (r + 6));
+        p.drawArc(arc, 225 * 16, -270 * 16);
+        p.setPen(QPen(kAccent, 5, Qt::SolidLine, Qt::RoundCap));
+        const int span = static_cast<int>(-270.0 * m_knob[i] / 127.0 * 16);
+        if (span) p.drawArc(arc, 225 * 16, span);
+        p.setPen(QPen(kEdge, 1.5));
+        p.setBrush(kBody.lighter(135));
+        p.drawEllipse(c, r - 4, r - 4);
+        const qreal a = qDegreesToRadians(225.0 - 270.0 * m_knob[i] / 127.0);
+        p.setPen(QPen(kText, 3, Qt::SolidLine, Qt::RoundCap));
+        p.drawLine(c + QPointF(qCos(a) * 6, -qSin(a) * 6), c + QPointF(qCos(a) * 18, -qSin(a) * 18));
+        p.setPen(kDim);
+        p.setFont(small);
+        p.drawText(QRectF(c.x() + r + 2, c.y() + r - 10, 20, 16), Qt::AlignLeft | Qt::AlignVCenter, QString::number(i + 1));
+    }
+
+    // Pads: the bank played last (A: 1-8, B: 9-16)
+    {
+        p.setFont(small);
+        p.setPen(kDim);
+        p.drawText(QRectF(405, 192, 408, 16), Qt::AlignLeft | Qt::AlignVCenter,
+                   m_bank == 0 ? tr("Pads - bank A (1-8)") : tr("Pads - bank B (9-16)"));
+        for (int k = 0; k < 8; ++k) {
+            const int pad = m_bank * 8 + k;
+            const QRectF r(405 + k * 52, 212, 44, 44);
+            const QColor light = m_padColor[pad].isValid() ? m_padColor[pad] : kBody.lighter(140);
+            const int v = m_padVelocity[pad];
+            p.setPen(QPen(v ? QColor(Qt::white) : kEdge, v ? 3 : 1.5));
+            p.setBrush(v ? light.lighter(100 + v) : light.darker(170));
+            p.drawRoundedRect(r, 7, 7);
+            p.setPen(v ? QColor(Qt::black) : kText);
+            p.drawText(r, Qt::AlignCenter, QString::number(pad + 1));
+        }
+    }
+
+    // Faders
+    for (int i = 0; i < 4; ++i) {
+        const qreal x = 852 + i * 34;
+        const QRectF track(x - 4, 45, 8, 190);
+        p.setPen(Qt::NoPen);
+        p.setBrush(kBody.darker(140));
+        p.drawRoundedRect(track, 4, 4);
+        const qreal y = track.bottom() - track.height() * m_fader[i] / 127.0;
+        p.setBrush(kAccent.darker(130));
+        p.drawRoundedRect(QRectF(x - 2, y, 4, track.bottom() - y), 2, 2);
+        p.setPen(QPen(kEdge, 1.5));
+        p.setBrush(kText);
+        p.drawRoundedRect(QRectF(x - 13, y - 7, 26, 14), 3, 3);
+        p.setPen(kDim);
+        p.setFont(small);
+        p.drawText(QRectF(x - 12, 240, 24, 16), Qt::AlignCenter, QString::number(i + 1));
+    }
+
+    // Keys: 25 (two octaves and a C), following the octave played
+    {
+        const QRectF area(40, 296, 920, 150);
+        const int whites = 15;
+        const qreal ww = area.width() / whites;
+        int w = 0;
+        QList<QPair<QRectF, int>> blacks;
+        for (int note = m_keyboardBase; note <= m_keyboardBase + 24; ++note) {
+            if (isBlack(note)) {
+                blacks.append({QRectF(area.left() + w * ww - ww * 0.32, area.top(), ww * 0.64, area.height() * 0.62), note});
+                continue;
+            }
+            const QRectF r(area.left() + w * ww, area.top(), ww, area.height());
+            p.setPen(QPen(kBody, 2));
+            p.setBrush(m_notes.contains(note) ? kAccent : QColor(0xf6, 0xf2, 0xea));
+            p.drawRoundedRect(r.adjusted(1, 0, -1, 0), 4, 4);
+            if (note % 12 == 0) {
+                p.setPen(QColor(0x60, 0x66, 0x70));
+                p.setFont(small);
+                p.drawText(r.adjusted(0, 0, 0, -6), Qt::AlignHCenter | Qt::AlignBottom, noteName(note));
+            }
+            ++w;
+        }
+        for (const auto& b : blacks) {
+            p.setPen(QPen(kBody, 1.5));
+            p.setBrush(m_notes.contains(b.second) ? kAccent.darker(115) : QColor(0x14, 0x18, 0x1f));
+            p.drawRoundedRect(b.first, 3, 3);
+        }
+    }
+
+    if (!m_connected) {
+        p.setOpacity(1.0);
+        QFont big = font();
+        big.setPixelSize(26);
+        big.setBold(true);
+        p.setFont(big);
+        p.setPen(kText);
+        QRectF band(10, 200, 980, 70);
+        p.setPen(Qt::NoPen);
+        p.setBrush(QColor(0, 0, 0, 150));
+        p.drawRect(band);
+        p.setPen(kText);
+        p.drawText(band, Qt::AlignCenter, tr("Plug in your MiniLab 3"));
+    }
+}

@@ -1,0 +1,78 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+#pragma once
+#include <QMainWindow>
+#include <QPointer>
+#include <QString>
+
+class QAction;
+class QActionGroup;
+class QLabel;
+class QMenu;
+class QPushButton;
+class QTimer;
+class DiagnosticDialog;
+class SurfaceView;
+class Updater;
+
+namespace rt::device { class MiniLabDevice; }
+
+// Main window: the state of the keyboard (connected, mode to choose...), the MiniLab drawn live, and the
+// menus (language, MIDI diagnostic, updates). Everything written here is translated (tr) and written again
+// when the language changes.
+class MainWindow : public QMainWindow {
+    Q_OBJECT
+public:
+    explicit MainWindow(QWidget* parent = nullptr);
+    ~MainWindow() override;
+
+    // Searches the keyboard and checks for updates (called once the window is shown).
+    void startDevice();
+
+protected:
+    void changeEvent(QEvent* e) override;
+
+private:
+    void buildMenus();
+    void retranslate();
+    void refreshStatus();
+    void showProblem(const QString& message);
+    void about();
+    void openDiagnostic();
+    void chooseLanguage(const QString& code);
+    // Text for the device's display: the translation when it can be written in Latin letters, else the
+    // English source text (the display only has ASCII).
+    QString oled(const char* source) const;
+    void sendDisplay(const QString& line1, const QString& line2);
+    void showHome();              // "Ritournelle / Ready to play" on the display
+    void showBriefly();           // the text just shown stays 2.5 s, then the display goes back home
+    void lightPads();
+    QString transportName(int button) const;
+
+    rt::device::MiniLabDevice* m_device = nullptr;
+    SurfaceView* m_surface = nullptr;
+    Updater* m_updater = nullptr;
+    QPointer<DiagnosticDialog> m_diagnostic;
+    QTimer* m_home = nullptr;
+
+    QLabel* m_logo = nullptr;
+    QLabel* m_title = nullptr;
+    QLabel* m_status = nullptr;
+    QLabel* m_hint = nullptr;
+    QPushButton* m_reconnect = nullptr;
+    QString m_problem;
+
+    QMenu* m_fileMenu = nullptr;
+    QMenu* m_keyboardMenu = nullptr;
+    QMenu* m_languageMenu = nullptr;
+    QMenu* m_helpMenu = nullptr;
+    QAction* m_quit = nullptr;
+    QAction* m_reconnectAction = nullptr;
+    QAction* m_diagnosticAction = nullptr;
+    QAction* m_systemLanguage = nullptr;
+    QActionGroup* m_languages = nullptr;
+    QAction* m_checkUpdates = nullptr;
+    QAction* m_autoUpdates = nullptr;
+    QAction* m_translate = nullptr;
+    QAction* m_report = nullptr;
+    QAction* m_about = nullptr;
+};

@@ -1,0 +1,40 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+#pragma once
+#include <QByteArray>
+#include <QDialog>
+
+class QLabel;
+class QPlainTextEdit;
+class QPushButton;
+
+namespace rt::device { class MiniLabDevice; }
+
+// MIDI diagnostic: every message to and from the device, with what it means, to be saved in a text
+// file and attached to a bug report (it replaces captures made with other tools).
+class DiagnosticDialog : public QDialog {
+    Q_OBJECT
+public:
+    explicit DiagnosticDialog(rt::device::MiniLabDevice* device, QWidget* parent = nullptr);
+
+    void log(bool incoming, const QByteArray& bytes, const QString& meaning);
+    void note(const QString& text);   // a line of its own (connection, problem...)
+
+protected:
+    void changeEvent(QEvent* e) override;
+
+private:
+    void retranslate();
+    void refreshHeader();
+    void save();
+    QString header() const;
+
+    rt::device::MiniLabDevice* m_device;
+    QLabel* m_info = nullptr;
+    QPlainTextEdit* m_text = nullptr;
+    QPushButton* m_pause = nullptr;
+    QPushButton* m_clear = nullptr;
+    QPushButton* m_copy = nullptr;
+    QPushButton* m_save = nullptr;
+    QPushButton* m_identity = nullptr;
+    QPushButton* m_close = nullptr;
+};

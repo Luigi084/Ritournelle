@@ -1,0 +1,186 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Ritournelle: free software for the Arturia MiniLab 3. Copyright (c) 2026 Luigi Laplace and contributors.
+#include <QApplication>
+#include <QDir>
+#include <QElapsedTimer>
+#include <QFile>
+#include <QFileInfo>
+#include <QGuiApplication>
+#include <QIcon>
+#include <QPainter>
+#include <QPixmap>
+#include <QScreen>
+#include <QSettings>
+#include <QSplashScreen>
+#include <QSslSocket>
+#include <QTimer>
+#include <cstring>
+#include <memory>
+
+#include "core/Languages.h"
+#include "core/TsTranslator.h"
+#include "core/Version.h"
+#include "device/MidiPorts.h"
+#include "device/MiniLabDevice.h"
+#include "device/OledText.h"
+#include "ui/MainWindow.h"
+#include "ui/Translation.h"
+
+namespace {
+
+bool hasArg(int argc, char* argv[], const char* a) {
+    for (int i = 1; i < argc; ++i)
+        if (std::strcmp(argv[i], a) == 0) return true;
+    return false;
+}
+
+// Splash screen: the logo with its name (src/resources/images/splash.png) and the version written on it.
+QPixmap splashPixmap() {
+    QPixmap pix(QStringLiteral(":/images/splash.png"));
+    if (pix.isNull()) return pix;
+    QPainter p(&pix);
+    p.setRenderHint(QPainter::TextAntialiasing);
+    QFont f = p.font();
+    f.setPixelSize(qMax(14, pix.height() / 22));
+    p.setFont(f);
+    p.setPen(QColor(0x5a, 0x63, 0x70));
+    const int m = pix.height() / 20;
+    p.drawText(pix.rect().adjusted(m, m, -m, -m), Qt::AlignRight | Qt::AlignBottom,
+               QStringLiteral("%1  -  GPL-3.0").arg(QStringLiteral(RITOURNELLE_VERSION_LABEL)));
+    return pix;
+}
+
+// Self-test of an installed copy (used by the packaging scripts before anything is published):
+// Qt display plugin, MIDI system compiled in, labsupport, translations, TLS (updates), images.
+// Exit code 0 when everything is right; the details go to the file given after --selftest (optional).
+int selfTest(int argc, char* argv[]) {
+    QString report;
+    int code = 0;
+    auto line = [&report](const QString& s) { report += s + QLatin1Char('\n'); };
+    line(QStringLiteral("Ritournelle %1 (%2)").arg(QStringLiteral(RITOURNELLE_VERSION_LABEL), QStringLiteral(RITOURNELLE_VERSION_STRING)));
+    QString reportPath;
+    for (int i = 1; i + 1 < argc; ++i)
+        if (std::strcmp(argv[i], "--selftest") == 0 && argv[i + 1][0] != '-') reportPath = QString::fromLocal8Bit(argv[i + 1]);
+#ifdef _WIN32
+    // Display plugin checked BEFORE the application is created (otherwise Qt shows a blocking error box).
+    const QString exeDir = QFileInfo(QString::fromLocal8Bit(argv[0])).absolutePath();
+    if (!QFile::exists(exeDir + QStringLiteral("/platforms/qwindows.dll"))) {
+        line(QStringLiteral("ERROR: platforms/qwindows.dll missing next to ritournelle.exe"));
+        code = 2;
+    }
+#endif
+    if (code == 0) {
+        QApplication app(argc, argv);
+        line(QStringLiteral("Qt %1, platform %2").arg(QString::fromLatin1(qVersion()), QGuiApplication::platformName()));
+        line(QStringLiteral("Architecture: %1 bits").arg(sizeof(void*) * 8));
+
+        const QStringList midi = rt::device::MiniLabDevice::compiledBackends();
+        if (midi.isEmpty() || (midi.size() == 1 && midi.first().contains(QLatin1String("Dummy"), Qt::CaseInsensitive))) {
+            line(QStringLiteral("ERROR: no MIDI system compiled in (%1)").arg(midi.join(QStringLiteral(", "))));
+            code = 3;
+        } else {
+            line(QStringLiteral("MIDI: %1").arg(midi.join(QStringLiteral(", "))));
+        }
+
+        const rt::device::PortMatch m = rt::device::identifyPort("Minilab3:Minilab3 MIDI 24:0");
+        if (!m.model || m.roles != (CS_ROLE_KEYS | CS_ROLE_CONTROLS | CS_ROLE_DISPLAY)) {
+            line(QStringLiteral("ERROR: labsupport does not recognise the MiniLab 3"));
+            code = 4;
+        } else {
+            line(QStringLiteral("labsupport: %1 recognised").arg(QString::fromUtf8(m.model->name)));
+        }
+        if (rt::device::toOledAscii("Привет Réglages") != "Privet Reglages") {
+            line(QStringLiteral("ERROR: display transliteration"));
+            code = 4;
+        }
+
+        QStringList langs;
+        for (const rt::core::Language& l : rt::core::languages()) {
+            const QString res = rt::core::translationResource(l.code);
+            if (res.isEmpty()) continue;
+            rt::core::TsTranslator t;
+            QString err;
+            if (!t.loadTs(res, &err) || t.isEmpty()) {
+                line(QStringLiteral("ERROR: translation %1 unreadable (%2)").arg(l.code, err));
+                code = 5;
+            } else {
+                langs << QStringLiteral("%1 %2").arg(l.code).arg(t.count());
+            }
+        }
+        line(QStringLiteral("Translations: %1").arg(langs.join(QStringLiteral(", "))));
+
+        // TLS: https for the update checks. Without it, no update can be found.
+        if (QSslSocket::supportsSsl()) {
+            line(QStringLiteral("TLS (https): OK (%1, %2)").arg(QSslSocket::activeBackend(), QSslSocket::sslLibraryVersionString()));
+        } else {
+            line(QStringLiteral("ERROR: TLS (https) unavailable: Qt tls plugin missing (available: %1)")
+                     .arg(QSslSocket::availableBackends().join(QStringLiteral(", "))));
+            code = 6;
+        }
+        if (splashPixmap().isNull() || QIcon(QStringLiteral(":/images/ritournelle.png")).isNull()) {
+            line(QStringLiteral("ERROR: images (splash screen, icon) missing"));
+            code = 7;
+        } else {
+            line(QStringLiteral("Images: OK"));
+        }
+    }
+    line(code == 0 ? QStringLiteral("RESULT: OK") : QStringLiteral("RESULT: FAILED (code %1)").arg(code));
+    if (!reportPath.isEmpty()) {
+        QFile f(reportPath);
+        if (f.open(QIODevice::WriteOnly | QIODevice::Text)) f.write(report.toUtf8());
+    }
+    return code;
+}
+
+} // namespace
+
+int main(int argc, char* argv[]) {
+    if (hasArg(argc, argv, "--selftest")) return selfTest(argc, argv);
+
+#if !defined(_WIN32) && !defined(__APPLE__)
+    // The AppImage ships the X11 (xcb) display plugin: under Wayland (Fedora KDE) it goes through XWayland,
+    // unless the user chose a platform. A build from source uses the system's Qt and its plugins.
+    if (qEnvironmentVariableIsSet("APPIMAGE") && qEnvironmentVariableIsEmpty("QT_QPA_PLATFORM")) qputenv("QT_QPA_PLATFORM", "xcb");
+#endif
+    QApplication app(argc, argv);
+    QApplication::setApplicationName(QStringLiteral("Ritournelle"));
+    QApplication::setOrganizationName(QStringLiteral("Ritournelle"));
+    QApplication::setApplicationVersion(QStringLiteral(RITOURNELLE_VERSION_STRING));
+    QApplication::setWindowIcon(QIcon(QStringLiteral(":/images/ritournelle.png")));
+    QGuiApplication::setDesktopFileName(QStringLiteral("ritournelle"));
+
+    Translation::apply(rt::core::resolveLanguage(Translation::setting()));
+
+    // Splash screen (at least 1.5 s) while the main window gets ready. --no-splash turns it off.
+    std::unique_ptr<QSplashScreen> splash;
+    QElapsedTimer shown;
+    if (!hasArg(argc, argv, "--no-splash")) {
+        QPixmap pix = splashPixmap();
+        if (!pix.isNull()) {
+            const QScreen* screen = QGuiApplication::primaryScreen();
+            const int avail = screen ? screen->availableGeometry().width() : 1280;
+            const qreal target = qMin(760.0, avail * 0.55);
+            pix.setDevicePixelRatio(qMax<qreal>(1.0, pix.width() / target));
+            splash = std::make_unique<QSplashScreen>(pix, Qt::WindowStaysOnTopHint | Qt::FramelessWindowHint);
+            splash->show();
+            shown.start();
+            app.processEvents();
+        }
+    }
+
+    MainWindow w;
+    const auto start = [&w] {
+        w.show();
+        w.startDevice();
+    };
+    if (splash) {
+        const int remaining = static_cast<int>(qMax<qint64>(0, 1500 - shown.elapsed()));
+        QTimer::singleShot(remaining, &w, [&w, &splash, start] {
+            start();
+            splash->finish(&w);
+        });
+    } else {
+        start();
+    }
+    return app.exec();
+}

@@ -1,0 +1,140 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+#include "DiagnosticDialog.h"
+
+#include <QApplication>
+#include <QClipboard>
+#include <QDateTime>
+#include <QDir>
+#include <QEvent>
+#include <QFile>
+#include <QFileDialog>
+#include <QFontDatabase>
+#include <QHBoxLayout>
+#include <QLabel>
+#include <QPlainTextEdit>
+#include <QPushButton>
+#include <QStandardPaths>
+#include <QSysInfo>
+#include <QVBoxLayout>
+
+#include "Dialogs.h"
+#include "core/Version.h"
+#include "device/Identity.h"
+#include "device/MiniLabDevice.h"
+
+DiagnosticDialog::DiagnosticDialog(rt::device::MiniLabDevice* device, QWidget* parent)
+    : QDialog(parent), m_device(device) {
+    setMinimumSize(760, 480);
+    auto* lay = new QVBoxLayout(this);
+    m_info = new QLabel;
+    m_info->setTextInteractionFlags(Qt::TextSelectableByMouse);
+    m_info->setWordWrap(true);
+    lay->addWidget(m_info);
+    m_text = new QPlainTextEdit;
+    m_text->setReadOnly(true);
+    m_text->setMaximumBlockCount(5000);
+    m_text->setLineWrapMode(QPlainTextEdit::NoWrap);
+    m_text->setFont(QFontDatabase::systemFont(QFontDatabase::FixedFont));
+    lay->addWidget(m_text, 1);
+    auto* row = new QHBoxLayout;
+    m_pause = new QPushButton;
+    m_pause->setCheckable(true);
+    m_identity = new QPushButton;
+    m_clear = new QPushButton;
+    m_copy = new QPushButton;
+    m_save = new QPushButton;
+    m_close = new QPushButton;
+    row->addWidget(m_pause);
+    row->addWidget(m_identity);
+    row->addWidget(m_clear);
+    row->addStretch(1);
+    row->addWidget(m_copy);
+    row->addWidget(m_save);
+    row->addWidget(m_close);
+    lay->addLayout(row);
+
+    connect(m_clear, &QPushButton::clicked, m_text, &QPlainTextEdit::clear);
+    connect(m_copy, &QPushButton::clicked, this, [this] { QApplication::clipboard()->setText(header() + m_text->toPlainText()); });
+    connect(m_save, &QPushButton::clicked, this, &DiagnosticDialog::save);
+    connect(m_close, &QPushButton::clicked, this, &QDialog::close);
+    connect(m_identity, &QPushButton::clicked, this, [this] { if (m_device) m_device->requestIdentity(); });
+    if (m_device) {
+        connect(m_device, &rt::device::MiniLabDevice::connectedChanged, this, &DiagnosticDialog::refreshHeader);
+        connect(m_device, &rt::device::MiniLabDevice::identityReceived, this, &DiagnosticDialog::refreshHeader);
+        connect(m_device, &rt::device::MiniLabDevice::wrongModeChanged, this, &DiagnosticDialog::refreshHeader);
+    }
+    retranslate();
+}
+
+void DiagnosticDialog::changeEvent(QEvent* e) {
+    if (e->type() == QEvent::LanguageChange) retranslate();
+    QDialog::changeEvent(e);
+}
+
+void DiagnosticDialog::retranslate() {
+    setWindowTitle(tr("MIDI diagnostic"));
+    m_pause->setText(tr("Pause"));
+    m_pause->setToolTip(tr("Stops adding messages to the list (the keyboard keeps working)."));
+    m_identity->setText(tr("Ask the keyboard who it is"));
+    m_identity->setToolTip(tr("Sends the MIDI identity request: the answer shows the model and the firmware version."));
+    m_clear->setText(tr("Clear"));
+    m_copy->setText(tr("Copy all"));
+    m_save->setText(tr("Save..."));
+    m_close->setText(tr("Close"));
+    refreshHeader();
+}
+
+QString DiagnosticDialog::header() const {
+    QString h;
+    h += QStringLiteral("Ritournelle %1 (%2) - %3 %4\n")
+             .arg(QStringLiteral(RITOURNELLE_VERSION_LABEL), QStringLiteral(RITOURNELLE_VERSION_STRING),
+                  QSysInfo::prettyProductName(), QSysInfo::currentCpuArchitecture());
+    h += QStringLiteral("MIDI: %1\n").arg(rt::device::MiniLabDevice::compiledBackends().join(QStringLiteral(", ")));
+    if (m_device && m_device->isConnected()) {
+        h += QStringLiteral("Device: %1, in \"%2\", out \"%3\"%4\n")
+                 .arg(m_device->modelName(), m_device->inputPortName(),
+                      m_device->outputPortName().isEmpty() ? QStringLiteral("-") : m_device->outputPortName(),
+                      m_device->wrongMode() ? QStringLiteral(" (not in DAW mode)") : QString());
+        const auto& id = m_device->identity();
+        if (id.valid)
+            h += QStringLiteral("Identity: maker %1, family %2, model %3, version bytes %4\n")
+                     .arg(QString::fromStdString(id.manufacturerHex())).arg(id.family).arg(id.model)
+                     .arg(QString::fromStdString(id.versionString()));
+    } else {
+        h += QStringLiteral("Device: none\n");
+    }
+    return h + QLatin1Char('\n');
+}
+
+void DiagnosticDialog::refreshHeader() {
+    m_info->setText(header().trimmed().toHtmlEscaped().replace(QLatin1Char('\n'), QStringLiteral("<br>")));
+}
+
+void DiagnosticDialog::log(bool incoming, const QByteArray& bytes, const QString& meaning) {
+    if (m_pause->isChecked()) return;
+    const QString hex = QString::fromStdString(
+        rt::device::toHex(reinterpret_cast<const uint8_t*>(bytes.constData()), static_cast<size_t>(bytes.size())));
+    m_text->appendPlainText(QStringLiteral("%1  %2  %3%4")
+                                .arg(QTime::currentTime().toString(QStringLiteral("HH:mm:ss.zzz")),
+                                     incoming ? QStringLiteral("IN ") : QStringLiteral("OUT"), hex,
+                                     meaning.isEmpty() ? QString() : QStringLiteral("   ") + meaning));
+}
+
+void DiagnosticDialog::note(const QString& text) {
+    m_text->appendPlainText(QStringLiteral("%1  ---  %2").arg(QTime::currentTime().toString(QStringLiteral("HH:mm:ss.zzz")), text));
+}
+
+void DiagnosticDialog::save() {
+    QString dir = QStandardPaths::writableLocation(QStandardPaths::DownloadLocation);
+    if (dir.isEmpty()) dir = QDir::homePath();
+    const QString suggested = QDir(dir).filePath(
+        QStringLiteral("ritournelle-midi-%1.txt").arg(QDateTime::currentDateTime().toString(QStringLiteral("yyyyMMdd-HHmmss"))));
+    const QString file = QFileDialog::getSaveFileName(this, tr("Save the MIDI diagnostic"), suggested, tr("Text files (*.txt)"));
+    if (file.isEmpty()) return;
+    QFile f(file);
+    if (!f.open(QIODevice::WriteOnly | QIODevice::Text) || f.write((header() + m_text->toPlainText() + QLatin1Char('\n')).toUtf8()) < 0) {
+        Dialogs::warning(this, tr("MIDI diagnostic"), tr("Could not write %1: %2").arg(QDir::toNativeSeparators(file), f.errorString()));
+        return;
+    }
+    note(tr("Saved to %1").arg(QDir::toNativeSeparators(file)));
+}

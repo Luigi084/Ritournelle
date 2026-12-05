@@ -1,0 +1,347 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+#include "MainWindow.h"
+
+#include <QAction>
+#include <QActionGroup>
+#include <QApplication>
+#include <QDesktopServices>
+#include <QEvent>
+#include <QFrame>
+#include <QHBoxLayout>
+#include <QIcon>
+#include <QLabel>
+#include <QMenu>
+#include <QMenuBar>
+#include <QMessageBox>
+#include <QPushButton>
+#include <QTimer>
+#include <QUrl>
+#include <QVBoxLayout>
+
+#include "DiagnosticDialog.h"
+#include "SurfaceView.h"
+#include "Translation.h"
+#include "Updater.h"
+#include "core/Languages.h"
+#include "core/UpdateInfo.h"
+#include "core/Version.h"
+#include "device/MiniLabDevice.h"
+#include "device/OledText.h"
+
+using rt::device::MiniLabDevice;
+
+namespace {
+
+// Pad lights: bank A in the colours of the logo (orange to red), bank B in blues.
+QColor padColor(int pad) {
+    const bool bankB = pad >= 8;
+    const qreal t = (pad % 8) / 7.0;
+    const QColor a = bankB ? QColor(0x2f, 0x6b, 0xff) : QColor(0xff, 0xa0, 0x1f);
+    const QColor b = bankB ? QColor(0x1f, 0xd0, 0xff) : QColor(0xff, 0x3c, 0x20);
+    return QColor::fromRgbF(a.redF() + (b.redF() - a.redF()) * t, a.greenF() + (b.greenF() - a.greenF()) * t,
+                            a.blueF() + (b.blueF() - a.blueF()) * t);
+}
+
+const char* kIssues = "https://github.com/Luigi084/Ritournelle/issues";
+const char* kTranslating = "https://github.com/Luigi084/Ritournelle/blob/main/docs/TRANSLATING.md";
+
+} // namespace
+
+MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
+    m_device = new MiniLabDevice(this);
+    m_updater = new Updater(this, [] { return true; });
+    m_home = new QTimer(this);
+    m_home->setSingleShot(true);
+    m_home->setInterval(2500);
+    connect(m_home, &QTimer::timeout, this, &MainWindow::showHome);
+
+    auto* central = new QWidget;
+    auto* lay = new QVBoxLayout(central);
+    lay->setContentsMargins(16, 12, 16, 12);
+    lay->setSpacing(10);
+
+    // Banner: logo, name, state of the keyboard, "Reconnect"
+    auto* banner = new QFrame;
+    banner->setFrameShape(QFrame::StyledPanel);
+    auto* bl = new QHBoxLayout(banner);
+    bl->setContentsMargins(12, 8, 12, 8);
+    m_logo = new QLabel;
+    m_logo->setPixmap(QIcon(QStringLiteral(":/images/ritournelle.png")).pixmap(48, 48));
+    bl->addWidget(m_logo);
+    auto* texts = new QVBoxLayout;
+    m_title = new QLabel;
+    QFont tf = m_title->font();
+    if (tf.pointSizeF() > 0) tf.setPointSizeF(tf.pointSizeF() * 1.35);
+    tf.setBold(true);
+    m_title->setFont(tf);
+    m_status = new QLabel;
+    m_status->setWordWrap(true);
+    m_status->setTextInteractionFlags(Qt::TextSelectableByMouse);
+    texts->addWidget(m_title);
+    texts->addWidget(m_status);
+    bl->addLayout(texts, 1);
+    m_reconnect = new QPushButton;
+    bl->addWidget(m_reconnect, 0, Qt::AlignVCenter);
+    lay->addWidget(banner);
+
+    m_surface = new SurfaceView;
+    lay->addWidget(m_surface, 1);
+
+    m_hint = new QLabel;
+    m_hint->setWordWrap(true);
+    m_hint->setAlignment(Qt::AlignCenter);
+    lay->addWidget(m_hint);
+    setCentralWidget(central);
+
+    buildMenus();
+
+    // Keyboard -> view, display and lights
+    connect(m_reconnect, &QPushButton::clicked, m_device, &MiniLabDevice::rescan);
+    connect(m_device, &MiniLabDevice::connectedChanged, this, [this](bool on) {
+        m_surface->setConnected(on);
+        if (on) {
+            m_problem.clear();
+            lightPads();
+            showHome();
+        }
+        if (m_diagnostic) m_diagnostic->note(on ? QStringLiteral("Connected: %1").arg(m_device->inputPortName()) : QStringLiteral("Disconnected"));
+        refreshStatus();
+    });
+    connect(m_device, &MiniLabDevice::identityReceived, this, &MainWindow::refreshStatus);
+    connect(m_device, &MiniLabDevice::wrongModeChanged, this, &MainWindow::refreshStatus);
+    connect(m_device, &MiniLabDevice::problem, this, &MainWindow::showProblem);
+    connect(m_device, &MiniLabDevice::padChanged, this, [this](int pad, int velocity) {
+        m_surface->setPad(pad, velocity);
+        m_device->setPadColor(pad, velocity ? QColor(Qt::white) : padColor(pad));
+        if (velocity) {
+            sendDisplay(oled(QT_TR_NOOP("Pad %1")).arg(pad + 1), oled(QT_TR_NOOP("Velocity %1")).arg(velocity));
+            showBriefly();
+        }
+    });
+    connect(m_device, &MiniLabDevice::knobChanged, this, [this](int knob, int value, int) {
+        m_surface->setKnob(knob, value);
+        const QString l1 = oled(QT_TR_NOOP("Knob %1")).arg(knob + 1);
+        m_device->showValue(false, value, l1, QString::number(value));
+        m_surface->setDisplayText(QString::fromStdString(rt::device::toOledAscii(l1.toStdString())), QString::number(value));
+        showBriefly();
+    });
+    connect(m_device, &MiniLabDevice::faderChanged, this, [this](int fader, int value) {
+        m_surface->setFader(fader, value);
+        const QString l1 = oled(QT_TR_NOOP("Fader %1")).arg(fader + 1);
+        m_device->showValue(true, value, l1, QString::number(value));
+        m_surface->setDisplayText(QString::fromStdString(rt::device::toOledAscii(l1.toStdString())), QString::number(value));
+        showBriefly();
+    });
+    connect(m_device, &MiniLabDevice::encoderTurned, this, [this](int steps) {
+        m_surface->encoderTurned(steps);
+        sendDisplay(QStringLiteral("Ritournelle"), oled(QT_TR_NOOP("Sound library: soon")));
+        showBriefly();
+    });
+    connect(m_device, &MiniLabDevice::encoderClicked, m_surface, &SurfaceView::setEncoderPressed);
+    connect(m_device, &MiniLabDevice::buttonChanged, this, [this](int button, bool down) {
+        if (!down) return;
+        const QString name = transportName(button);
+        m_surface->setTransport(name);
+        sendDisplay(QStringLiteral("Ritournelle"), name);
+        showBriefly();
+    });
+    connect(m_device, &MiniLabDevice::noteChanged, this, [this](int note, int velocity, int) { m_surface->setNote(note, velocity); });
+    connect(m_device, &MiniLabDevice::pitchBendChanged, m_surface, &SurfaceView::setPitchBend);
+    connect(m_device, &MiniLabDevice::controlChanged, this, [this](int, int cc, int value) {
+        if (cc == 1) m_surface->setModulation(value);
+        else if (cc == 64) m_surface->setSustain(value >= 64);
+    });
+    connect(m_device, &MiniLabDevice::midiLogged, this, [this](bool in, const QByteArray& bytes, const QString& meaning) {
+        if (m_diagnostic) m_diagnostic->log(in, bytes, meaning);
+    });
+
+    retranslate();
+    resize(1100, 720);
+}
+
+MainWindow::~MainWindow() {
+    // The device gives its display back while this window is still whole (its signals reach this window).
+    m_device->disconnect(this);
+    delete m_device;
+    m_device = nullptr;
+}
+
+void MainWindow::startDevice() {
+    m_device->start();
+    refreshStatus();
+    if (MiniLabDevice::compiledBackends().isEmpty()) showProblem(QStringLiteral("No MIDI system available"));
+    QTimer::singleShot(3000, m_updater, &Updater::checkAtStartup);
+}
+
+void MainWindow::buildMenus() {
+    m_fileMenu = menuBar()->addMenu(QString());
+    m_quit = m_fileMenu->addAction(QString(), this, [] { QApplication::closeAllWindows(); });
+    m_quit->setShortcut(QKeySequence::Quit);
+    m_quit->setMenuRole(QAction::QuitRole);
+
+    m_keyboardMenu = menuBar()->addMenu(QString());
+    m_reconnectAction = m_keyboardMenu->addAction(QString(), m_device, &MiniLabDevice::rescan);
+    m_diagnosticAction = m_keyboardMenu->addAction(QString(), this, &MainWindow::openDiagnostic);
+    m_diagnosticAction->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_D));
+
+    // Language: "Automatic" (the system's) then every language in its own name.
+    m_languageMenu = menuBar()->addMenu(QString());
+    m_languages = new QActionGroup(this);
+    m_languages->setExclusive(true);
+    m_systemLanguage = m_languageMenu->addAction(QString());
+    m_systemLanguage->setCheckable(true);
+    m_systemLanguage->setData(QString());
+    m_languages->addAction(m_systemLanguage);
+    m_languageMenu->addSeparator();
+    const QString saved = Translation::setting();
+    m_systemLanguage->setChecked(saved.isEmpty());
+    for (const rt::core::Language& l : rt::core::languages()) {
+        QAction* a = m_languageMenu->addAction(l.nativeName);
+        a->setCheckable(true);
+        a->setData(l.code);
+        a->setChecked(saved == l.code);
+        m_languages->addAction(a);
+    }
+    connect(m_languages, &QActionGroup::triggered, this, [this](QAction* a) { chooseLanguage(a->data().toString()); });
+    m_languageMenu->addSeparator();
+    m_translate = m_languageMenu->addAction(QString(), this, [] { QDesktopServices::openUrl(QUrl(QString::fromLatin1(kTranslating))); });
+
+    m_helpMenu = menuBar()->addMenu(QString());
+    m_checkUpdates = m_helpMenu->addAction(QString(), this, [this] { m_updater->check(false); });
+    m_autoUpdates = m_helpMenu->addAction(QString());
+    m_autoUpdates->setCheckable(true);
+    m_autoUpdates->setChecked(Updater::autoCheckEnabled());
+    connect(m_autoUpdates, &QAction::toggled, this, [](bool on) { Updater::setAutoCheckEnabled(on); });
+    m_helpMenu->addSeparator();
+    m_report = m_helpMenu->addAction(QString(), this, [] { QDesktopServices::openUrl(QUrl(QString::fromLatin1(kIssues))); });
+    m_about = m_helpMenu->addAction(QString(), this, &MainWindow::about);
+    m_about->setMenuRole(QAction::AboutRole);
+}
+
+void MainWindow::changeEvent(QEvent* e) {
+    if (e->type() == QEvent::LanguageChange) retranslate();
+    QMainWindow::changeEvent(e);
+}
+
+void MainWindow::retranslate() {
+    setWindowTitle(QStringLiteral("Ritournelle %1").arg(QStringLiteral(RITOURNELLE_VERSION_LABEL)));
+    m_title->setText(QStringLiteral("Ritournelle"));
+    m_reconnect->setText(tr("Reconnect"));
+    m_reconnect->setToolTip(tr("Closes the connection to the keyboard and searches for it again."));
+    m_hint->setText(tr("This first version shows your MiniLab 3 live and drives its display and pads. "
+                       "Sounds, looper and recording come in the next versions."));
+    m_fileMenu->setTitle(tr("&File"));
+    m_quit->setText(tr("&Quit"));
+    m_keyboardMenu->setTitle(tr("&Keyboard"));
+    m_reconnectAction->setText(tr("&Reconnect"));
+    m_diagnosticAction->setText(tr("MIDI &diagnostic..."));
+    m_languageMenu->setTitle(tr("&Language"));
+    m_systemLanguage->setText(tr("Automatic (language of the system)"));
+    m_translate->setText(tr("Help translate Ritournelle..."));
+    m_helpMenu->setTitle(tr("&Help"));
+    m_checkUpdates->setText(tr("Check for &updates..."));
+    m_autoUpdates->setText(tr("Check for updates at start-up"));
+    m_report->setText(tr("&Report a problem..."));
+    m_about->setText(tr("&About Ritournelle"));
+    refreshStatus();
+    // The display speaks the new language too.
+    if (m_device->isConnected()) showHome();
+}
+
+void MainWindow::refreshStatus() {
+    QString text;
+    if (!m_device->isConnected()) {
+        text = tr("Looking for your MiniLab 3... Plug it in with its USB cable.");
+        if (!m_problem.isEmpty()) text += QStringLiteral("\n") + m_problem;
+    } else if (m_device->wrongMode()) {
+        text = tr("Your %1 is not in DAW mode: press Shift + Pad 3 until its display shows DAW.").arg(m_device->modelName());
+    } else {
+        text = tr("%1 connected.").arg(m_device->modelName());
+        const auto& id = m_device->identity();
+        if (id.valid) text += QLatin1Char(' ') + tr("Firmware %1.").arg(QString::fromStdString(id.versionString()));
+        if (!m_device->canDisplay()) text += QLatin1Char(' ') + tr("Its display and lights cannot be reached (no MIDI output).");
+    }
+    m_status->setText(text);
+    m_status->setAccessibleName(text);
+}
+
+void MainWindow::showProblem(const QString& message) {
+    // Errors of the MIDI system are technical: the usual ones get an explanation.
+    if (message.contains(QLatin1String("openPort"), Qt::CaseInsensitive))
+        m_problem = tr("The keyboard seems to be used by another program: close the other music software (Analog Lab, your DAW...) "
+                       "then click Reconnect.");
+    else if (message.contains(QLatin1String("No MIDI system"), Qt::CaseInsensitive))
+        m_problem = tr("No MIDI system is available on this computer.");
+    else
+        m_problem = tr("MIDI problem: %1").arg(message);
+    if (m_diagnostic) m_diagnostic->note(QStringLiteral("Problem: %1").arg(message));
+    refreshStatus();
+}
+
+QString MainWindow::oled(const char* source) const {
+    const QString t = tr(source);
+    return rt::device::readsOnOled(t.toStdString()) ? t : QString::fromUtf8(source);
+}
+
+void MainWindow::sendDisplay(const QString& line1, const QString& line2) {
+    m_device->showText(line1, line2);
+    m_surface->setDisplayText(QString::fromStdString(rt::device::toOledAscii(line1.toStdString())),
+                              QString::fromStdString(rt::device::toOledAscii(line2.toStdString())));
+}
+
+void MainWindow::showHome() {
+    m_home->stop();
+    sendDisplay(QStringLiteral("Ritournelle"), oled(QT_TR_NOOP("Ready to play")));
+}
+
+void MainWindow::showBriefly() { m_home->start(); }
+
+void MainWindow::lightPads() {
+    for (int i = 0; i < 16; ++i) {
+        m_device->setPadColor(i, padColor(i));
+        m_surface->setPadColor(i, padColor(i));
+    }
+}
+
+QString MainWindow::transportName(int button) const {
+    switch (button) {
+    case CS_BTN_PLAY: return oled(QT_TR_NOOP("Play"));
+    case CS_BTN_STOP: return oled(QT_TR_NOOP("Stop"));
+    case CS_BTN_RECORD: return oled(QT_TR_NOOP("Record"));
+    case CS_BTN_LOOP: return oled(QT_TR_NOOP("Loop"));
+    case CS_BTN_TAP: return oled(QT_TR_NOOP("Tap tempo"));
+    default: return QString::number(button);
+    }
+}
+
+void MainWindow::chooseLanguage(const QString& code) {
+    Translation::setSetting(code);
+    Translation::apply(rt::core::resolveLanguage(code));
+}
+
+void MainWindow::openDiagnostic() {
+    if (!m_diagnostic) {
+        m_diagnostic = new DiagnosticDialog(m_device, this);
+        m_diagnostic->setAttribute(Qt::WA_DeleteOnClose);
+    }
+    m_diagnostic->show();
+    m_diagnostic->raise();
+    m_diagnostic->activateWindow();
+}
+
+void MainWindow::about() {
+    QMessageBox box(this);
+    box.setWindowTitle(tr("About Ritournelle"));
+    box.setIconPixmap(QIcon(QStringLiteral(":/images/ritournelle.png")).pixmap(96, 96));
+    box.setTextFormat(Qt::RichText);
+    box.setText(QStringLiteral("<h3>Ritournelle %1</h3>").arg(QStringLiteral(RITOURNELLE_VERSION_LABEL)) +
+                tr("<p>Free software for the Arturia MiniLab 3: sounds, looper and recording.</p>"
+                   "<p>Licence: GNU GPL version 3 or later. Source code and downloads: %1</p>"
+                   "<p>Uses Qt (LGPL), labsupport by Simon Peter (BSD-2-Clause) and RtMidi by Gary P. Scavone (MIT-like licence). "
+                   "MiniLab is a trademark of Arturia; Ritournelle is not affiliated with Arturia.</p>")
+                    .arg(QStringLiteral("<a href=\"%1\">%1</a>").arg(QString::fromLatin1(rt::core::kWebsite))));
+    QPushButton* close = box.addButton(tr("Close"), QMessageBox::AcceptRole);
+    box.setDefaultButton(close);
+    box.setEscapeButton(close);
+    box.exec();
+}
