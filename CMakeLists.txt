@@ -81,10 +81,11 @@ else()
     endif()
 endif()
 
-# FluidSynth (LGPL-2.1-or-later): the synthesizer. vcpkg (Windows, macOS) installs its CMake package;
-# Linux distributions give at least pkg-config (Fedora: fluidsynth-devel, Ubuntu / Debian: libfluidsynth-dev).
-find_package(FluidSynth CONFIG QUIET)
-if(TARGET FluidSynth::libfluidsynth)
+# FluidSynth (LGPL-2.1-or-later): the synthesizer. Windows and macOS: the CMake package of vcpkg. Linux: pkg-config
+# (Fedora: fluidsynth-devel, Ubuntu / Debian: libfluidsynth-dev); not the distributions' CMake package, which also
+# demands the fluidsynth program (another package) and stops the configuration when it is not installed.
+if(WIN32 OR APPLE)
+    find_package(FluidSynth CONFIG REQUIRED)
     set(RITOURNELLE_FLUIDSYNTH FluidSynth::libfluidsynth)
     message(STATUS "FluidSynth ${FluidSynth_VERSION} (CMake package)")
 else()
