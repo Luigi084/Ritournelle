@@ -46,7 +46,7 @@ void TestI18n::everyLanguageLoads() {
         QString err;
         QVERIFY2(t.loadTs(res, &err), qPrintable(l.code + QStringLiteral(": ") + err));
         QVERIFY2(!t.isEmpty(), qPrintable(l.code));
-        QCOMPARE(t.language(), l.code);
+        QCOMPARE(t.tsLanguage(), l.code);
         // Same number of finished messages in every language shipped (all complete for now).
         if (count < 0) count = t.count();
         QVERIFY2(t.count() == count, qPrintable(QStringLiteral("%1: %2 messages, %3 expected").arg(l.code).arg(t.count()).arg(count)));
@@ -96,7 +96,7 @@ lignes</translation>
     QVERIFY(buf.open(QIODevice::ReadOnly));
     TsTranslator t;
     QVERIFY(t.loadTs(&buf));
-    QCOMPARE(t.language(), QStringLiteral("fr"));
+    QCOMPARE(t.tsLanguage(), QStringLiteral("fr"));
     QCOMPARE(t.translate("Ctx", "Hello & welcome"), QStringLiteral("Bonjour & bienvenue"));
     QCOMPARE(t.translate("Ctx", "Two\nlines"), QStringLiteral("Deux\nlignes"));
     QVERIFY(t.translate("Ctx", "Not yet").isEmpty());

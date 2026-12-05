@@ -20,7 +20,8 @@ public:
     QString translate(const char* context, const char* sourceText, const char* disambiguation = nullptr,
                       int n = -1) const override;
     bool isEmpty() const override { return m_map.isEmpty(); }
-    QString language() const override { return m_language; }
+    // Language attribute of the .ts file (QTranslator::language() is not virtual: it only knows .qm files).
+    QString tsLanguage() const { return m_language; }
     int count() const { return static_cast<int>(m_map.size()); }
 
     // The key of a message: context, source text and disambiguation (exposed for the tests).
