@@ -3,6 +3,7 @@
   "dependencies": [
     { "name": "qtbase", "features": ["widgets", "network"] },
     { "name": "fluidsynth", "platform": "windows | osx" },
-    { "name": "libsndfile", "platform": "windows | osx" }
+    { "name": "libsndfile", "platform": "windows | osx" },
+    { "name": "zlib", "platform": "windows | osx" }
   ]
 }

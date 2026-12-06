@@ -207,6 +207,17 @@
     </message>
 </context>
 <context>
+    <name>FallingView</name>
+    <message>
+        <source>Falling notes</source>
+        <translation>Notas caindo</translation>
+    </message>
+    <message>
+        <source>Choose a piece in the list.</source>
+        <translation>Escolha uma peça na lista.</translation>
+    </message>
+</context>
+<context>
     <name>LoopPanel</name>
     <message>
         <source>Loop</source>
@@ -508,8 +519,8 @@
         <translation>Abrir um projeto</translation>
     </message>
     <message>
-        <source>Ritournelle projects (*.ritournelle)</source>
-        <translation>Projetos do Ritournelle (*.ritournelle)</translation>
+        <source>Ritournelle projects (*.rit *.ritournelle)</source>
+        <translation>Projetos do Ritournelle (*.rit *.ritournelle)</translation>
     </message>
     <message>
         <source>%1 cannot be opened: %2</source>
@@ -530,6 +541,22 @@
     <message>
         <source>Project saved: %1</source>
         <translation>Projeto salvo: %1</translation>
+    </message>
+    <message>
+        <source>Export the loop as MIDI</source>
+        <translation>Exportar o loop em MIDI</translation>
+    </message>
+    <message>
+        <source>There is no loop to export.</source>
+        <translation>Não há loop para exportar.</translation>
+    </message>
+    <message>
+        <source>Loop %1</source>
+        <translation>Loop %1</translation>
+    </message>
+    <message>
+        <source>MIDI files (*.mid)</source>
+        <translation>Arquivos MIDI (*.mid)</translation>
     </message>
     <message>
         <source>Reconnect</source>
@@ -576,6 +603,18 @@
         <translation>Salvar o projeto &amp;como...</translation>
     </message>
     <message>
+        <source>Export the loop as &amp;MIDI...</source>
+        <translation>Exportar o loop em &amp;MIDI...</translation>
+    </message>
+    <message>
+        <source>&amp;Import a piece (MIDI, MusicXML)...</source>
+        <translation>&amp;Importar uma peça (MIDI, MusicXML)...</translation>
+    </message>
+    <message>
+        <source>Scores</source>
+        <translation>Partituras</translation>
+    </message>
+    <message>
         <source>&amp;Quit</source>
         <translation>&amp;Sair</translation>
     </message>
@@ -590,6 +629,18 @@
     <message>
         <source>MIDI &amp;diagnostic...</source>
         <translation>&amp;Diagnóstico MIDI...</translation>
+    </message>
+    <message>
+        <source>Show the &amp;names of the notes on the keys</source>
+        <translation>Mostrar o &amp;nome das notas nas teclas</translation>
+    </message>
+    <message>
+        <source>Same &amp;loudness for every key (velocity off)</source>
+        <translation>Mesma &amp;força para todas as teclas (sem velocity)</translation>
+    </message>
+    <message>
+        <source>For beginners: every key and pad plays at the same loudness, however hard it is struck.</source>
+        <translation>Para iniciantes: todas as teclas e pads tocam com a mesma força, como quer que sejam tocados.</translation>
     </message>
     <message>
         <source>L&amp;oop</source>
@@ -737,6 +788,123 @@
     </message>
 </context>
 <context>
+    <name>ScorePanel</name>
+    <message>
+        <source>&amp;Show:</source>
+        <translation>&amp;Mostrar:</translation>
+    </message>
+    <message>
+        <source>Every piece</source>
+        <translation>Todas as peças</translation>
+    </message>
+    <message>
+        <source>Beginner</source>
+        <translation>Iniciante</translation>
+    </message>
+    <message>
+        <source>Intermediate</source>
+        <translation>Intermediário</translation>
+    </message>
+    <message>
+        <source>Advanced</source>
+        <translation>Avançado</translation>
+    </message>
+    <message>
+        <source>My pieces</source>
+        <translation>Minhas peças</translation>
+    </message>
+    <message>
+        <source>&amp;Import a piece...</source>
+        <translation>&amp;Importar uma peça...</translation>
+    </message>
+    <message>
+        <source>A MIDI (.mid) or MusicXML (.musicxml, .mxl) file. You can also drop it on the window. It stays in Ritournelle, updates included.</source>
+        <translation>Um arquivo MIDI (.mid) ou MusicXML (.musicxml, .mxl). Você também pode soltá-lo na janela. Ele fica no Ritournelle, mesmo após atualizações.</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Remover</translation>
+    </message>
+    <message>
+        <source>Removes the selected piece from your pieces (only the ones you imported)</source>
+        <translation>Remove a peça selecionada das suas peças (só as importadas)</translation>
+    </message>
+    <message>
+        <source>From the start</source>
+        <translation>Do início</translation>
+    </message>
+    <message>
+        <source>&amp;Hear it</source>
+        <translation>&amp;Ouvir</translation>
+    </message>
+    <message>
+        <source>Played with the sound of the keys; unticked, the piece scrolls silently and the keys to play light up.</source>
+        <translation>Tocada com o som do teclado; desmarcado, a peça rola em silêncio e as teclas a tocar acendem.</translation>
+    </message>
+    <message>
+        <source>&amp;Tempo:</source>
+        <translation>&amp;Andamento:</translation>
+    </message>
+    <message>
+        <source>Score</source>
+        <translation>Partitura</translation>
+    </message>
+    <message>
+        <source>Falling notes</source>
+        <translation>Notas caindo</translation>
+    </message>
+    <message>
+        <source>my piece</source>
+        <translation>minha peça</translation>
+    </message>
+    <message>
+        <source>Public domain, arranged for Ritournelle</source>
+        <translation>Domínio público, arranjada para o Ritournelle</translation>
+    </message>
+    <message>
+        <source>Scores</source>
+        <translation>Partituras</translation>
+    </message>
+    <message>
+        <source>This piece cannot be read: %1</source>
+        <translation>Esta peça não pode ser lida: %1</translation>
+    </message>
+    <message>
+        <source>Stop</source>
+        <translation>Parar</translation>
+    </message>
+    <message>
+        <source>Play</source>
+        <translation>Tocar</translation>
+    </message>
+    <message>
+        <source>Choose a piece in the list, or import one.</source>
+        <translation>Escolha uma peça na lista ou importe uma.</translation>
+    </message>
+    <message>
+        <source>Bar %1 of %2</source>
+        <translation>Compasso %1 de %2</translation>
+    </message>
+    <message>
+        <source>Import a piece</source>
+        <translation>Importar uma peça</translation>
+    </message>
+    <message>
+        <source>Scores (%1)</source>
+        <translation>Partituras (%1)</translation>
+    </message>
+    <message>
+        <source>Not imported:
+%1</source>
+        <translation>Não importadas:
+%1</translation>
+    </message>
+    <message>
+        <source>Remove "%1" from your pieces?</source>
+        <translation>Remover "%1" das suas peças?</translation>
+    </message>
+</context>
+<context>
     <name>SoundPanel</name>
     <message>
         <source>Pianos</source>
@@ -805,6 +973,10 @@
     <message>
         <source>80s synths</source>
         <translation>Synths anos 80</translation>
+    </message>
+    <message>
+        <source>Drum kits on the keys</source>
+        <translation>Kits de bateria nas teclas</translation>
     </message>
     <message>
         <source>Kick 2</source>
@@ -897,6 +1069,102 @@
     <message>
         <source>Crash cymbal 2</source>
         <translation>Prato de ataque 2</translation>
+    </message>
+    <message>
+        <source>Vibraslap</source>
+        <translation>Vibraslap</translation>
+    </message>
+    <message>
+        <source>Ride cymbal 2</source>
+        <translation>Ride 2</translation>
+    </message>
+    <message>
+        <source>High bongo</source>
+        <translation>Bongô agudo</translation>
+    </message>
+    <message>
+        <source>Low bongo</source>
+        <translation>Bongô grave</translation>
+    </message>
+    <message>
+        <source>Mute high conga</source>
+        <translation>Conga aguda abafada</translation>
+    </message>
+    <message>
+        <source>Open high conga</source>
+        <translation>Conga aguda aberta</translation>
+    </message>
+    <message>
+        <source>Low conga</source>
+        <translation>Conga grave</translation>
+    </message>
+    <message>
+        <source>High timbale</source>
+        <translation>Timbale agudo</translation>
+    </message>
+    <message>
+        <source>Low timbale</source>
+        <translation>Timbale grave</translation>
+    </message>
+    <message>
+        <source>High agogo</source>
+        <translation>Agogô agudo</translation>
+    </message>
+    <message>
+        <source>Low agogo</source>
+        <translation>Agogô grave</translation>
+    </message>
+    <message>
+        <source>Cabasa</source>
+        <translation>Cabasa</translation>
+    </message>
+    <message>
+        <source>Maracas</source>
+        <translation>Maracas</translation>
+    </message>
+    <message>
+        <source>Short whistle</source>
+        <translation>Apito curto</translation>
+    </message>
+    <message>
+        <source>Long whistle</source>
+        <translation>Apito longo</translation>
+    </message>
+    <message>
+        <source>Short guiro</source>
+        <translation>Reco-reco curto</translation>
+    </message>
+    <message>
+        <source>Long guiro</source>
+        <translation>Reco-reco longo</translation>
+    </message>
+    <message>
+        <source>Claves</source>
+        <translation>Claves</translation>
+    </message>
+    <message>
+        <source>High wood block</source>
+        <translation>Wood block agudo</translation>
+    </message>
+    <message>
+        <source>Low wood block</source>
+        <translation>Wood block grave</translation>
+    </message>
+    <message>
+        <source>Mute cuica</source>
+        <translation>Cuíca abafada</translation>
+    </message>
+    <message>
+        <source>Open cuica</source>
+        <translation>Cuíca aberta</translation>
+    </message>
+    <message>
+        <source>Mute triangle</source>
+        <translation>Triângulo abafado</translation>
+    </message>
+    <message>
+        <source>Open triangle</source>
+        <translation>Triângulo aberto</translation>
     </message>
     <message>
         <source>Volume</source>
@@ -1040,6 +1308,17 @@
     </message>
 </context>
 <context>
+    <name>StaffView</name>
+    <message>
+        <source>Score</source>
+        <translation>Partitura</translation>
+    </message>
+    <message>
+        <source>Choose a piece in the list.</source>
+        <translation>Escolha uma peça na lista.</translation>
+    </message>
+</context>
+<context>
     <name>SurfaceView</name>
     <message>
         <source>MiniLab 3 view</source>
@@ -1048,6 +1327,54 @@
     <message>
         <source>Shows the knobs, faders, pads and keys of the MiniLab 3 as you play them.</source>
         <translation>Mostra os knobs, faders, pads e teclas do MiniLab 3 enquanto você toca.</translation>
+    </message>
+    <message>
+        <source>C</source>
+        <translation>Do</translation>
+    </message>
+    <message>
+        <source>C#</source>
+        <translation>Do#</translation>
+    </message>
+    <message>
+        <source>D</source>
+        <translation>Ré</translation>
+    </message>
+    <message>
+        <source>D#</source>
+        <translation>Ré#</translation>
+    </message>
+    <message>
+        <source>E</source>
+        <translation>Mi</translation>
+    </message>
+    <message>
+        <source>F</source>
+        <translation>Fa</translation>
+    </message>
+    <message>
+        <source>F#</source>
+        <translation>Fa#</translation>
+    </message>
+    <message>
+        <source>G</source>
+        <translation>Sol</translation>
+    </message>
+    <message>
+        <source>G#</source>
+        <translation>Sol#</translation>
+    </message>
+    <message>
+        <source>A</source>
+        <translation>La</translation>
+    </message>
+    <message>
+        <source>A#</source>
+        <translation>La#</translation>
+    </message>
+    <message>
+        <source>B</source>
+        <translation>Si</translation>
     </message>
     <message>
         <source>Pitch</source>
@@ -1109,6 +1436,18 @@
         <translation>Contagem...</translation>
     </message>
     <message>
+        <source>Cut the start up to here</source>
+        <translation>Cortar o início até aqui</translation>
+    </message>
+    <message>
+        <source>Cut the end from here</source>
+        <translation>Cortar o fim a partir daqui</translation>
+    </message>
+    <message>
+        <source>Undo the cut</source>
+        <translation>Desfazer o corte</translation>
+    </message>
+    <message>
         <source>Duplicate this block...</source>
         <translation>Duplicar este bloco...</translation>
     </message>
@@ -1141,8 +1480,8 @@
         <translation>Apagar esta camada</translation>
     </message>
     <message>
-        <source>%1. Drag a block to move it along the loop; double click: mute or hear the layer; right click: duplicate, copy, volume...</source>
-        <translation>%1. Arraste um bloco para movê-lo no loop; clique duplo: silenciar ou ouvir a camada; clique direito: duplicar, copiar, volume...</translation>
+        <source>%1. Drag a block to move it along the loop, or the yellow bars of the selected block to cut its start or end; double click: mute or hear the layer; right click: cut, duplicate, copy, volume...</source>
+        <translation>%1. Arraste um bloco para movê-lo no loop, ou as barras amarelas do bloco selecionado para cortar o início ou o fim; clique duplo: silenciar ou ouvir a camada; clique direito: cortar, duplicar, copiar, volume...</translation>
     </message>
 </context>
 <context>

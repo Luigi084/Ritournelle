@@ -14,9 +14,9 @@ info() { echo "[INFO] $*"; }
 
 suggest_packages() {
     if command -v dnf >/dev/null 2>&1; then
-        echo "  sudo dnf install cmake ninja-build gcc-c++ qt6-qtbase-devel alsa-lib-devel fluidsynth-devel libsndfile-devel pkgconf python3"
+        echo "  sudo dnf install cmake ninja-build gcc-c++ qt6-qtbase-devel alsa-lib-devel fluidsynth-devel libsndfile-devel zlib-ng-compat-devel pkgconf python3"
     elif command -v apt-get >/dev/null 2>&1; then
-        echo "  sudo apt install cmake ninja-build g++ qt6-base-dev libasound2-dev libfluidsynth-dev libsndfile1-dev pkg-config libxkbcommon-dev libgl1-mesa-dev python3"
+        echo "  sudo apt install cmake ninja-build g++ qt6-base-dev libasound2-dev libfluidsynth-dev libsndfile1-dev zlib1g-dev pkg-config libxkbcommon-dev libgl1-mesa-dev python3"
     else
         echo "  Install CMake, Ninja, a C++20 compiler, Qt 6 (Widgets, Network), ALSA and FluidSynth (development packages)."
     fi

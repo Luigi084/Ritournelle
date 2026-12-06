@@ -15,19 +15,27 @@ struct Sound {
     bool isDrumKit() const { return bank >= 128; }
     // Family: the General MIDI ones, 0 = Pianos... 15 = Sound effects (program / 8), then 16 = 80s synths
     // (everything of the Ritournelle 80s bank).
-    int category() const { return sfont == kSynth80Bank ? kSynth80Category : program / 8; }
+    int category() const {
+        if (isDrumKit()) return kDrumKitCategory;
+        return sfont == kSynth80Bank ? kSynth80Category : program / 8;
+    }
     bool operator==(const Sound& o) const { return bank == o.bank && program == o.program && sfont == o.sfont; }
 
     static constexpr int kSynth80Bank = 1;
     static constexpr int kSynth80Category = 16;
+    static constexpr int kDrumKitCategory = 17;     // a drum kit on the keys: one drum per key
 };
 
-// The 16 General MIDI families and the 80s synths, in English (the interface translates them).
-constexpr int kCategoryCount = 17;
+// The 16 General MIDI families, the 80s synths and the drum kits, in English (the interface translates them).
+constexpr int kCategoryCount = 18;
+// Keys playing a drum kit: the key played minus this is the General MIDI drum note (C3, the MiniLab's lowest
+// key at rest, plays the kick, C2 = 36).
+constexpr int kKitKeyOffset = 12;
 const char* categoryName(int category);
 
 // Splits the presets of a bank: melodic sounds ordered by program then bank (each General MIDI sound
-// followed by its variations, so the families stay together), and drum kits ordered by program.
+// followed by its variations, so the families stay together), and drum kits ordered by program. The drum
+// kits are also at the end of the melodic list: a kit can be played on the keys too.
 void sortSounds(const std::vector<Sound>& all, std::vector<Sound>& melodic, std::vector<Sound>& kits);
 
 // Index of the next sound in the list after `from` (wrapping) whose family differs: the first sound of

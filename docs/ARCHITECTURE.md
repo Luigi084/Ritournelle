@@ -39,6 +39,10 @@ src/
     EngineProject  projets : l'état de l'Engine en JSON (fichiers .ritournelle et session reprise au lancement)
     Engine         QObject : l'instrument (son du clavier, kit des pads, niveaux, boucle, reprise si la sortie
                    disparaît)
+  score/     Les partitions
+    Score          notes en temps (noires), deux portées ; texte .rsc des morceaux livrés, lecture d'un fichier
+                   MIDI, écriture (orthographe des notes selon l'armure, valeurs, liaisons aux barres) (C++ pur, testé)
+    ScoreFiles     bibliothèque (ressources :/scores + dossier de l'utilisateur), import, MusicXML et .mxl (Qt, zlib)
   core/      Sans interface (Qt Core)
     UpdateInfo     lecture de l'API GitHub « releases/latest », comparaison des versions (repris de VLCAD)
     Languages      langues proposées, choix selon la langue du système

@@ -1,0 +1,16 @@
+<!DOCTYPE RCC>
+<RCC version="1.0">
+    <!-- The pieces Ritournelle ships: public domain works, arranged in Ritournelle's text (.rsc). -->
+    <qresource prefix="/scores">
+        <file alias="au-clair-de-la-lune.rsc">scores/au-clair-de-la-lune.rsc</file>
+        <file alias="frere-jacques.rsc">scores/frere-jacques.rsc</file>
+        <file alias="ah-vous-dirai-je-maman.rsc">scores/ah-vous-dirai-je-maman.rsc</file>
+        <file alias="ode-a-la-joie.rsc">scores/ode-a-la-joie.rsc</file>
+        <file alias="jingle-bells.rsc">scores/jingle-bells.rsc</file>
+        <file alias="douce-nuit.rsc">scores/douce-nuit.rsc</file>
+        <file alias="lettre-a-elise.rsc">scores/lettre-a-elise.rsc</file>
+        <file alias="greensleeves.rsc">scores/greensleeves.rsc</file>
+        <file alias="canon-pachelbel.rsc">scores/canon-pachelbel.rsc</file>
+        <file alias="prelude-en-do.rsc">scores/prelude-en-do.rsc</file>
+    </qresource>
+</RCC>

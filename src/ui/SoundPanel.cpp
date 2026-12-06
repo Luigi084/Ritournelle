@@ -28,17 +28,18 @@ const char* const kFamilies[] = {
     QT_TR_NOOP("Basses"), QT_TR_NOOP("Strings"), QT_TR_NOOP("Ensembles"), QT_TR_NOOP("Brass"),
     QT_TR_NOOP("Reeds"), QT_TR_NOOP("Pipes and flutes"), QT_TR_NOOP("Synth leads"), QT_TR_NOOP("Synth pads"),
     QT_TR_NOOP("Synth effects"), QT_TR_NOOP("World"), QT_TR_NOOP("Percussion"), QT_TR_NOOP("Sound effects"),
-    QT_TR_NOOP("80s synths")};
+    QT_TR_NOOP("80s synths"), QT_TR_NOOP("Drum kits on the keys")};
 static_assert(sizeof kFamilies / sizeof kFamilies[0] == rt::audio::kCategoryCount, "one name per family");
 
-// General MIDI drum notes 35 to 57 (same English text as rt::audio::drumNoteName).
+// General MIDI drum notes 35 to 81 (same English text as rt::audio::drumNoteName).
 const char* const kDrums[] = {
     QT_TR_NOOP("Kick 2"), QT_TR_NOOP("Kick"), QT_TR_NOOP("Side stick"), QT_TR_NOOP("Snare"),
     QT_TR_NOOP("Hand clap"), QT_TR_NOOP("Snare 2"), QT_TR_NOOP("Low floor tom"), QT_TR_NOOP("Closed hi-hat"),
     QT_TR_NOOP("High floor tom"), QT_TR_NOOP("Pedal hi-hat"), QT_TR_NOOP("Low tom"), QT_TR_NOOP("Open hi-hat"),
     QT_TR_NOOP("Low-mid tom"), QT_TR_NOOP("High-mid tom"), QT_TR_NOOP("Crash cymbal"), QT_TR_NOOP("High tom"),
     QT_TR_NOOP("Ride cymbal"), QT_TR_NOOP("Chinese cymbal"), QT_TR_NOOP("Ride bell"), QT_TR_NOOP("Tambourine"),
-    QT_TR_NOOP("Splash cymbal"), QT_TR_NOOP("Cowbell"), QT_TR_NOOP("Crash cymbal 2")};
+    QT_TR_NOOP("Splash cymbal"), QT_TR_NOOP("Cowbell"), QT_TR_NOOP("Crash cymbal 2"),
+    QT_TR_NOOP("Vibraslap"), QT_TR_NOOP("Ride cymbal 2"), QT_TR_NOOP("High bongo"), QT_TR_NOOP("Low bongo"), QT_TR_NOOP("Mute high conga"), QT_TR_NOOP("Open high conga"), QT_TR_NOOP("Low conga"), QT_TR_NOOP("High timbale"), QT_TR_NOOP("Low timbale"), QT_TR_NOOP("High agogo"), QT_TR_NOOP("Low agogo"), QT_TR_NOOP("Cabasa"), QT_TR_NOOP("Maracas"), QT_TR_NOOP("Short whistle"), QT_TR_NOOP("Long whistle"), QT_TR_NOOP("Short guiro"), QT_TR_NOOP("Long guiro"), QT_TR_NOOP("Claves"), QT_TR_NOOP("High wood block"), QT_TR_NOOP("Low wood block"), QT_TR_NOOP("Mute cuica"), QT_TR_NOOP("Open cuica"), QT_TR_NOOP("Mute triangle"), QT_TR_NOOP("Open triangle")};
 constexpr int kFirstDrum = 35;
 constexpr int kDrumCount = static_cast<int>(sizeof kDrums / sizeof kDrums[0]);
 

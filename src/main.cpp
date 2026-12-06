@@ -21,6 +21,7 @@
 
 #include "audio/Engine.h"
 #include "audio/Exporter.h"
+#include "score/ScoreFiles.h"
 #include "audio/Sounds.h"
 #include "audio/Synth.h"
 #include "core/Languages.h"
@@ -174,6 +175,17 @@ int selfTest(int argc, char* argv[]) {
                 } else {
                     line(QStringLiteral("80s synths: %1 sounds").arg(synth80));
                 }
+            }
+        }
+        // Scores shipped (Qt resources).
+        {
+            int shipped = 0;
+            for (const auto& e : rt::score::ScoreFiles::library()) shipped += e.builtIn ? 1 : 0;
+            if (shipped < 10) {
+                line(QStringLiteral("ERROR: scores missing (%1 found)").arg(shipped));
+                code = 11;
+            } else {
+                line(QStringLiteral("Scores: %1 pieces shipped").arg(shipped));
             }
         }
         // Files: the formats this libsndfile can write. The Windows and macOS packages ship all three.

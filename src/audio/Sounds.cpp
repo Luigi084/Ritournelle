@@ -9,7 +9,7 @@ const char* categoryName(int category) {
     static const char* names[] = {
         "Pianos", "Chromatic percussion", "Organs", "Guitars", "Basses", "Strings", "Ensembles", "Brass",
         "Reeds", "Pipes and flutes", "Synth leads", "Synth pads", "Synth effects", "World", "Percussion",
-        "Sound effects", "80s synths"};
+        "Sound effects", "80s synths", "Drum kits"};
     static_assert(sizeof names / sizeof names[0] == kCategoryCount, "one name per family");
     return category >= 0 && category < kCategoryCount ? names[category] : "";
 }
@@ -25,6 +25,7 @@ void sortSounds(const std::vector<Sound>& all, std::vector<Sound>& melodic, std:
     std::stable_sort(kits.begin(), kits.end(), [](const Sound& a, const Sound& b) {
         return a.program != b.program ? a.program < b.program : a.bank < b.bank;
     });
+    melodic.insert(melodic.end(), kits.begin(), kits.end());
 }
 
 int nextCategoryStart(const std::vector<Sound>& sounds, int from) {
@@ -72,6 +73,30 @@ const char* drumNoteName(int note) {
     case 55: return "Splash cymbal";
     case 56: return "Cowbell";
     case 57: return "Crash cymbal 2";
+    case 58: return "Vibraslap";
+    case 59: return "Ride cymbal 2";
+    case 60: return "High bongo";
+    case 61: return "Low bongo";
+    case 62: return "Mute high conga";
+    case 63: return "Open high conga";
+    case 64: return "Low conga";
+    case 65: return "High timbale";
+    case 66: return "Low timbale";
+    case 67: return "High agogo";
+    case 68: return "Low agogo";
+    case 69: return "Cabasa";
+    case 70: return "Maracas";
+    case 71: return "Short whistle";
+    case 72: return "Long whistle";
+    case 73: return "Short guiro";
+    case 74: return "Long guiro";
+    case 75: return "Claves";
+    case 76: return "High wood block";
+    case 77: return "Low wood block";
+    case 78: return "Mute cuica";
+    case 79: return "Open cuica";
+    case 80: return "Mute triangle";
+    case 81: return "Open triangle";
     default: return nullptr;
     }
 }

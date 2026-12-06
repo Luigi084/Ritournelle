@@ -6,6 +6,7 @@
 #include <QList>
 #include <QPair>
 #include <QPainter>
+#include <algorithm>
 #include <QPainterPath>
 #include <QTimer>
 #include <QtMath>
@@ -106,6 +107,34 @@ void SurfaceView::encoderTurned(int steps) {
 
 void SurfaceView::setEncoderPressed(bool down) {
     m_encoderDown = down;
+    update();
+}
+
+QString SurfaceView::noteLabel(int note, bool octave) {
+    static const char* names[12] = {QT_TR_NOOP("C"),  QT_TR_NOOP("C#"), QT_TR_NOOP("D"),  QT_TR_NOOP("D#"),
+                                    QT_TR_NOOP("E"),  QT_TR_NOOP("F"),  QT_TR_NOOP("F#"), QT_TR_NOOP("G"),
+                                    QT_TR_NOOP("G#"), QT_TR_NOOP("A"),  QT_TR_NOOP("A#"), QT_TR_NOOP("B")};
+    const QString n = tr(names[((note % 12) + 12) % 12]);
+    return octave ? n + QString::number(note / 12 - 1) : n;
+}
+
+void SurfaceView::setShowNoteNames(bool on) {
+    m_showNames = on;
+    update();
+}
+
+void SurfaceView::setKeyLabels(const QHash<int, QString>& labels) {
+    m_labels = labels;
+    update();
+}
+
+void SurfaceView::setGuideNotes(const QSet<int>& notes) {
+    m_guide = notes;
+    // The keys drawn follow the notes to play when they are out of sight.
+    for (int note : notes) {
+        if (note < m_keyboardBase) m_keyboardBase = 12 * (note / 12);
+        else if (note > m_keyboardBase + 24) m_keyboardBase = 12 * (note / 12) - 12;
+    }
     update();
 }
 
@@ -305,19 +334,37 @@ void SurfaceView::paintEvent(QPaintEvent*) {
             }
             const QRectF r(area.left() + w * ww, area.top(), ww, area.height());
             p.setPen(QPen(kBody, 2));
-            p.setBrush(m_notes.contains(note) ? kAccent : QColor(0xf6, 0xf2, 0xea));
+            QColor key(0xf6, 0xf2, 0xea);
+            if (m_guide.contains(note)) key = QColor(0x6c, 0xb4, 0xf0);
+            if (m_notes.contains(note)) key = kAccent;
+            p.setBrush(key);
             p.drawRoundedRect(r.adjusted(1, 0, -1, 0), 4, 4);
-            if (note % 12 == 0) {
-                p.setPen(QColor(0x60, 0x66, 0x70));
-                p.setFont(small);
-                p.drawText(r.adjusted(0, 0, 0, -6), Qt::AlignHCenter | Qt::AlignBottom, noteName(note));
+            const QString label = m_labels.value(note, m_showNames ? noteLabel(note, note % 12 == 0) : QString());
+            if (!label.isEmpty() || note % 12 == 0) {
+                p.setPen(QColor(0x40, 0x46, 0x50));
+                QFont f = small;
+                if (!m_labels.isEmpty()) f.setPixelSize(std::max(8, f.pixelSize() - 3));
+                p.setFont(f);
+                const QString text = label.isEmpty() ? noteName(note) : label;
+                p.drawText(r.adjusted(2, area.height() * 0.62, -2, -6), Qt::AlignHCenter | Qt::AlignBottom | Qt::TextWordWrap, text);
             }
             ++w;
         }
         for (const auto& b : blacks) {
             p.setPen(QPen(kBody, 1.5));
-            p.setBrush(m_notes.contains(b.second) ? kAccent.darker(115) : QColor(0x14, 0x18, 0x1f));
+            QColor key(0x14, 0x18, 0x1f);
+            if (m_guide.contains(b.second)) key = QColor(0x2f, 0x7f, 0xd0);
+            if (m_notes.contains(b.second)) key = kAccent.darker(115);
+            p.setBrush(key);
             p.drawRoundedRect(b.first, 3, 3);
+            const QString label = m_labels.value(b.second, m_showNames ? noteLabel(b.second, false) : QString());
+            if (!label.isEmpty()) {
+                QFont f = small;
+                f.setPixelSize(std::max(7, f.pixelSize() - 4));
+                p.setFont(f);
+                p.setPen(QColor(0xe0, 0xe4, 0xea));
+                p.drawText(b.first.adjusted(1, 4, -1, -4), Qt::AlignHCenter | Qt::AlignBottom | Qt::TextWordWrap, label);
+            }
         }
     }
 

@@ -1,0 +1,251 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Scores: Ritournelle's text (every piece shipped), how notes are written (spelling, values, bars), MIDI and
+// MusicXML files (also compressed, .mxl), and the import into the user's folder.
+#include <QCoreApplication>
+#include <QDir>
+#include <QFile>
+#include <QStandardPaths>
+#include <QTemporaryDir>
+#include <cmath>
+#include <cstdio>
+#include <cstring>
+
+#include <zlib.h>
+
+#include "score/Score.h"
+#include "score/ScoreFiles.h"
+
+using namespace rt::score;
+
+static int g_failures = 0;
+static int g_checks = 0;
+#define CHECK(cond)                                                                    \
+    do {                                                                               \
+        ++g_checks;                                                                    \
+        if (!(cond)) {                                                                 \
+            ++g_failures;                                                              \
+            std::printf("FAIL %s:%d: %s\n", __FILE__, __LINE__, #cond);                \
+        }                                                                              \
+    } while (0)
+
+static const char* kXml = R"(<?xml version="1.0" encoding="UTF-8"?>
+<score-partwise version="3.1">
+  <work><work-title>Petit essai</work-title></work>
+  <identification><creator type="composer">Quelqu'un</creator></identification>
+  <part-list><score-part id="P1"><part-name>Piano</part-name></score-part></part-list>
+  <part id="P1">
+    <measure number="1">
+      <attributes><divisions>2</divisions><key><fifths>-1</fifths></key><time><beats>3</beats><beat-type>4</beat-type></time><staves>2</staves></attributes>
+      <direction><sound tempo="90"/></direction>
+      <note><pitch><step>F</step><octave>4</octave></pitch><duration>2</duration><staff>1</staff></note>
+      <note><pitch><step>B</step><alter>-1</alter><octave>4</octave></pitch><duration>1</duration><staff>1</staff></note>
+      <note><chord/><pitch><step>D</step><octave>5</octave></pitch><duration>1</duration><staff>1</staff></note>
+      <note><rest/><duration>1</duration><staff>1</staff></note>
+      <note><pitch><step>C</step><octave>5</octave></pitch><duration>2</duration><tie type="start"/><staff>1</staff></note>
+      <backup><duration>6</duration></backup>
+      <note><pitch><step>F</step><octave>3</octave></pitch><duration>6</duration><staff>2</staff></note>
+    </measure>
+    <measure number="2">
+      <note><pitch><step>C</step><octave>5</octave></pitch><duration>2</duration><tie type="stop"/><staff>1</staff></note>
+      <note><grace/><pitch><step>E</step><octave>5</octave></pitch><staff>1</staff></note>
+      <note><pitch><step>A</step><octave>4</octave></pitch><duration>4</duration><staff>1</staff></note>
+      <backup><duration>6</duration></backup>
+      <note><pitch><step>C</step><octave>3</octave></pitch><duration>6</duration><staff>2</staff></note>
+    </measure>
+  </part>
+</score-partwise>)";
+
+// A zip of two files: META-INF/container.xml (stored) and the score (deflated).
+static QByteArray makeMxl(const QByteArray& xml) {
+    QByteArray zip, central;
+    int count = 0;
+    const auto u16 = [](QByteArray& b, uint32_t v) { b.append(static_cast<char>(v & 0xFF)), b.append(static_cast<char>(v >> 8 & 0xFF)); };
+    const auto u32 = [&](QByteArray& b, uint32_t v) { u16(b, v & 0xFFFF), u16(b, v >> 16); };
+    const auto add = [&](const QByteArray& name, const QByteArray& data, bool compress) {
+        QByteArray body = data;
+        if (compress) {
+            body.resize(static_cast<qsizetype>(compressBound(static_cast<uLong>(data.size())) + 64));
+            z_stream zs{};
+            deflateInit2(&zs, 9, Z_DEFLATED, -MAX_WBITS, 8, Z_DEFAULT_STRATEGY);
+            zs.next_in = reinterpret_cast<Bytef*>(const_cast<char*>(data.constData()));
+            zs.avail_in = static_cast<uInt>(data.size());
+            zs.next_out = reinterpret_cast<Bytef*>(body.data());
+            zs.avail_out = static_cast<uInt>(body.size());
+            deflate(&zs, Z_FINISH);
+            body.resize(static_cast<qsizetype>(zs.total_out));
+            deflateEnd(&zs);
+        }
+        const uint32_t crc = static_cast<uint32_t>(crc32(0, reinterpret_cast<const Bytef*>(data.constData()), static_cast<uInt>(data.size())));
+        const uint32_t offset = static_cast<uint32_t>(zip.size());
+        u32(zip, 0x04034b50), u16(zip, 20), u16(zip, 0), u16(zip, compress ? 8 : 0), u16(zip, 0), u16(zip, 0);
+        u32(zip, crc), u32(zip, static_cast<uint32_t>(body.size())), u32(zip, static_cast<uint32_t>(data.size()));
+        u16(zip, static_cast<uint32_t>(name.size())), u16(zip, 0);
+        zip.append(name).append(body);
+        u32(central, 0x02014b50), u16(central, 20), u16(central, 20), u16(central, 0), u16(central, compress ? 8 : 0);
+        u16(central, 0), u16(central, 0), u32(central, crc), u32(central, static_cast<uint32_t>(body.size()));
+        u32(central, static_cast<uint32_t>(data.size())), u16(central, static_cast<uint32_t>(name.size()));
+        u16(central, 0), u16(central, 0), u16(central, 0), u16(central, 0), u32(central, 0), u32(central, offset);
+        central.append(name);
+        ++count;
+    };
+    add("META-INF/container.xml",
+        R"(<?xml version="1.0"?><container><rootfiles><rootfile full-path="music/essai.xml"/></rootfiles></container>)", false);
+    add("music/essai.xml", xml, true);
+    const uint32_t cdOffset = static_cast<uint32_t>(zip.size());
+    zip.append(central);
+    u32(zip, 0x06054b50), u16(zip, 0), u16(zip, 0), u16(zip, static_cast<uint32_t>(count)), u16(zip, static_cast<uint32_t>(count));
+    u32(zip, static_cast<uint32_t>(central.size())), u32(zip, cdOffset), u16(zip, 0);
+    return zip;
+}
+
+static void checkEssai(const Score& s) {
+    CHECK(s.title == "Petit essai");
+    CHECK(s.composer == "Quelqu'un");
+    CHECK(s.keyFifths == -1 && s.beatsPerBar == 3 && s.beatUnit == 4);
+    CHECK(std::fabs(s.bpm - 90) < 1e-9);
+    // Right hand: F4 (1), Bb4 + D5 (0.5), rest, C5 tied over the bar (1 + 1), A4 (2). Grace note left out.
+    int right = 0, left = 0;
+    bool tie = false, chord = false;
+    for (const Note& n : s.notes) {
+        (n.staff == 0 ? right : left)++;
+        if (n.key == 72) tie = std::fabs(n.start - 2.0) < 1e-9 && std::fabs(n.length - 2.0) < 1e-9;
+        if (n.key == 70) chord = std::fabs(n.start - 1.0) < 1e-9 && std::fabs(n.length - 0.5) < 1e-9;
+    }
+    CHECK(right == 5 && left == 2);
+    CHECK(tie && chord);
+}
+
+int main(int argc, char** argv) {
+    QCoreApplication app(argc, argv);
+    QStandardPaths::setTestModeEnabled(true);
+
+    // --- Ritournelle's text: lengths, chords, ties, bars checked.
+    {
+        Score s;
+        std::string e;
+        CHECK(parseText("title: T\ntime: 4/4\nright: c4/4 e4+g4/8 r f#4/2 | c5/1~ | c5/2 bb4/4. a4/8\nleft: c3/1 | c3/1 | c3/1", s, e));
+        CHECK(s.notes.size() == 10);   // 7 on the right (the tied C5 is one note), 3 on the left
+        CHECK(s.barCount() == 3);
+        bool tied = false;
+        for (const Note& n : s.notes) tied = tied || (n.key == 72 && std::fabs(n.length - 6.0) < 1e-9);
+        CHECK(tied);
+        CHECK(!parseText("right: c4/4 c4 c4 | c4", s, e));       // a bar line in the middle of a bar
+        CHECK(!e.empty());
+        CHECK(!parseText("right: h4/4", s, e));
+        CHECK(!parseText("right: c4/3", s, e));
+    }
+    // --- Spelling in keys.
+    CHECK(spell(61, 0).alter == 1 && spell(61, 0).step == 28);      // C#4 in C
+    CHECK(spell(70, -1).alter == -1 && spell(70, -1).step == 34);   // Bb4 in F
+    CHECK(spell(66, 1).alter == 1);                                  // F#4 in G (from the key)
+    CHECK(keyAlter(34, -1) == -1 && keyAlter(31, 1) == 1 && keyAlter(28, 0) == 0);
+    // --- Notation: a note over a bar line is tied; a whole bar of rest is one rest.
+    {
+        Score s;
+        std::string e;
+        CHECK(parseText("time: 3/4\nright: c5/4 d5/2 | e5/2. | r/2.\nleft: r/2. | r/2. | r/2.", s, e));
+        s.notes[1].length = 3.0;   // D5 lasting into the next bar
+        s.notes.erase(s.notes.begin() + 2);
+        const Notation n = layout(s);
+        CHECK(n.bars == 2);
+        bool tiedOver = false;
+        for (const Glyph& g : n.staff[0]) tiedOver = tiedOver || (g.tied && g.bar == 0);
+        CHECK(tiedOver);
+        CHECK(n.staff[1].size() == 2 && n.staff[1][0].rest && n.staff[1][0].value == 1);
+    }
+    // --- Every piece shipped reads, both hands as long as each other.
+    if (argc > 1) {
+        const QDir dir(QString::fromLocal8Bit(argv[1]));
+        int count = 0;
+        for (const QString& f : dir.entryList({QStringLiteral("*.rsc")}, QDir::Files)) {
+            Score s;
+            QString error;
+            const bool ok = ScoreFiles::load(dir.filePath(f), s, error);
+            if (!ok) std::printf("%s: %s\n", qPrintable(f), qPrintable(error));
+            CHECK(ok);
+            CHECK(s.level >= 1 && s.level <= 3);
+            CHECK(!s.title.empty() && !s.composer.empty());
+            ++count;
+        }
+        std::printf("%d pieces shipped\n", count);
+        CHECK(count >= 10);
+    }
+    // --- MusicXML, plain and compressed.
+    {
+        Score s;
+        QString error;
+        CHECK(ScoreFiles::parseMusicXml(QByteArray(kXml), s, error));
+        checkEssai(s);
+        QByteArray xml;
+        CHECK(ScoreFiles::unzipMusicXml(makeMxl(QByteArray(kXml)), xml, error));
+        CHECK(xml == QByteArray(kXml));
+        CHECK(!ScoreFiles::parseMusicXml(QByteArray("<html/>"), s, error));
+        CHECK(!ScoreFiles::unzipMusicXml(QByteArray("not a zip at all, really not"), xml, error));
+    }
+    // --- MIDI: written, read back as a score (hands by the tracks' pitch).
+    {
+        rt::audio::MidiFileData d;
+        d.ppq = 96;
+        d.bpm = 75;
+        d.beatsPerBar = 3;
+        d.keyFifths = 2;
+        rt::audio::MidiTrack hi, lo;
+        hi.name = "Right";
+        lo.name = "Left";
+        for (int i = 0; i < 6; ++i) {
+            hi.messages.push_back({static_cast<uint64_t>(i * 48), 0x90, static_cast<uint8_t>(72 + i), 90});
+            hi.messages.push_back({static_cast<uint64_t>(i * 48 + 47), 0x80, static_cast<uint8_t>(72 + i), 0});
+        }
+        lo.messages.push_back({0, 0x91, 48, 70});
+        lo.messages.push_back({288, 0x81, 48, 0});
+        lo.messages.push_back({0, 0x99, 36, 100});   // drums: left out
+        lo.messages.push_back({10, 0x89, 36, 0});
+        d.tracks = {hi, lo};
+        rt::audio::MidiFileData back;
+        std::string e;
+        CHECK(rt::audio::MidiFile::parse(rt::audio::MidiFile::build(d), back, e));
+        CHECK(back.ppq == 96 && std::fabs(back.bpm - 75) < 0.01 && back.beatsPerBar == 3 && back.keyFifths == 2);
+        CHECK(back.tracks.size() == 3);   // the tempo track, then the two
+        const Score s = fromMidi(back, "midi");
+        CHECK(s.notes.size() == 7);
+        int left = 0;
+        for (const Note& n : s.notes) left += n.staff == 1 ? 1 : 0;
+        CHECK(left == 1);
+        for (const Note& n : s.notes)
+            if (n.key == 72) CHECK(std::fabs(n.length - 0.5) < 1e-9);   // 47 ticks of 96: rounded to an eighth
+        rt::audio::MidiFileData bad;
+        CHECK(!rt::audio::MidiFile::parse({'R', 'I', 'F', 'F'}, bad, e));
+    }
+    // --- Import: copied into the user's folder, read from there, removed.
+    {
+        QTemporaryDir tmp;
+        const QString src = tmp.filePath(QStringLiteral("essai.musicxml"));
+        QFile f(src);
+        CHECK(f.open(QIODevice::WriteOnly));
+        f.write(kXml);
+        f.close();
+        QString stored, error;
+        CHECK(ScoreFiles::import(src, stored, error));
+        CHECK(stored.startsWith(ScoreFiles::userFolder()));
+        QString second;
+        CHECK(ScoreFiles::import(src, second, error));   // the same name again: a second copy
+        CHECK(second != stored);
+        Score s;
+        CHECK(ScoreFiles::load(stored, s, error));
+        checkEssai(s);
+        int mine = 0;
+        for (const ScoreFiles::Entry& e : ScoreFiles::library()) mine += e.builtIn ? 0 : 1;
+        CHECK(mine == 2);
+        CHECK(ScoreFiles::remove(stored) && ScoreFiles::remove(second));
+        CHECK(!ScoreFiles::remove(src));   // not the user's folder: never removed
+        const QString junk = tmp.filePath(QStringLiteral("junk.mid"));
+        QFile j(junk);
+        CHECK(j.open(QIODevice::WriteOnly));
+        j.write("hello");
+        j.close();
+        CHECK(!ScoreFiles::import(junk, stored, error));
+        QDir(ScoreFiles::userFolder()).removeRecursively();
+    }
+    std::printf("%d checks, %d failures\n", g_checks, g_failures);
+    return g_failures == 0 ? 0 : 1;
+}

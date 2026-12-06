@@ -11,7 +11,7 @@ Ritournelle wants to use **100 % of the MiniLab 3**: choose sounds from the keyb
 them, record in high quality (up to 24 bit / 192 kHz, FLAC and Ogg Opus), with the best free sound libraries.
 A kind of GarageBand made for a 25-key keyboard, open to everyone.
 
-## Status: beta 0.1 — 80s synths, sound controls, projects
+## Status: beta 0.2 — scores, drum kits on the keys, cutting layers
 
 What works today:
 
@@ -39,9 +39,14 @@ What works today:
 - **recording to a file**: Record (Ctrl+R) takes everything played, keys, pads and loop; Export (Ctrl+E) writes it
   as **FLAC** (24 bits / 48 kHz by default, 16 or 24 bits from 44.1 to 192 kHz), **Ogg Opus** or **MP3** 320 kbit/s;
   the loop alone can be exported too, played as many times as wanted (once: a seamless loop);
+- **scores**: public-domain pieces by level, and your own MIDI or MusicXML files (Import, or drop them on the
+  window; kept through updates), played with the sound of the keys or silently, shown as a score or as falling
+  notes, the keys to play lit;
+- **drum kits on the keys**: one drum per key; **cut** the start or the end of a layer; note names on the keys;
+  same loudness for every key for beginners; the loop exported as a MIDI file;
 - **projects**: everything (sounds, levels, controls, the loop with its blocks, the last recording) comes back
   at the next launch, even after the computer was switched off; projects can also be saved and opened as
-  `.ritournelle` files (Ctrl+S, Ctrl+O);
+  `.rit` files (Ctrl+S, Ctrl+O);
 - the MiniLab 3 is found automatically and followed when it is plugged in or out, drawn live in the window;
 - MIDI diagnostic window, 9 languages, automatic updates.
 
@@ -72,8 +77,8 @@ no programming needed.
 
 ## Build from source
 
-- **Linux (Fedora)**: `sudo dnf install cmake ninja-build gcc-c++ qt6-qtbase-devel alsa-lib-devel fluidsynth-devel libsndfile-devel pkgconf python3` then `./build_linux.sh`
-- **Linux (Ubuntu/Debian)**: `sudo apt install cmake ninja-build g++ qt6-base-dev libasound2-dev libfluidsynth-dev libsndfile1-dev pkg-config python3` then `./build_linux.sh`
+- **Linux (Fedora)**: `sudo dnf install cmake ninja-build gcc-c++ qt6-qtbase-devel alsa-lib-devel fluidsynth-devel libsndfile-devel zlib-ng-compat-devel pkgconf python3` then `./build_linux.sh`
+- **Linux (Ubuntu/Debian)**: `sudo apt install cmake ninja-build g++ qt6-base-dev libasound2-dev libfluidsynth-dev libsndfile1-dev zlib1g-dev pkg-config python3` then `./build_linux.sh`
 - **macOS**: vcpkg, then `VCPKG_ROOT=~/vcpkg ./build_macos.sh`
 - **Windows**: Visual Studio 2022 and vcpkg, then `build_windows.bat`
 
@@ -101,7 +106,7 @@ Ritournelle veut exploiter **100 % du MiniLab 3** : choisir les sons depuis le c
 boucler, enregistrer en haute qualité (jusqu'à 24 bits / 192 kHz, FLAC et Ogg Opus), avec les meilleures banques
 de sons libres. Une sorte de GarageBand pensé pour un clavier 25 touches, ouvert à tous.
 
-**État : bêta 0.1, synthés années 80, réglages du son, projets.** Branchez le MiniLab 3 et jouez : 274 sons et 13 kits de
+**État : bêta 0.2, partitions, batterie sur les touches, découpe des couches.** Branchez le MiniLab 3 et jouez : 274 sons et 13 kits de
 batterie (la banque libre *GeneralUser GS*, fournie) et **20 sons de synthés des années 80** (*Ritournelle 80s* :
 cuivres analogiques, poly synth, nappes, string machine, leads, basses, piano électrique FM, basse FM,
 cloches…, calculés par Ritournelle elle-même) sur la sortie son par défaut de l'ordinateur. L'encodeur principal change
@@ -126,7 +131,11 @@ et boucle ; Exporter (Ctrl+E) l'écrit en **FLAC** (24 bits / 48 kHz par défaut
 (une fois : boucle sans blanc).
 **Projets** : tout (sons, niveaux, réglages, la boucle et ses blocs, le dernier enregistrement) revient au
 lancement suivant, même après avoir éteint l'ordinateur ; un projet se sauvegarde aussi et se rouvre en fichier
-`.ritournelle` (Ctrl+S, Ctrl+O).
+`.rit` (Ctrl+S, Ctrl+O). **Partitions** : des morceaux du domaine public par niveau et vos fichiers MIDI ou
+MusicXML (Importer, ou les déposer sur la fenêtre ; gardés après les mises à jour), joués avec le son du
+clavier ou en silence, en partition ou en notes qui tombent, les touches à jouer allumées. **Batterie sur les
+touches** (une percussion par touche), **découpe** du début ou de la fin d'une couche, nom des notes sur les
+touches, même force pour toutes les touches pour les débutants, export de la boucle en MIDI.
 Détection automatique, clavier dessiné en direct, diagnostic MIDI, 9 langues, mises à jour automatiques.
 À venir : choix de la
 sortie son et de la latence, banques SFZ.

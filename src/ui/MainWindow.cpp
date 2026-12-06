@@ -25,7 +25,11 @@
 #include <QPushButton>
 #include <QSaveFile>
 #include <QSettings>
+#include <QDragEnterEvent>
+#include <QDropEvent>
+#include <QMimeData>
 #include <QSplitter>
+#include <QTabWidget>
 #include <QStandardPaths>
 #include <QTimer>
 #include <QUrl>
@@ -35,6 +39,7 @@
 #include "Dialogs.h"
 #include "LoopPanel.h"
 #include "TrackView.h"
+#include "ScorePanel.h"
 #include "SoundPanel.h"
 #include "SurfaceView.h"
 #include "Translation.h"
@@ -112,8 +117,16 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     // The loop and the drawing of the MiniLab share the rest of the height; the user moves the border.
     auto* split = new QSplitter(Qt::Vertical);
     m_loop = new LoopPanel(m_engine);
+    m_scores = new ScorePanel(m_engine);
+    setAcceptDrops(true);
+    m_tabs = new QTabWidget;
+    m_tabs->addTab(m_loop, QString());
+    m_tabs->addTab(m_scores, QString());
+    m_tabs->setCurrentIndex(std::clamp(QSettings().value(QStringLiteral("window/tab"), 0).toInt(), 0, 1));
+    connect(m_tabs, &QTabWidget::currentChanged, this, [](int i) { QSettings().setValue(QStringLiteral("window/tab"), i); });
     m_surface = new SurfaceView;
-    split->addWidget(m_loop);
+    connect(m_scores, &ScorePanel::guideChanged, m_surface, &SurfaceView::setGuideNotes);
+    split->addWidget(m_tabs);
     split->addWidget(m_surface);
     split->setStretchFactor(0, 4);
     split->setStretchFactor(1, 1);
@@ -274,7 +287,16 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     });
 
     // Sounds -> display of the MiniLab: the sound chosen stays shown (it is the home screen).
-    connect(m_engine, &Engine::soundChanged, this, [this] { showHome(); });
+    connect(m_engine, &Engine::soundChanged, this, [this](int index) {
+        showHome();
+        // A drum kit on the keys: each key shows its drum.
+        QHash<int, QString> labels;
+        const auto& list = m_engine->sounds();
+        if (index >= 0 && index < static_cast<int>(list.size()) && list[index].isDrumKit())
+            for (int key = 0; key < 128; ++key)
+                if (rt::audio::drumNoteName(key - rt::audio::kKitKeyOffset)) labels.insert(key, SoundPanel::drumName(key - rt::audio::kKitKeyOffset));
+        m_surface->setKeyLabels(labels);
+    });
     connect(m_engine, &Engine::stateChanged, this, [this] { showHome(); });
     connect(m_engine, &Engine::loopChanged, this, &MainWindow::showLoop);
     connect(m_engine, &Engine::loopChanged, this, &MainWindow::updateLoopPads);
@@ -311,7 +333,12 @@ namespace {
 
 QString sessionFile() {
     const QString dir = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
-    return dir.isEmpty() ? QString() : QDir(dir).filePath(QStringLiteral("session.ritournelle"));
+    if (dir.isEmpty()) return QString();
+    // Named .rit since beta 0.2; the session of beta 0.1 is taken over.
+    const QString now = QDir(dir).filePath(QStringLiteral("session.rit"));
+    const QString before = QDir(dir).filePath(QStringLiteral("session.ritournelle"));
+    if (!QFileInfo::exists(now) && QFileInfo::exists(before)) QFile::rename(before, now);
+    return now;
 }
 
 QString projectsFolder() {
@@ -400,7 +427,7 @@ void MainWindow::newProject() {
 void MainWindow::openProject() {
     QSettings s;
     const QString start = m_projectPath.isEmpty() ? projectsFolder() : QFileInfo(m_projectPath).absolutePath();
-    const QString path = QFileDialog::getOpenFileName(this, tr("Open a project"), start, tr("Ritournelle projects (*.ritournelle)"));
+    const QString path = QFileDialog::getOpenFileName(this, tr("Open a project"), start, tr("Ritournelle projects (*.rit *.ritournelle)"));
     if (path.isEmpty()) return;
     QJsonObject o;
     QString error;
@@ -419,12 +446,13 @@ void MainWindow::saveProject(bool choosePath) {
     if (choosePath || path.isEmpty()) {
         const QString start = path.isEmpty()
                                   ? QDir(projectsFolder()).filePath(tr("Project %1").arg(QDateTime::currentDateTime().toString(QStringLiteral("yyyy-MM-dd HH-mm"))) +
-                                                                    QStringLiteral(".ritournelle"))
+                                                                    QStringLiteral(".rit"))
                                   : path;
         QDir().mkpath(QFileInfo(start).absolutePath());
-        path = QFileDialog::getSaveFileName(this, tr("Save the project"), start, tr("Ritournelle projects (*.ritournelle)"));
+        path = QFileDialog::getSaveFileName(this, tr("Save the project"), start, tr("Ritournelle projects (*.rit *.ritournelle)"));
         if (path.isEmpty()) return;
-        if (!path.endsWith(QStringLiteral(".ritournelle"), Qt::CaseInsensitive)) path += QStringLiteral(".ritournelle");
+        if (!path.endsWith(QStringLiteral(".rit"), Qt::CaseInsensitive) && !path.endsWith(QStringLiteral(".ritournelle"), Qt::CaseInsensitive))
+            path += QStringLiteral(".rit");
     }
     QString error;
     if (!writeJson(path, m_engine->projectData(), error)) {
@@ -451,6 +479,8 @@ MainWindow::~MainWindow() {
     m_engine->disconnect(m_sounds);
     delete m_loop;          // its timer reads the loop
     m_loop = nullptr;
+    delete m_scores;        // its timer reads the score being played
+    m_scores = nullptr;
     delete m_engine;
     m_engine = nullptr;
 }
@@ -479,6 +509,29 @@ void MainWindow::buildMenus() {
     m_exportTake = m_fileMenu->addAction(QString(), this, [this] { m_loop->exportTake(); });
     m_exportTake->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_E));
     m_exportLoop = m_fileMenu->addAction(QString(), this, [this] { m_loop->exportLoop(); });
+    m_exportMidi = m_fileMenu->addAction(QString(), this, [this] {
+        if (m_engine->looper().layers().empty()) {
+            Dialogs::information(this, tr("Export the loop as MIDI"), tr("There is no loop to export."));
+            return;
+        }
+        QString music = QStandardPaths::writableLocation(QStandardPaths::MusicLocation);
+        if (music.isEmpty()) music = QDir::homePath();
+        const QString start = QDir(QDir(music).filePath(QStringLiteral("Ritournelle")))
+                                  .filePath(tr("Loop %1").arg(QDateTime::currentDateTime().toString(QStringLiteral("yyyy-MM-dd HH-mm"))) + QStringLiteral(".mid"));
+        QDir().mkpath(QFileInfo(start).absolutePath());
+        QString path = QFileDialog::getSaveFileName(this, tr("Export the loop as MIDI"), start, tr("MIDI files (*.mid)"));
+        if (path.isEmpty()) return;
+        if (!path.endsWith(QStringLiteral(".mid"), Qt::CaseInsensitive)) path += QStringLiteral(".mid");
+        QString error;
+        if (!m_engine->exportLoopMidi(path, error))
+            Dialogs::warning(this, tr("Export the loop as MIDI"), tr("%1 cannot be written: %2").arg(QDir::toNativeSeparators(path), error));
+    });
+    m_fileMenu->addSeparator();
+    m_importPiece = m_fileMenu->addAction(QString(), this, [this] {
+        m_tabs->setCurrentWidget(m_scores);
+        m_scores->askImport();
+    });
+    m_importPiece->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_I));
     m_fileMenu->addSeparator();
     m_quit = m_fileMenu->addAction(QString(), this, [] { QApplication::closeAllWindows(); });
     m_quit->setShortcut(QKeySequence::Quit);
@@ -488,6 +541,21 @@ void MainWindow::buildMenus() {
     m_reconnectAction = m_keyboardMenu->addAction(QString(), m_device, &MiniLabDevice::rescan);
     m_diagnosticAction = m_keyboardMenu->addAction(QString(), this, &MainWindow::openDiagnostic);
     m_diagnosticAction->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_D));
+    m_keyboardMenu->addSeparator();
+    m_showNames = m_keyboardMenu->addAction(QString());
+    m_showNames->setCheckable(true);
+    m_showNames->setChecked(QSettings().value(QStringLiteral("keys/showNames"), false).toBool());
+    m_surface->setShowNoteNames(m_showNames->isChecked());
+    m_scores->setShowNames(m_showNames->isChecked());
+    connect(m_showNames, &QAction::toggled, this, [this](bool on) {
+        m_surface->setShowNoteNames(on);
+        m_scores->setShowNames(on);
+        QSettings().setValue(QStringLiteral("keys/showNames"), on);
+    });
+    m_fixedVelocity = m_keyboardMenu->addAction(QString());
+    m_fixedVelocity->setCheckable(true);
+    m_fixedVelocity->setChecked(m_engine->fixedVelocity());
+    connect(m_fixedVelocity, &QAction::toggled, m_engine, &Engine::setFixedVelocity);
 
     // Loop: the same as its panel and the MiniLab's Shift + Pads, with keys of the computer.
     m_loopMenu = menuBar()->addMenu(QString());
@@ -566,10 +634,17 @@ void MainWindow::retranslate() {
     m_openProject->setText(tr("&Open a project..."));
     m_saveProject->setText(tr("&Save the project"));
     m_saveProjectAs->setText(tr("Save the project &as..."));
+    m_exportMidi->setText(tr("Export the loop as &MIDI..."));
+    m_importPiece->setText(tr("&Import a piece (MIDI, MusicXML)..."));
+    m_tabs->setTabText(0, tr("Loop"));
+    m_tabs->setTabText(1, tr("Scores"));
     m_quit->setText(tr("&Quit"));
     m_keyboardMenu->setTitle(tr("&Keyboard"));
     m_reconnectAction->setText(tr("&Reconnect"));
     m_diagnosticAction->setText(tr("MIDI &diagnostic..."));
+    m_showNames->setText(tr("Show the &names of the notes on the keys"));
+    m_fixedVelocity->setText(tr("Same &loudness for every key (velocity off)"));
+    m_fixedVelocity->setToolTip(tr("For beginners: every key and pad plays at the same loudness, however hard it is struck."));
     m_loopMenu->setTitle(tr("L&oop"));
     m_loopRecord->setText(tr("&Record (loop, then a new layer)"));
     m_loopUndo->setText(tr("&Undo the last layer"));
@@ -751,4 +826,23 @@ void MainWindow::about() {
     box.setDefaultButton(close);
     box.setEscapeButton(close);
     box.exec();
+}
+
+void MainWindow::dragEnterEvent(QDragEnterEvent* e) {
+    if (!e->mimeData()->hasUrls()) return;
+    for (const QUrl& u : e->mimeData()->urls())
+        if (u.isLocalFile() && ScorePanel::canImport(u.toLocalFile())) {
+            e->acceptProposedAction();
+            return;
+        }
+}
+
+void MainWindow::dropEvent(QDropEvent* e) {
+    QStringList files;
+    for (const QUrl& u : e->mimeData()->urls())
+        if (u.isLocalFile() && ScorePanel::canImport(u.toLocalFile())) files << u.toLocalFile();
+    if (files.isEmpty()) return;
+    e->acceptProposedAction();
+    m_tabs->setCurrentWidget(m_scores);
+    m_scores->importFiles(files);
 }

@@ -34,6 +34,7 @@ signals:
     void pasteRequested();
     void removeClipRequested(int layer, int clip);
     void mixRequested(int layer);
+    void trimRequested(int layer, uint32_t start, uint32_t end);   // see Looper::setTrim
 
 protected:
     void paintEvent(QPaintEvent*) override;
@@ -50,6 +51,10 @@ private:
     QRectF clipRect(int layer, int unit) const;         // a block of the layer starting at unit
     bool clipAt(const QPoint& p, int& layer, int& clip) const;
     void contextMenu(const QPoint& global, int layer, int clip);
+    // The cut of a layer drawn in a block: x of its start and end.
+    double cutX(int layer, int unit, uint32_t frame) const;
+    uint32_t frameAt(int layer, int unit, double x) const;
+    int cutHandleAt(const QPoint& p) const;   // 1: the start of the selected block's cut, 2: its end, 0: none
 
     const rt::audio::Looper& m_looper;
     // Selection and drag: by channel and starting unit (indexes change when blocks move).
@@ -60,4 +65,6 @@ private:
     int m_dragTo = -1;
     QPoint m_pressPos;
     bool m_canPaste = false;
+    int m_cutDrag = 0;                  // 1: moving the start of the cut, 2: its end
+    uint32_t m_cutPreview = 0;
 };

@@ -8,6 +8,7 @@
 #include <utility>
 #include <vector>
 
+#include "audio/MidiFile.h"
 #include "audio/MidiTarget.h"
 #include "audio/Sounds.h"
 
@@ -34,6 +35,10 @@ struct LoopLayer {
     bool hasDrums = false;        // notes played on the pads
     int units = 1;                // the length of one block, in units of the loop
     std::vector<int> clips{0};    // where each block starts, in units, in order
+    // Cut: what is heard of each block, in frames from its start (a slip at the start or the end of the
+    // recording taken away). trimEnd 0: up to the end of the block. Nothing is deleted: the cut can move back.
+    uint32_t trimStart = 0;
+    uint32_t trimEnd = 0;
     std::vector<LoopEvent> events;   // one block, in time order (frames from the start of the block)
 };
 
@@ -107,6 +112,11 @@ public:
     int duplicate(int layer, int clip, int times);
     int moveClip(int layer, int clip, int toUnit);           // the block's new index, or -1 (place taken)
     bool removeClip(int layer, int clip);                    // the last block removes the layer
+    // The cut of a layer (every block of it): start and end in frames from the block's start; end 0 or past
+    // the block: up to its end. At least kMinCutSeconds kept. False when it cannot be done now.
+    static constexpr double kMinCutSeconds = 0.05;
+    bool setTrim(int layer, uint32_t start, uint32_t end);
+    uint32_t blockFrames(int layer) const;                   // the length of one block of the layer
     // The layer as played: every block in place; a note still held at the end of a block that is not
     // followed by another block of the layer is released there.
     std::vector<LoopEvent> arranged(int layer) const;
@@ -157,6 +167,9 @@ public:
     // converted when the sound output's rate changed). restore() returns false for a loop it cannot take
     // (then nothing changes).
     LoopState saved() const;
+    // The loop, once round, as a standard MIDI file: one track per layer heard (its sound as the nearest General
+    // MIDI one, its volume and pan), the tempo of a loop in bars (120 for a free loop).
+    MidiFileData toMidi() const;
     bool restore(const LoopState& state);
 
     // A message played live: keys on channel 1 (status 0x?0), pads on channel 10 (0x?9). Recorded when a

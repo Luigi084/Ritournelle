@@ -127,6 +127,40 @@ int main(int argc, char** argv) {
         QJsonObject other;
         other.insert(QStringLiteral("app"), QStringLiteral("Something"));
         CHECK(!e.loadProject(other, error));
+        // A score played with the sound of the keys, on its own channel, recorded in a take; then silently.
+        {
+            rt::score::Score s;
+            std::string err;
+            CHECK(rt::score::parseText("tempo: 240\ntime: 4/4\nright: c5/8 d5 e5 f5 g5/2\nleft: c3/1", s, err));
+            e.startTake();
+            e.scorePlay(s, 0, 2.0, true);   // 480 quarter notes a minute: 0.5 s
+            CHECK(e.scorePlaying());
+            QElapsedTimer t;
+            t.start();
+            bool finished = false;
+            QObject::connect(&e, &Engine::scoreFinished, [&finished] { finished = true; });
+            while (!finished && t.elapsed() < 3000) wait(10);
+            CHECK(finished && !e.scorePlaying());
+            e.stopTake();
+            int ons = 0, offs = 0;
+            for (const PerfEvent& ev : e.lastTake().events) {
+                if (ev.kind != PerfEvent::Midi) continue;
+                if (ev.status == 0x9E && ev.d2 > 0) ++ons;
+                if (ev.status == 0x8E) ++offs;
+            }
+            std::printf("score: %d notes played, %d released, in %lld ms\n", ons, offs, static_cast<long long>(t.elapsed()));
+            CHECK(ons == 6 && offs == 6);
+            CHECK(e.scoreBeat() == 0.0);   // back to the start
+            e.startTake();
+            e.scorePlay(s, 2.0, 2.0, false);   // from the middle, silently
+            wait(100);
+            e.scoreStop();
+            CHECK(e.scoreBeat() > 2.0 && e.scoreBeat() < 4.0);   // where it stopped
+            e.stopTake();
+            int heard = 0;
+            for (const PerfEvent& ev : e.lastTake().events) heard += (ev.status == 0x9E && ev.d2 > 0) ? 1 : 0;
+            CHECK(heard == 0);
+        }
         // A new project: loop and recording gone, controls back.
         e.newProject();
         CHECK(e.looper().layers().empty() && e.lastTake().empty());

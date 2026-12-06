@@ -207,6 +207,17 @@
     </message>
 </context>
 <context>
+    <name>FallingView</name>
+    <message>
+        <source>Falling notes</source>
+        <translation>降ってくるノート</translation>
+    </message>
+    <message>
+        <source>Choose a piece in the list.</source>
+        <translation>リストから曲を選んでください。</translation>
+    </message>
+</context>
+<context>
     <name>LoopPanel</name>
     <message>
         <source>Loop</source>
@@ -508,8 +519,8 @@
         <translation>プロジェクトを開く</translation>
     </message>
     <message>
-        <source>Ritournelle projects (*.ritournelle)</source>
-        <translation>Ritournelle プロジェクト (*.ritournelle)</translation>
+        <source>Ritournelle projects (*.rit *.ritournelle)</source>
+        <translation>Ritournelle プロジェクト (*.rit *.ritournelle)</translation>
     </message>
     <message>
         <source>%1 cannot be opened: %2</source>
@@ -530,6 +541,22 @@
     <message>
         <source>Project saved: %1</source>
         <translation>プロジェクトを保存しました：%1</translation>
+    </message>
+    <message>
+        <source>Export the loop as MIDI</source>
+        <translation>ループを MIDI で書き出す</translation>
+    </message>
+    <message>
+        <source>There is no loop to export.</source>
+        <translation>書き出すループがありません。</translation>
+    </message>
+    <message>
+        <source>Loop %1</source>
+        <translation>ループ %1</translation>
+    </message>
+    <message>
+        <source>MIDI files (*.mid)</source>
+        <translation>MIDI ファイル (*.mid)</translation>
     </message>
     <message>
         <source>Reconnect</source>
@@ -576,6 +603,18 @@
         <translation>名前を付けてプロジェクトを保存(&amp;A)...</translation>
     </message>
     <message>
+        <source>Export the loop as &amp;MIDI...</source>
+        <translation>ループを MIDI で書き出す(&amp;M)...</translation>
+    </message>
+    <message>
+        <source>&amp;Import a piece (MIDI, MusicXML)...</source>
+        <translation>曲を読み込む(&amp;I)（MIDI、MusicXML）...</translation>
+    </message>
+    <message>
+        <source>Scores</source>
+        <translation>楽譜</translation>
+    </message>
+    <message>
         <source>&amp;Quit</source>
         <translation>終了(&amp;Q)</translation>
     </message>
@@ -590,6 +629,18 @@
     <message>
         <source>MIDI &amp;diagnostic...</source>
         <translation>MIDI 診断(&amp;D)...</translation>
+    </message>
+    <message>
+        <source>Show the &amp;names of the notes on the keys</source>
+        <translation>鍵盤に音名を表示(&amp;N)</translation>
+    </message>
+    <message>
+        <source>Same &amp;loudness for every key (velocity off)</source>
+        <translation>すべての鍵盤を同じ強さに(&amp;L)（ベロシティ無効）</translation>
+    </message>
+    <message>
+        <source>For beginners: every key and pad plays at the same loudness, however hard it is struck.</source>
+        <translation>初心者向け：どんな強さで弾いても、すべての鍵盤とパッドが同じ強さで鳴ります。</translation>
     </message>
     <message>
         <source>L&amp;oop</source>
@@ -737,6 +788,123 @@
     </message>
 </context>
 <context>
+    <name>ScorePanel</name>
+    <message>
+        <source>&amp;Show:</source>
+        <translation>表示(&amp;S)：</translation>
+    </message>
+    <message>
+        <source>Every piece</source>
+        <translation>すべての曲</translation>
+    </message>
+    <message>
+        <source>Beginner</source>
+        <translation>初級</translation>
+    </message>
+    <message>
+        <source>Intermediate</source>
+        <translation>中級</translation>
+    </message>
+    <message>
+        <source>Advanced</source>
+        <translation>上級</translation>
+    </message>
+    <message>
+        <source>My pieces</source>
+        <translation>自分の曲</translation>
+    </message>
+    <message>
+        <source>&amp;Import a piece...</source>
+        <translation>曲を読み込む(&amp;I)...</translation>
+    </message>
+    <message>
+        <source>A MIDI (.mid) or MusicXML (.musicxml, .mxl) file. You can also drop it on the window. It stays in Ritournelle, updates included.</source>
+        <translation>MIDI (.mid) または MusicXML (.musicxml, .mxl) ファイル。ウィンドウにドロップすることもできます。アップデート後も Ritournelle に残ります。</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>削除</translation>
+    </message>
+    <message>
+        <source>Removes the selected piece from your pieces (only the ones you imported)</source>
+        <translation>選択した曲を自分の曲から削除します（読み込んだ曲のみ）</translation>
+    </message>
+    <message>
+        <source>From the start</source>
+        <translation>最初から</translation>
+    </message>
+    <message>
+        <source>&amp;Hear it</source>
+        <translation>音を出す(&amp;H)</translation>
+    </message>
+    <message>
+        <source>Played with the sound of the keys; unticked, the piece scrolls silently and the keys to play light up.</source>
+        <translation>鍵盤の音色で演奏します。オフにすると、曲は無音で流れ、弾く鍵盤が光ります。</translation>
+    </message>
+    <message>
+        <source>&amp;Tempo:</source>
+        <translation>テンポ(&amp;T)：</translation>
+    </message>
+    <message>
+        <source>Score</source>
+        <translation>楽譜</translation>
+    </message>
+    <message>
+        <source>Falling notes</source>
+        <translation>降ってくるノート</translation>
+    </message>
+    <message>
+        <source>my piece</source>
+        <translation>自分の曲</translation>
+    </message>
+    <message>
+        <source>Public domain, arranged for Ritournelle</source>
+        <translation>パブリックドメイン、Ritournelle 用に編曲</translation>
+    </message>
+    <message>
+        <source>Scores</source>
+        <translation>楽譜</translation>
+    </message>
+    <message>
+        <source>This piece cannot be read: %1</source>
+        <translation>この曲を読み込めません：%1</translation>
+    </message>
+    <message>
+        <source>Stop</source>
+        <translation>停止</translation>
+    </message>
+    <message>
+        <source>Play</source>
+        <translation>再生</translation>
+    </message>
+    <message>
+        <source>Choose a piece in the list, or import one.</source>
+        <translation>リストから曲を選ぶか、読み込んでください。</translation>
+    </message>
+    <message>
+        <source>Bar %1 of %2</source>
+        <translation>小節 %1 / %2</translation>
+    </message>
+    <message>
+        <source>Import a piece</source>
+        <translation>曲を読み込む</translation>
+    </message>
+    <message>
+        <source>Scores (%1)</source>
+        <translation>楽譜 (%1)</translation>
+    </message>
+    <message>
+        <source>Not imported:
+%1</source>
+        <translation>読み込めなかった曲：
+%1</translation>
+    </message>
+    <message>
+        <source>Remove "%1" from your pieces?</source>
+        <translation>「%1」を自分の曲から削除しますか？</translation>
+    </message>
+</context>
+<context>
     <name>SoundPanel</name>
     <message>
         <source>Pianos</source>
@@ -805,6 +973,10 @@
     <message>
         <source>80s synths</source>
         <translation>80年代シンセ</translation>
+    </message>
+    <message>
+        <source>Drum kits on the keys</source>
+        <translation>鍵盤でドラムキット</translation>
     </message>
     <message>
         <source>Kick 2</source>
@@ -897,6 +1069,102 @@
     <message>
         <source>Crash cymbal 2</source>
         <translation>クラッシュ・シンバル 2</translation>
+    </message>
+    <message>
+        <source>Vibraslap</source>
+        <translation>ビブラスラップ</translation>
+    </message>
+    <message>
+        <source>Ride cymbal 2</source>
+        <translation>ライドシンバル 2</translation>
+    </message>
+    <message>
+        <source>High bongo</source>
+        <translation>ハイ・ボンゴ</translation>
+    </message>
+    <message>
+        <source>Low bongo</source>
+        <translation>ロー・ボンゴ</translation>
+    </message>
+    <message>
+        <source>Mute high conga</source>
+        <translation>ミュート・ハイ・コンガ</translation>
+    </message>
+    <message>
+        <source>Open high conga</source>
+        <translation>オープン・ハイ・コンガ</translation>
+    </message>
+    <message>
+        <source>Low conga</source>
+        <translation>ロー・コンガ</translation>
+    </message>
+    <message>
+        <source>High timbale</source>
+        <translation>ハイ・ティンバレス</translation>
+    </message>
+    <message>
+        <source>Low timbale</source>
+        <translation>ロー・ティンバレス</translation>
+    </message>
+    <message>
+        <source>High agogo</source>
+        <translation>ハイ・アゴゴ</translation>
+    </message>
+    <message>
+        <source>Low agogo</source>
+        <translation>ロー・アゴゴ</translation>
+    </message>
+    <message>
+        <source>Cabasa</source>
+        <translation>カバサ</translation>
+    </message>
+    <message>
+        <source>Maracas</source>
+        <translation>マラカス</translation>
+    </message>
+    <message>
+        <source>Short whistle</source>
+        <translation>ショート・ホイッスル</translation>
+    </message>
+    <message>
+        <source>Long whistle</source>
+        <translation>ロング・ホイッスル</translation>
+    </message>
+    <message>
+        <source>Short guiro</source>
+        <translation>ショート・ギロ</translation>
+    </message>
+    <message>
+        <source>Long guiro</source>
+        <translation>ロング・ギロ</translation>
+    </message>
+    <message>
+        <source>Claves</source>
+        <translation>クラベス</translation>
+    </message>
+    <message>
+        <source>High wood block</source>
+        <translation>ハイ・ウッドブロック</translation>
+    </message>
+    <message>
+        <source>Low wood block</source>
+        <translation>ロー・ウッドブロック</translation>
+    </message>
+    <message>
+        <source>Mute cuica</source>
+        <translation>ミュート・クイーカ</translation>
+    </message>
+    <message>
+        <source>Open cuica</source>
+        <translation>オープン・クイーカ</translation>
+    </message>
+    <message>
+        <source>Mute triangle</source>
+        <translation>ミュート・トライアングル</translation>
+    </message>
+    <message>
+        <source>Open triangle</source>
+        <translation>オープン・トライアングル</translation>
     </message>
     <message>
         <source>Volume</source>
@@ -1040,6 +1308,17 @@
     </message>
 </context>
 <context>
+    <name>StaffView</name>
+    <message>
+        <source>Score</source>
+        <translation>楽譜</translation>
+    </message>
+    <message>
+        <source>Choose a piece in the list.</source>
+        <translation>リストから曲を選んでください。</translation>
+    </message>
+</context>
+<context>
     <name>SurfaceView</name>
     <message>
         <source>MiniLab 3 view</source>
@@ -1048,6 +1327,54 @@
     <message>
         <source>Shows the knobs, faders, pads and keys of the MiniLab 3 as you play them.</source>
         <translation>演奏中の MiniLab 3 のノブ、フェーダー、パッド、鍵盤を表示します。</translation>
+    </message>
+    <message>
+        <source>C</source>
+        <translation>ド</translation>
+    </message>
+    <message>
+        <source>C#</source>
+        <translation>ド#</translation>
+    </message>
+    <message>
+        <source>D</source>
+        <translation>レ</translation>
+    </message>
+    <message>
+        <source>D#</source>
+        <translation>レ#</translation>
+    </message>
+    <message>
+        <source>E</source>
+        <translation>ミ</translation>
+    </message>
+    <message>
+        <source>F</source>
+        <translation>ファ</translation>
+    </message>
+    <message>
+        <source>F#</source>
+        <translation>ファ#</translation>
+    </message>
+    <message>
+        <source>G</source>
+        <translation>ソ</translation>
+    </message>
+    <message>
+        <source>G#</source>
+        <translation>ソ#</translation>
+    </message>
+    <message>
+        <source>A</source>
+        <translation>ラ</translation>
+    </message>
+    <message>
+        <source>A#</source>
+        <translation>ラ#</translation>
+    </message>
+    <message>
+        <source>B</source>
+        <translation>シ</translation>
     </message>
     <message>
         <source>Pitch</source>
@@ -1109,6 +1436,18 @@
         <translation>カウントイン...</translation>
     </message>
     <message>
+        <source>Cut the start up to here</source>
+        <translation>ここまで先頭をカット</translation>
+    </message>
+    <message>
+        <source>Cut the end from here</source>
+        <translation>ここから末尾をカット</translation>
+    </message>
+    <message>
+        <source>Undo the cut</source>
+        <translation>カットを元に戻す</translation>
+    </message>
+    <message>
         <source>Duplicate this block...</source>
         <translation>このブロックを複製...</translation>
     </message>
@@ -1141,8 +1480,8 @@
         <translation>このレイヤーを消去</translation>
     </message>
     <message>
-        <source>%1. Drag a block to move it along the loop; double click: mute or hear the layer; right click: duplicate, copy, volume...</source>
-        <translation>%1。ブロックをドラッグしてループ内で移動；ダブルクリック：レイヤーのミュート／オン；右クリック：複製、コピー、音量...</translation>
+        <source>%1. Drag a block to move it along the loop, or the yellow bars of the selected block to cut its start or end; double click: mute or hear the layer; right click: cut, duplicate, copy, volume...</source>
+        <translation>%1。ブロックをドラッグしてループ内で移動、選択したブロックの黄色いバーをドラッグして先頭や末尾をカット。ダブルクリック：レイヤーのミュート／オン。右クリック：カット、複製、コピー、音量...</translation>
     </message>
 </context>
 <context>

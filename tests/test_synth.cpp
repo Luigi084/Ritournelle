@@ -40,7 +40,9 @@ static void catalogue() {
                                     sound(0, 33, "Bass")};
     std::vector<Sound> melodic, kits;
     sortSounds(all, melodic, kits);
-    CHECK(melodic.size() == 5);
+    CHECK(melodic.size() == 7);                  // the five sounds, then the two kits (for the keys)
+    CHECK(melodic[5].isDrumKit() && melodic[6].isDrumKit());
+    CHECK(melodic[5].category() == Sound::kDrumKitCategory);
     CHECK(kits.size() == 2);
     CHECK(melodic[0].name == "Piano");        // program 0 bank 0, then its variation (bank 8)
     CHECK(melodic[1].name == "Piano var");
@@ -52,10 +54,13 @@ static void catalogue() {
     CHECK(std::string(categoryName(0)) == "Pianos");
     CHECK(std::string(categoryName(15)) == "Sound effects");
     CHECK(std::string(categoryName(16)) == "80s synths");
-    CHECK(std::string(categoryName(17)).empty());
+    CHECK(std::string(categoryName(17)) == "Drum kits");
+    CHECK(std::string(categoryName(18)).empty());
     CHECK(nextCategoryStart(melodic, 0) == 3);   // pianos -> basses
     CHECK(nextCategoryStart(melodic, 3) == 4);   // basses -> strings
-    CHECK(nextCategoryStart(melodic, 4) == 0);   // wraps
+    CHECK(nextCategoryStart(melodic, 4) == 5);   // strings -> drum kits
+    CHECK(nextCategoryStart(melodic, 5) == 0);   // wraps
+    CHECK(drumNoteName(81) != nullptr && drumNoteName(82) == nullptr);
     CHECK(nextCategoryStart({}, 0) == -1);
 
     // Pads: every one plays a named General MIDI drum, and no two the same.
@@ -166,6 +171,7 @@ static void twoBanks(const char* bank, const char* synth80) {
     int n80 = 0;
     bool after = true, seen80 = false;
     for (const Sound& snd : s.sounds()) {
+        if (snd.isDrumKit()) continue;   // the kits at the very end, for the keys
         if (snd.sfont == Sound::kSynth80Bank) {
             ++n80;
             seen80 = true;

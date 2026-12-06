@@ -185,25 +185,57 @@ bool Looper::removeClip(int layer, int clip) {
     return true;
 }
 
+uint32_t Looper::blockFrames(int layer) const {
+    if (layer < 0 || layer >= static_cast<int>(m_layers.size())) return 0;
+    return m_unit > 0 ? unitFrame(m_layers[layer].units) : m_length;
+}
+
+bool Looper::setTrim(int layer, uint32_t start, uint32_t end) {
+    if (!canArrange() || layer < 0 || layer >= static_cast<int>(m_layers.size())) return false;
+    const uint32_t len = blockFrames(layer);
+    if (end == 0 || end >= len) end = 0;   // up to the end
+    const uint32_t realEnd = end ? end : len;
+    if (start >= realEnd || realEnd - start < static_cast<uint32_t>(kMinCutSeconds * m_rate)) return false;
+    LoopLayer& l = m_layers[layer];
+    if (l.trimStart == start && l.trimEnd == end) return true;
+    l.trimStart = start;
+    l.trimEnd = end;
+    silenceLayer(l);
+    publish();
+    return true;
+}
+
 std::vector<LoopEvent> Looper::arranged(int index) const {
     if (index < 0 || index >= static_cast<int>(m_layers.size())) return {};
     const LoopLayer& l = m_layers[index];
     const int total = unitCount();
-    // One block over the whole loop (or a loop whose length is not known yet): as recorded.
-    if (m_unit <= 0 || (l.clips.size() == 1 && l.clips[0] == 0 && l.units >= total)) return l.events;
+    const bool cut = l.trimStart > 0 || l.trimEnd > 0;
+    // One block over the whole loop (or a loop whose length is not known yet), not cut: as recorded.
+    if (!cut && (m_unit <= 0 || (l.clips.size() == 1 && l.clips[0] == 0 && l.units >= total))) return l.events;
     const auto has = [&l](int u) { return std::binary_search(l.clips.begin(), l.clips.end(), u); };
     std::vector<LoopEvent> out;
     out.reserve(l.events.size() * l.clips.size() + 16);
-    for (int c : l.clips) {
-        const uint32_t base = unitFrame(c);
-        const uint32_t end = std::max(base + 1, unitFrame(c + l.units));
+    const std::vector<int> clips = m_unit > 0 ? l.clips : std::vector<int>{0};
+    for (int c : clips) {
+        const uint32_t base = m_unit > 0 ? unitFrame(c) : 0;
+        const uint32_t blockEnd = std::max(base + 1, m_unit > 0 ? unitFrame(c + l.units) : m_length);
+        // The part heard: from the cut's start to its end.
+        const uint32_t from = base + l.trimStart;
+        const uint32_t end = l.trimEnd ? std::min(blockEnd, base + l.trimEnd) : blockEnd;
+        if (from >= end) continue;
         std::set<std::pair<uint8_t, uint8_t>> held;   // (channel, note), or (channel, sustain mark)
         std::set<uint8_t> bent;
         for (const LoopEvent& e : l.events) {
             LoopEvent x = e;
-            x.frame = std::min(base + e.frame, end - 1);
-            out.push_back(x);
+            x.frame = std::min(base + e.frame, blockEnd - 1);
             const uint8_t type = e.status & 0xF0, ch = e.status & 0x0F;
+            if (x.frame >= end) break;   // cut away at the end
+            if (x.frame < from) {
+                // Cut away at the start: the notes go, the controllers and the pitch bend still set the sound.
+                if (type != 0xB0 && type != 0xE0) continue;
+                x.frame = from;
+            }
+            out.push_back(x);
             if (type == 0x90 && e.d2 > 0) held.insert({ch, e.d1});
             else if (type == 0x80 || type == 0x90) held.erase({ch, e.d1});
             else if (type == 0xB0 && e.d1 == 64) {
@@ -214,9 +246,10 @@ std::vector<LoopEvent> Looper::arranged(int index) const {
                 else bent.insert(ch);
             }
         }
-        // Followed by a block of the same layer (also over the end of the loop): it releases what is held.
+        // Followed by a block of the same layer (also over the end of the loop), nothing cut: it releases what
+        // is held.
         const int next = c + l.units;
-        if (has(next) || (next >= total && has(0))) continue;
+        if (!cut && m_unit > 0 && (has(next) || (next >= total && has(0)))) continue;
         for (const auto& [ch, note] : held) {
             LoopEvent off;
             off.frame = end - 1;
@@ -548,6 +581,64 @@ void Looper::clear() {
     publish();
 }
 
+namespace {
+
+// The 80s synths in General MIDI, for other software reading the MIDI file.
+int gmProgramFor(const Sound& s) {
+    if (s.sfont != Sound::kSynth80Bank) return s.program;
+    static const struct {
+        const char* name;
+        int program;
+    } map[] = {{"Brass Synth", 62}, {"Poly Synth", 90}, {"Juno Pad", 89},    {"String Machine", 50}, {"Sweep Pad", 95},
+               {"Vox Pad", 91},     {"Warm Pad", 89},   {"Saw Lead", 81},    {"Square Lead", 80},    {"Pulse Lead", 80},
+               {"Soft Lead", 80},   {"Synth Pluck", 84}, {"Analog Bass", 38}, {"Acid Bass", 38},      {"Square Bass", 39},
+               {"Fat Bass", 39},    {"FM E.Piano", 5},  {"FM Bass", 39},     {"FM Bells", 14},       {"FM Mallet", 12}};
+    for (const auto& m : map)
+        if (s.name == m.name) return m.program;
+    return 81;
+}
+
+} // namespace
+
+MidiFileData Looper::toMidi() const {
+    MidiFileData d;
+    d.ppq = 480;
+    double beat;   // frames per quarter note
+    if (m_loopHasGrid) {
+        d.bpm = m_loopGrid.bpm;
+        d.beatsPerBar = m_loopGrid.beatsPerBar;
+        beat = beatFrames();
+    } else {
+        d.bpm = 120;
+        beat = m_rate * 0.5;
+    }
+    const auto tick = [&](uint32_t frame) { return static_cast<uint64_t>(std::llround(frame / beat * d.ppq)); };
+    for (int i = 0; i < static_cast<int>(m_layers.size()); ++i) {
+        const LoopLayer& l = m_layers[i];
+        if (l.muted || i == m_recLayer) continue;
+        MidiTrack t;
+        t.name = l.sound.name;
+        // A drum kit on the keys goes to the drum channel, where every program plays drums.
+        const uint8_t ch = l.sound.isDrumKit() ? static_cast<uint8_t>(kDrumChannel) : static_cast<uint8_t>(l.channel & 0x0F);
+        const auto add = [&t](uint64_t at, uint8_t status, uint8_t d1, uint8_t d2) { t.messages.push_back({at, status, d1, d2}); };
+        if (l.hasKeys) {
+            if (!l.sound.isDrumKit()) add(0, static_cast<uint8_t>(0xB0 | ch), 0, static_cast<uint8_t>(l.sound.sfont == 0 ? std::clamp(l.sound.bank, 0, 127) : 0));
+            add(0, static_cast<uint8_t>(0xC0 | ch), static_cast<uint8_t>(l.sound.isDrumKit() ? l.sound.program : gmProgramFor(l.sound)), 0);
+            add(0, static_cast<uint8_t>(0xB0 | ch), 7, static_cast<uint8_t>(l.volume));
+            add(0, static_cast<uint8_t>(0xB0 | ch), 10, static_cast<uint8_t>(l.pan));
+        }
+        for (const LoopEvent& e : arranged(i)) {
+            uint8_t status = e.status;
+            if ((status & 0x0F) != kDrumChannel) status = static_cast<uint8_t>((status & 0xF0) | ch);
+            add(tick(e.frame), status, e.d1, e.d2);
+        }
+        if (!t.messages.empty()) d.tracks.push_back(std::move(t));
+    }
+    // The end of the loop: an all-notes-off on every channel used, so the file lasts the whole loop.
+    if (!d.tracks.empty()) d.tracks.front().messages.push_back({tick(m_length), static_cast<uint8_t>(0xB0 | (d.tracks.front().messages.front().status & 0x0F)), 123, 0});
+    return d;
+}
+
 LoopState Looper::saved() const {
     LoopState st;
     st.rate = m_rate;
@@ -591,6 +682,10 @@ bool Looper::restore(const LoopState& st) {
             if (kept.empty() || c >= kept.back() + l.units) kept.push_back(c);
         l.clips = kept;
         const uint32_t end = std::max<uint32_t>(1, unitFrame(l.units));
+        l.trimStart = static_cast<uint32_t>(std::round(l.trimStart * ratio));
+        l.trimEnd = static_cast<uint32_t>(std::round(l.trimEnd * ratio));
+        if (l.trimEnd >= end) l.trimEnd = 0;
+        if (l.trimStart >= (l.trimEnd ? l.trimEnd : end)) l.trimStart = l.trimEnd = 0;   // nothing left: no cut
         for (LoopEvent& e : l.events) {
             const double f = ratio == 1.0 ? e.frame : std::round(e.frame * ratio);
             e.frame = static_cast<uint32_t>(std::clamp(f, 0.0, static_cast<double>(end - 1)));

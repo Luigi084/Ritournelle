@@ -207,6 +207,17 @@
     </message>
 </context>
 <context>
+    <name>FallingView</name>
+    <message>
+        <source>Falling notes</source>
+        <translation>Падающие ноты</translation>
+    </message>
+    <message>
+        <source>Choose a piece in the list.</source>
+        <translation>Выберите пьесу в списке.</translation>
+    </message>
+</context>
+<context>
     <name>LoopPanel</name>
     <message>
         <source>Loop</source>
@@ -508,8 +519,8 @@
         <translation>Открыть проект</translation>
     </message>
     <message>
-        <source>Ritournelle projects (*.ritournelle)</source>
-        <translation>Проекты Ritournelle (*.ritournelle)</translation>
+        <source>Ritournelle projects (*.rit *.ritournelle)</source>
+        <translation>Проекты Ritournelle (*.rit *.ritournelle)</translation>
     </message>
     <message>
         <source>%1 cannot be opened: %2</source>
@@ -530,6 +541,22 @@
     <message>
         <source>Project saved: %1</source>
         <translation>Проект сохранён: %1</translation>
+    </message>
+    <message>
+        <source>Export the loop as MIDI</source>
+        <translation>Экспорт лупа в MIDI</translation>
+    </message>
+    <message>
+        <source>There is no loop to export.</source>
+        <translation>Нет лупа для экспорта.</translation>
+    </message>
+    <message>
+        <source>Loop %1</source>
+        <translation>Луп %1</translation>
+    </message>
+    <message>
+        <source>MIDI files (*.mid)</source>
+        <translation>Файлы MIDI (*.mid)</translation>
     </message>
     <message>
         <source>Reconnect</source>
@@ -576,6 +603,18 @@
         <translation>Сохранить проект &amp;как...</translation>
     </message>
     <message>
+        <source>Export the loop as &amp;MIDI...</source>
+        <translation>Экспорт лупа в &amp;MIDI...</translation>
+    </message>
+    <message>
+        <source>&amp;Import a piece (MIDI, MusicXML)...</source>
+        <translation>&amp;Импорт пьесы (MIDI, MusicXML)...</translation>
+    </message>
+    <message>
+        <source>Scores</source>
+        <translation>Ноты</translation>
+    </message>
+    <message>
         <source>&amp;Quit</source>
         <translation>&amp;Выход</translation>
     </message>
@@ -590,6 +629,18 @@
     <message>
         <source>MIDI &amp;diagnostic...</source>
         <translation>&amp;Диагностика MIDI...</translation>
+    </message>
+    <message>
+        <source>Show the &amp;names of the notes on the keys</source>
+        <translation>Показывать &amp;названия нот на клавишах</translation>
+    </message>
+    <message>
+        <source>Same &amp;loudness for every key (velocity off)</source>
+        <translation>Одинаковая &amp;громкость всех клавиш (без чувствительности)</translation>
+    </message>
+    <message>
+        <source>For beginners: every key and pad plays at the same loudness, however hard it is struck.</source>
+        <translation>Для начинающих: все клавиши и пэды звучат одинаково громко, как бы сильно на них ни нажимали.</translation>
     </message>
     <message>
         <source>L&amp;oop</source>
@@ -737,6 +788,123 @@
     </message>
 </context>
 <context>
+    <name>ScorePanel</name>
+    <message>
+        <source>&amp;Show:</source>
+        <translation>&amp;Показать:</translation>
+    </message>
+    <message>
+        <source>Every piece</source>
+        <translation>Все пьесы</translation>
+    </message>
+    <message>
+        <source>Beginner</source>
+        <translation>Начальный</translation>
+    </message>
+    <message>
+        <source>Intermediate</source>
+        <translation>Средний</translation>
+    </message>
+    <message>
+        <source>Advanced</source>
+        <translation>Продвинутый</translation>
+    </message>
+    <message>
+        <source>My pieces</source>
+        <translation>Мои пьесы</translation>
+    </message>
+    <message>
+        <source>&amp;Import a piece...</source>
+        <translation>&amp;Импорт пьесы...</translation>
+    </message>
+    <message>
+        <source>A MIDI (.mid) or MusicXML (.musicxml, .mxl) file. You can also drop it on the window. It stays in Ritournelle, updates included.</source>
+        <translation>Файл MIDI (.mid) или MusicXML (.musicxml, .mxl). Его можно и перетащить на окно. Он остаётся в Ritournelle, в том числе после обновлений.</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Убрать</translation>
+    </message>
+    <message>
+        <source>Removes the selected piece from your pieces (only the ones you imported)</source>
+        <translation>Убирает выбранную пьесу из ваших (только импортированные)</translation>
+    </message>
+    <message>
+        <source>From the start</source>
+        <translation>С начала</translation>
+    </message>
+    <message>
+        <source>&amp;Hear it</source>
+        <translation>&amp;Слушать</translation>
+    </message>
+    <message>
+        <source>Played with the sound of the keys; unticked, the piece scrolls silently and the keys to play light up.</source>
+        <translation>Играется звуком клавиш; без галочки пьеса прокручивается беззвучно, а нужные клавиши подсвечиваются.</translation>
+    </message>
+    <message>
+        <source>&amp;Tempo:</source>
+        <translation>&amp;Темп:</translation>
+    </message>
+    <message>
+        <source>Score</source>
+        <translation>Партитура</translation>
+    </message>
+    <message>
+        <source>Falling notes</source>
+        <translation>Падающие ноты</translation>
+    </message>
+    <message>
+        <source>my piece</source>
+        <translation>моя пьеса</translation>
+    </message>
+    <message>
+        <source>Public domain, arranged for Ritournelle</source>
+        <translation>Общественное достояние, аранжировка для Ritournelle</translation>
+    </message>
+    <message>
+        <source>Scores</source>
+        <translation>Ноты</translation>
+    </message>
+    <message>
+        <source>This piece cannot be read: %1</source>
+        <translation>Эту пьесу нельзя прочитать: %1</translation>
+    </message>
+    <message>
+        <source>Stop</source>
+        <translation>Стоп</translation>
+    </message>
+    <message>
+        <source>Play</source>
+        <translation>Играть</translation>
+    </message>
+    <message>
+        <source>Choose a piece in the list, or import one.</source>
+        <translation>Выберите пьесу в списке или импортируйте свою.</translation>
+    </message>
+    <message>
+        <source>Bar %1 of %2</source>
+        <translation>Такт %1 из %2</translation>
+    </message>
+    <message>
+        <source>Import a piece</source>
+        <translation>Импорт пьесы</translation>
+    </message>
+    <message>
+        <source>Scores (%1)</source>
+        <translation>Ноты (%1)</translation>
+    </message>
+    <message>
+        <source>Not imported:
+%1</source>
+        <translation>Не импортированы:
+%1</translation>
+    </message>
+    <message>
+        <source>Remove "%1" from your pieces?</source>
+        <translation>Убрать «%1» из ваших пьес?</translation>
+    </message>
+</context>
+<context>
     <name>SoundPanel</name>
     <message>
         <source>Pianos</source>
@@ -805,6 +973,10 @@
     <message>
         <source>80s synths</source>
         <translation>Синтезаторы 80-х</translation>
+    </message>
+    <message>
+        <source>Drum kits on the keys</source>
+        <translation>Ударные на клавишах</translation>
     </message>
     <message>
         <source>Kick 2</source>
@@ -897,6 +1069,102 @@
     <message>
         <source>Crash cymbal 2</source>
         <translation>Тарелка крэш 2</translation>
+    </message>
+    <message>
+        <source>Vibraslap</source>
+        <translation>Вибраслэп</translation>
+    </message>
+    <message>
+        <source>Ride cymbal 2</source>
+        <translation>Райд 2</translation>
+    </message>
+    <message>
+        <source>High bongo</source>
+        <translation>Высокий бонго</translation>
+    </message>
+    <message>
+        <source>Low bongo</source>
+        <translation>Низкий бонго</translation>
+    </message>
+    <message>
+        <source>Mute high conga</source>
+        <translation>Высокая конга приглушённая</translation>
+    </message>
+    <message>
+        <source>Open high conga</source>
+        <translation>Высокая конга открытая</translation>
+    </message>
+    <message>
+        <source>Low conga</source>
+        <translation>Низкая конга</translation>
+    </message>
+    <message>
+        <source>High timbale</source>
+        <translation>Высокий тимбал</translation>
+    </message>
+    <message>
+        <source>Low timbale</source>
+        <translation>Низкий тимбал</translation>
+    </message>
+    <message>
+        <source>High agogo</source>
+        <translation>Высокий агого</translation>
+    </message>
+    <message>
+        <source>Low agogo</source>
+        <translation>Низкий агого</translation>
+    </message>
+    <message>
+        <source>Cabasa</source>
+        <translation>Кабаса</translation>
+    </message>
+    <message>
+        <source>Maracas</source>
+        <translation>Маракасы</translation>
+    </message>
+    <message>
+        <source>Short whistle</source>
+        <translation>Короткий свисток</translation>
+    </message>
+    <message>
+        <source>Long whistle</source>
+        <translation>Длинный свисток</translation>
+    </message>
+    <message>
+        <source>Short guiro</source>
+        <translation>Короткий гуиро</translation>
+    </message>
+    <message>
+        <source>Long guiro</source>
+        <translation>Длинный гуиро</translation>
+    </message>
+    <message>
+        <source>Claves</source>
+        <translation>Клавесы</translation>
+    </message>
+    <message>
+        <source>High wood block</source>
+        <translation>Высокий вудблок</translation>
+    </message>
+    <message>
+        <source>Low wood block</source>
+        <translation>Низкий вудблок</translation>
+    </message>
+    <message>
+        <source>Mute cuica</source>
+        <translation>Куика приглушённая</translation>
+    </message>
+    <message>
+        <source>Open cuica</source>
+        <translation>Куика открытая</translation>
+    </message>
+    <message>
+        <source>Mute triangle</source>
+        <translation>Треугольник приглушённый</translation>
+    </message>
+    <message>
+        <source>Open triangle</source>
+        <translation>Треугольник открытый</translation>
     </message>
     <message>
         <source>Volume</source>
@@ -1040,6 +1308,17 @@
     </message>
 </context>
 <context>
+    <name>StaffView</name>
+    <message>
+        <source>Score</source>
+        <translation>Партитура</translation>
+    </message>
+    <message>
+        <source>Choose a piece in the list.</source>
+        <translation>Выберите пьесу в списке.</translation>
+    </message>
+</context>
+<context>
     <name>SurfaceView</name>
     <message>
         <source>MiniLab 3 view</source>
@@ -1048,6 +1327,54 @@
     <message>
         <source>Shows the knobs, faders, pads and keys of the MiniLab 3 as you play them.</source>
         <translation>Показывает ручки, фейдеры, пэды и клавиши MiniLab 3 во время игры.</translation>
+    </message>
+    <message>
+        <source>C</source>
+        <translation>До</translation>
+    </message>
+    <message>
+        <source>C#</source>
+        <translation>До#</translation>
+    </message>
+    <message>
+        <source>D</source>
+        <translation>Ре</translation>
+    </message>
+    <message>
+        <source>D#</source>
+        <translation>Ре#</translation>
+    </message>
+    <message>
+        <source>E</source>
+        <translation>Ми</translation>
+    </message>
+    <message>
+        <source>F</source>
+        <translation>Фа</translation>
+    </message>
+    <message>
+        <source>F#</source>
+        <translation>Фа#</translation>
+    </message>
+    <message>
+        <source>G</source>
+        <translation>Соль</translation>
+    </message>
+    <message>
+        <source>G#</source>
+        <translation>Соль#</translation>
+    </message>
+    <message>
+        <source>A</source>
+        <translation>Ля</translation>
+    </message>
+    <message>
+        <source>A#</source>
+        <translation>Ля#</translation>
+    </message>
+    <message>
+        <source>B</source>
+        <translation>Си</translation>
     </message>
     <message>
         <source>Pitch</source>
@@ -1109,6 +1436,18 @@
         <translation>Отсчёт...</translation>
     </message>
     <message>
+        <source>Cut the start up to here</source>
+        <translation>Обрезать начало до этого места</translation>
+    </message>
+    <message>
+        <source>Cut the end from here</source>
+        <translation>Обрезать конец с этого места</translation>
+    </message>
+    <message>
+        <source>Undo the cut</source>
+        <translation>Отменить обрезку</translation>
+    </message>
+    <message>
         <source>Duplicate this block...</source>
         <translation>Дублировать этот блок...</translation>
     </message>
@@ -1141,8 +1480,8 @@
         <translation>Удалить этот слой</translation>
     </message>
     <message>
-        <source>%1. Drag a block to move it along the loop; double click: mute or hear the layer; right click: duplicate, copy, volume...</source>
-        <translation>%1. Перетащите блок, чтобы переместить его в лупе; двойной щелчок: выключить или включить слой; правый щелчок: дублировать, копировать, громкость...</translation>
+        <source>%1. Drag a block to move it along the loop, or the yellow bars of the selected block to cut its start or end; double click: mute or hear the layer; right click: cut, duplicate, copy, volume...</source>
+        <translation>%1. Перетащите блок, чтобы переместить его в лупе, или жёлтые полосы выбранного блока, чтобы обрезать начало или конец; двойной щелчок: выключить или включить слой; правый щелчок: обрезать, дублировать, копировать, громкость...</translation>
     </message>
 </context>
 <context>

@@ -207,6 +207,17 @@
     </message>
 </context>
 <context>
+    <name>FallingView</name>
+    <message>
+        <source>Falling notes</source>
+        <translation>下落音符</translation>
+    </message>
+    <message>
+        <source>Choose a piece in the list.</source>
+        <translation>请在列表中选择一首曲子。</translation>
+    </message>
+</context>
+<context>
     <name>LoopPanel</name>
     <message>
         <source>Loop</source>
@@ -508,8 +519,8 @@
         <translation>打开项目</translation>
     </message>
     <message>
-        <source>Ritournelle projects (*.ritournelle)</source>
-        <translation>Ritournelle 项目 (*.ritournelle)</translation>
+        <source>Ritournelle projects (*.rit *.ritournelle)</source>
+        <translation>Ritournelle 项目 (*.rit *.ritournelle)</translation>
     </message>
     <message>
         <source>%1 cannot be opened: %2</source>
@@ -530,6 +541,22 @@
     <message>
         <source>Project saved: %1</source>
         <translation>项目已保存：%1</translation>
+    </message>
+    <message>
+        <source>Export the loop as MIDI</source>
+        <translation>将循环导出为 MIDI</translation>
+    </message>
+    <message>
+        <source>There is no loop to export.</source>
+        <translation>没有可导出的循环。</translation>
+    </message>
+    <message>
+        <source>Loop %1</source>
+        <translation>循环 %1</translation>
+    </message>
+    <message>
+        <source>MIDI files (*.mid)</source>
+        <translation>MIDI 文件 (*.mid)</translation>
     </message>
     <message>
         <source>Reconnect</source>
@@ -576,6 +603,18 @@
         <translation>项目另存为(&amp;A)...</translation>
     </message>
     <message>
+        <source>Export the loop as &amp;MIDI...</source>
+        <translation>将循环导出为 MIDI(&amp;M)...</translation>
+    </message>
+    <message>
+        <source>&amp;Import a piece (MIDI, MusicXML)...</source>
+        <translation>导入曲子(&amp;I)（MIDI、MusicXML）...</translation>
+    </message>
+    <message>
+        <source>Scores</source>
+        <translation>乐谱</translation>
+    </message>
+    <message>
         <source>&amp;Quit</source>
         <translation>退出(&amp;Q)</translation>
     </message>
@@ -590,6 +629,18 @@
     <message>
         <source>MIDI &amp;diagnostic...</source>
         <translation>MIDI 诊断(&amp;D)...</translation>
+    </message>
+    <message>
+        <source>Show the &amp;names of the notes on the keys</source>
+        <translation>在琴键上显示音名(&amp;N)</translation>
+    </message>
+    <message>
+        <source>Same &amp;loudness for every key (velocity off)</source>
+        <translation>所有琴键力度相同(&amp;L)（关闭力度）</translation>
+    </message>
+    <message>
+        <source>For beginners: every key and pad plays at the same loudness, however hard it is struck.</source>
+        <translation>适合初学者：无论按得多重，所有琴键和打击垫都以相同力度发声。</translation>
     </message>
     <message>
         <source>L&amp;oop</source>
@@ -737,6 +788,123 @@
     </message>
 </context>
 <context>
+    <name>ScorePanel</name>
+    <message>
+        <source>&amp;Show:</source>
+        <translation>显示(&amp;S)：</translation>
+    </message>
+    <message>
+        <source>Every piece</source>
+        <translation>全部曲子</translation>
+    </message>
+    <message>
+        <source>Beginner</source>
+        <translation>初级</translation>
+    </message>
+    <message>
+        <source>Intermediate</source>
+        <translation>中级</translation>
+    </message>
+    <message>
+        <source>Advanced</source>
+        <translation>高级</translation>
+    </message>
+    <message>
+        <source>My pieces</source>
+        <translation>我的曲子</translation>
+    </message>
+    <message>
+        <source>&amp;Import a piece...</source>
+        <translation>导入曲子(&amp;I)...</translation>
+    </message>
+    <message>
+        <source>A MIDI (.mid) or MusicXML (.musicxml, .mxl) file. You can also drop it on the window. It stays in Ritournelle, updates included.</source>
+        <translation>MIDI (.mid) 或 MusicXML (.musicxml, .mxl) 文件。也可以直接拖到窗口上。它会保留在 Ritournelle 中，更新后也不会丢失。</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>移除</translation>
+    </message>
+    <message>
+        <source>Removes the selected piece from your pieces (only the ones you imported)</source>
+        <translation>从你的曲子中移除所选曲子（仅限导入的）</translation>
+    </message>
+    <message>
+        <source>From the start</source>
+        <translation>从头开始</translation>
+    </message>
+    <message>
+        <source>&amp;Hear it</source>
+        <translation>播放声音(&amp;H)</translation>
+    </message>
+    <message>
+        <source>Played with the sound of the keys; unticked, the piece scrolls silently and the keys to play light up.</source>
+        <translation>用键盘的音色演奏；不勾选时，曲子静音滚动，需要弹的琴键会亮起。</translation>
+    </message>
+    <message>
+        <source>&amp;Tempo:</source>
+        <translation>速度(&amp;T)：</translation>
+    </message>
+    <message>
+        <source>Score</source>
+        <translation>五线谱</translation>
+    </message>
+    <message>
+        <source>Falling notes</source>
+        <translation>下落音符</translation>
+    </message>
+    <message>
+        <source>my piece</source>
+        <translation>我的曲子</translation>
+    </message>
+    <message>
+        <source>Public domain, arranged for Ritournelle</source>
+        <translation>公有领域，为 Ritournelle 编配</translation>
+    </message>
+    <message>
+        <source>Scores</source>
+        <translation>乐谱</translation>
+    </message>
+    <message>
+        <source>This piece cannot be read: %1</source>
+        <translation>无法读取此曲子：%1</translation>
+    </message>
+    <message>
+        <source>Stop</source>
+        <translation>停止</translation>
+    </message>
+    <message>
+        <source>Play</source>
+        <translation>播放</translation>
+    </message>
+    <message>
+        <source>Choose a piece in the list, or import one.</source>
+        <translation>请在列表中选择一首曲子，或导入一首。</translation>
+    </message>
+    <message>
+        <source>Bar %1 of %2</source>
+        <translation>第 %1 小节，共 %2 小节</translation>
+    </message>
+    <message>
+        <source>Import a piece</source>
+        <translation>导入曲子</translation>
+    </message>
+    <message>
+        <source>Scores (%1)</source>
+        <translation>乐谱 (%1)</translation>
+    </message>
+    <message>
+        <source>Not imported:
+%1</source>
+        <translation>未导入：
+%1</translation>
+    </message>
+    <message>
+        <source>Remove "%1" from your pieces?</source>
+        <translation>要从你的曲子中移除“%1”吗？</translation>
+    </message>
+</context>
+<context>
     <name>SoundPanel</name>
     <message>
         <source>Pianos</source>
@@ -805,6 +973,10 @@
     <message>
         <source>80s synths</source>
         <translation>80 年代合成器</translation>
+    </message>
+    <message>
+        <source>Drum kits on the keys</source>
+        <translation>琴键上的鼓组</translation>
     </message>
     <message>
         <source>Kick 2</source>
@@ -897,6 +1069,102 @@
     <message>
         <source>Crash cymbal 2</source>
         <translation>强音镲 2</translation>
+    </message>
+    <message>
+        <source>Vibraslap</source>
+        <translation>颤音器</translation>
+    </message>
+    <message>
+        <source>Ride cymbal 2</source>
+        <translation>叮叮镲 2</translation>
+    </message>
+    <message>
+        <source>High bongo</source>
+        <translation>高音邦戈鼓</translation>
+    </message>
+    <message>
+        <source>Low bongo</source>
+        <translation>低音邦戈鼓</translation>
+    </message>
+    <message>
+        <source>Mute high conga</source>
+        <translation>高音康加鼓（闷音）</translation>
+    </message>
+    <message>
+        <source>Open high conga</source>
+        <translation>高音康加鼓（开音）</translation>
+    </message>
+    <message>
+        <source>Low conga</source>
+        <translation>低音康加鼓</translation>
+    </message>
+    <message>
+        <source>High timbale</source>
+        <translation>高音天巴鼓</translation>
+    </message>
+    <message>
+        <source>Low timbale</source>
+        <translation>低音天巴鼓</translation>
+    </message>
+    <message>
+        <source>High agogo</source>
+        <translation>高音阿哥哥铃</translation>
+    </message>
+    <message>
+        <source>Low agogo</source>
+        <translation>低音阿哥哥铃</translation>
+    </message>
+    <message>
+        <source>Cabasa</source>
+        <translation>卡巴萨</translation>
+    </message>
+    <message>
+        <source>Maracas</source>
+        <translation>沙锤</translation>
+    </message>
+    <message>
+        <source>Short whistle</source>
+        <translation>短哨</translation>
+    </message>
+    <message>
+        <source>Long whistle</source>
+        <translation>长哨</translation>
+    </message>
+    <message>
+        <source>Short guiro</source>
+        <translation>短刮瓜</translation>
+    </message>
+    <message>
+        <source>Long guiro</source>
+        <translation>长刮瓜</translation>
+    </message>
+    <message>
+        <source>Claves</source>
+        <translation>响棒</translation>
+    </message>
+    <message>
+        <source>High wood block</source>
+        <translation>高音木鱼</translation>
+    </message>
+    <message>
+        <source>Low wood block</source>
+        <translation>低音木鱼</translation>
+    </message>
+    <message>
+        <source>Mute cuica</source>
+        <translation>闷音奎卡</translation>
+    </message>
+    <message>
+        <source>Open cuica</source>
+        <translation>开音奎卡</translation>
+    </message>
+    <message>
+        <source>Mute triangle</source>
+        <translation>闷音三角铁</translation>
+    </message>
+    <message>
+        <source>Open triangle</source>
+        <translation>开音三角铁</translation>
     </message>
     <message>
         <source>Volume</source>
@@ -1040,6 +1308,17 @@
     </message>
 </context>
 <context>
+    <name>StaffView</name>
+    <message>
+        <source>Score</source>
+        <translation>五线谱</translation>
+    </message>
+    <message>
+        <source>Choose a piece in the list.</source>
+        <translation>请在列表中选择一首曲子。</translation>
+    </message>
+</context>
+<context>
     <name>SurfaceView</name>
     <message>
         <source>MiniLab 3 view</source>
@@ -1048,6 +1327,54 @@
     <message>
         <source>Shows the knobs, faders, pads and keys of the MiniLab 3 as you play them.</source>
         <translation>在您演奏时显示 MiniLab 3 的旋钮、推子、打击垫和琴键。</translation>
+    </message>
+    <message>
+        <source>C</source>
+        <translation>C</translation>
+    </message>
+    <message>
+        <source>C#</source>
+        <translation>C#</translation>
+    </message>
+    <message>
+        <source>D</source>
+        <translation>D</translation>
+    </message>
+    <message>
+        <source>D#</source>
+        <translation>D#</translation>
+    </message>
+    <message>
+        <source>E</source>
+        <translation>E</translation>
+    </message>
+    <message>
+        <source>F</source>
+        <translation>F</translation>
+    </message>
+    <message>
+        <source>F#</source>
+        <translation>F#</translation>
+    </message>
+    <message>
+        <source>G</source>
+        <translation>G</translation>
+    </message>
+    <message>
+        <source>G#</source>
+        <translation>G#</translation>
+    </message>
+    <message>
+        <source>A</source>
+        <translation>A</translation>
+    </message>
+    <message>
+        <source>A#</source>
+        <translation>A#</translation>
+    </message>
+    <message>
+        <source>B</source>
+        <translation>B</translation>
     </message>
     <message>
         <source>Pitch</source>
@@ -1109,6 +1436,18 @@
         <translation>预备拍...</translation>
     </message>
     <message>
+        <source>Cut the start up to here</source>
+        <translation>裁掉开头到此处</translation>
+    </message>
+    <message>
+        <source>Cut the end from here</source>
+        <translation>从此处裁掉结尾</translation>
+    </message>
+    <message>
+        <source>Undo the cut</source>
+        <translation>撤销裁剪</translation>
+    </message>
+    <message>
         <source>Duplicate this block...</source>
         <translation>复制多份此块...</translation>
     </message>
@@ -1141,8 +1480,8 @@
         <translation>删除此层</translation>
     </message>
     <message>
-        <source>%1. Drag a block to move it along the loop; double click: mute or hear the layer; right click: duplicate, copy, volume...</source>
-        <translation>%1。拖动块可在循环中移动它；双击：静音或开启该层；右键：复制多份、复制、音量...</translation>
+        <source>%1. Drag a block to move it along the loop, or the yellow bars of the selected block to cut its start or end; double click: mute or hear the layer; right click: cut, duplicate, copy, volume...</source>
+        <translation>%1。拖动块可在循环中移动它，拖动所选块的黄色竖条可裁掉开头或结尾；双击：静音或开启该层；右键：裁剪、复制多份、复制、音量...</translation>
     </message>
 </context>
 <context>

@@ -491,6 +491,24 @@ int main() {
         a.setMix(0, 90, 30);
         const LoopState st = a.saved();
         CHECK(st.layers.size() == 1 && st.unit == 15000.0 && st.rate == 50000);
+        // As a MIDI file: a tempo track and the layer, its three blocks' notes, its volume and pan.
+        {
+            MidiFileData back;
+            std::string e;
+            CHECK(MidiFile::parse(MidiFile::build(a.toMidi()), back, e));
+            CHECK(back.tracks.size() == 2 && back.bpm == 120.0);
+            int ons = 0;
+            bool volume = false, pan = false;
+            uint64_t last = 0;
+            for (const MidiMessage& m : back.tracks[1].messages) {
+                ons += (m.status == 0x91 && m.d2 > 0) ? 1 : 0;
+                volume = volume || (m.status == 0xB1 && m.d1 == 7 && m.d2 == 90);
+                pan = pan || (m.status == 0xB1 && m.d1 == 10 && m.d2 == 30);
+                last = std::max(last, m.tick);
+            }
+            CHECK(ons == 3 && volume && pan);
+            CHECK(last == 5 * 15000 * 480 / 25000);   // the whole loop: 5 units of 0.3 s at 120 bpm
+        }
 
         Looper b;
         b.setTiming(50000, 0);
@@ -519,6 +537,58 @@ int main() {
         CHECK(c.layers()[0].clips == std::vector<int>({0, 1}));
         CHECK(c.restore(LoopState()));                                // nothing: empty
         CHECK(c.state() == Looper::State::Empty);
+    }
+
+    // --- Cut: a slip at the start and at the end taken away, nothing deleted.
+    {
+        Looper a;
+        a.setTiming(50000, 0);
+        Recorder q;
+        a.setKeysControllers({{74, 30}});
+        a.record(sound(0, "Piano"));
+        run(a, q, 1000);
+        a.input(0x90, 40, 100);                                       // the slip, at 0
+        run(a, q, 1000);
+        a.input(0x80, 40, 0);
+        run(a, q, 2000);
+        a.input(0x90, 60, 100);                                       // the music, at 3000
+        run(a, q, 8000);                                              // held until 11000
+        a.input(0x90, 64, 100);                                       // another slip at 11000, held to the end
+        run(a, q, 4000);
+        a.record(sound(0, "Piano"));                                  // closed at 15000
+        CHECK(a.length() == 15000);
+        CHECK(!a.setTrim(0, 3000, 3100));                             // less than 0.05 s kept
+        CHECK(a.setTrim(0, 2500, 10000));
+        CHECK(a.layers()[0].trimStart == 2500 && a.layers()[0].trimEnd == 10000);
+        const auto arr = a.arranged(0);
+        bool slip = false, music = false, ccMoved = false, forced = false;
+        for (const LoopEvent& e : arr) {
+            slip = slip || ((e.status & 0xF0) == 0x90 && (e.d1 == 40 || e.d1 == 64) && e.d2 > 0);
+            music = music || (e.status == 0x91 && e.d1 == 60 && e.frame == 3000);
+            ccMoved = ccMoved || (e.status == 0xB1 && e.d1 == 74 && e.d2 == 30 && e.frame == 2500);
+            forced = forced || (e.status == 0x81 && e.d1 == 60 && e.frame == 9999);
+            CHECK(e.frame >= 2500 && e.frame < 10000);
+        }
+        CHECK(!slip && music && ccMoved && forced);
+        CHECK(a.layers()[0].events.size() >= 5);                      // still all there
+        // Played: nothing but the kept note, released at the cut.
+        a.stop();
+        run(a, q, 100);
+        a.play();
+        const uint64_t s1 = q.frame;
+        q.log.clear();
+        run(a, q, 15000);
+        const auto on = q.notesOn(0x91);
+        CHECK(on.size() == 1);
+        if (!on.empty()) CHECK(on[0].d1 == 60 && on[0].frame == s1 + 3000);
+        CHECK(a.setTrim(0, 0, 0));                                    // back to the whole recording
+        CHECK(a.arranged(0).size() == a.layers()[0].events.size());
+        // Kept in a saved loop, converted with the rate.
+        CHECK(a.setTrim(0, 1000, 12000));
+        Looper c;
+        c.setTiming(100000, 0);
+        CHECK(c.restore(a.saved()));
+        CHECK(c.layers()[0].trimStart == 2000 && c.layers()[0].trimEnd == 24000);
     }
 
     // --- In bars, the unit is a bar.

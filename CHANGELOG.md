@@ -3,6 +3,36 @@
 Each section `## <label> — <date>` becomes the text of the GitHub release and of the "Update available"
 window. / Chaque section devient le texte de la version sur GitHub et de la fenêtre « Mise à jour disponible ».
 
+## beta 0.2 — 2026-12-06
+
+- Scores tab: 10 public-domain pieces arranged for Ritournelle, by level (Au clair de la lune, Frère Jacques, Ah !
+  vous dirai-je maman, Ode à la joie, Jingle Bells, Douce nuit, Lettre à Élise, Greensleeves, Canon de Pachelbel,
+  Prélude en do de Bach), played with the sound of the keys or silently, shown as a score (treble and bass
+  staves, play head that the score follows) or as notes falling onto a keyboard; the keys to play light up on
+  the MiniLab drawn too. Tempo from 25 to 200 %, click on the score to start from there. / Onglet Partitions :
+  10 morceaux du domaine public arrangés pour Ritournelle, par niveau, joués avec le son du clavier ou en
+  silence, affichés en partition (portées de sol et de fa, barre de lecture que la partition suit) ou en notes
+  qui tombent sur un clavier ; les touches à jouer s'allument aussi sur le MiniLab dessiné. Tempo de 25 à
+  200 %, clic sur la partition pour partir de là.
+- Your own pieces: Import a piece (Ctrl+I) or drop a MIDI (.mid) or MusicXML (.musicxml, .mxl) file on the
+  window; it is kept in Ritournelle's own folder, updates included. / Vos propres morceaux : Importer un
+  morceau (Ctrl+I) ou déposer un fichier MIDI (.mid) ou MusicXML (.musicxml, .mxl) sur la fenêtre ; il est
+  gardé dans le dossier de Ritournelle, mises à jour comprises.
+- Drum kits on the keys: in the "Drum kits on the keys" family, one drum per key (kick on the lowest C), named on
+  the keys drawn; recorded in the loop like any sound. / Kits de batterie sur les touches : une percussion par
+  touche (grosse caisse sur le do le plus grave), nommée sur le clavier dessiné ; enregistrés dans la boucle
+  comme n'importe quel son.
+- Cut a slip at the start or the end of a layer: drag the yellow bars of the selected block, or right click >
+  Cut the start up to here / Cut the end from here; nothing is deleted (Undo the cut). / Couper un loupé au
+  début ou à la fin d'une couche : glisser les barres jaunes du bloc sélectionné, ou clic droit > Couper le
+  début jusqu'ici / Couper la fin à partir d'ici ; rien n'est effacé (Annuler la découpe).
+- Keyboard menu: show the names of the notes on the keys (Do Ré Mi in French), and the same loudness for every
+  key (velocity off) for beginners. / Menu Clavier : afficher le nom des notes sur les touches, et même force
+  pour toutes les touches (vélocité coupée) pour les débutants.
+- Projects are .rit files (the .ritournelle ones still open); the loop can be exported as a standard MIDI file
+  for any music software. / Les projets sont des fichiers .rit (les .ritournelle s'ouvrent toujours) ; la boucle
+  s'exporte en fichier MIDI standard pour tout logiciel de musique.
+
 ## beta 0.1 — 2026-12-06
 
 - Ritournelle 80s: 20 synthesizer sounds of the 1980s, in the new "80s synths" family after the General MIDI

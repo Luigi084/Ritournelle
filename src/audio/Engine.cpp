@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include <filesystem>
 #include "Engine.h"
 
 #include <QCoreApplication>
@@ -44,6 +45,10 @@ QString bankIn(const QString& path) {
 } // namespace
 
 Engine::Engine(QObject* parent) : QObject(parent) {
+    m_scoreTimer.setTimerType(Qt::PreciseTimer);
+    m_scoreTimer.setInterval(2);
+    connect(&m_scoreTimer, &QTimer::timeout, this, &Engine::scoreTick);
+    std::fill(std::begin(m_keySent), std::end(m_keySent), -1);
     m_retry.setSingleShot(true);
     m_retry.setInterval(kRetryMs);
     connect(&m_retry, &QTimer::timeout, this, &Engine::openOutput);
@@ -68,6 +73,7 @@ Engine::Engine(QObject* parent) : QObject(parent) {
     s.endGroup();
     m_looper.setKeysMix(m_levels[KeysVolume], m_levels[KeysPan]);
     controlsToLooper();
+    m_fixedVelocity = QSettings().value(QStringLiteral("keys/fixedVelocity"), false).toBool();
     s.beginGroup(QStringLiteral("loop"));
     LoopGrid g;
     g.bars = s.value(QStringLiteral("bars"), false).toBool();
@@ -552,6 +558,12 @@ int Engine::loopMoveClip(int layer, int clip, int toUnit) {
     return at;
 }
 
+bool Engine::loopSetTrim(int layer, uint32_t start, uint32_t end) {
+    const bool done = m_looper.setTrim(layer, start, end);
+    emit loopChanged();
+    return done;
+}
+
 bool Engine::loopRemoveClip(int layer, int clip) {
     const bool done = m_looper.removeClip(layer, clip);
     if (done) emit loopChanged();
@@ -679,14 +691,35 @@ void Engine::setLevel(Level l, int value) {
     }
 }
 
+void Engine::setFixedVelocity(bool on) {
+    m_fixedVelocity = on;
+    QSettings().setValue(QStringLiteral("keys/fixedVelocity"), on);
+}
+
 void Engine::keyNote(int note, int velocity) {
     if (!m_synth) return;
+    if (m_fixedVelocity && velocity > 0) velocity = kFixedVelocity;
+    if (note < 0 || note > 127) return;
+    // A drum kit on the keys: one drum per key, the kick on the lowest key. The release goes to the note the
+    // key started, even if the sound changed meanwhile.
+    const int key = note;
+    if (velocity > 0) {
+        if (m_sound >= 0 && m_sound < static_cast<int>(m_synth->sounds().size()) && m_synth->sounds()[m_sound].isDrumKit())
+            note -= kKitKeyOffset;
+        if (note < 0) return;
+        m_keySent[key] = note;
+    } else {
+        if (m_keySent[key] < 0) return;
+        note = m_keySent[key];
+        m_keySent[key] = -1;
+    }
     doMidi(static_cast<uint8_t>((velocity > 0 ? 0x90 : 0x80) | kKeys), static_cast<uint8_t>(note), static_cast<uint8_t>(velocity));
     toLoop(static_cast<uint8_t>(velocity > 0 ? 0x90 : 0x80), static_cast<uint8_t>(note), static_cast<uint8_t>(velocity));
 }
 
 void Engine::pad(int pad, int velocity) {
     if (!m_synth) return;
+    if (m_fixedVelocity && velocity > 0) velocity = kFixedVelocity;
     const int note = padDrumNote(pad);
     doMidi(static_cast<uint8_t>((velocity > 0 ? 0x90 : 0x80) | kDrums), static_cast<uint8_t>(note), static_cast<uint8_t>(velocity));
     toLoop(static_cast<uint8_t>((velocity > 0 ? 0x90 : 0x80) | kDrums), static_cast<uint8_t>(note), static_cast<uint8_t>(velocity));
@@ -715,6 +748,91 @@ void Engine::toLoop(uint8_t status, uint8_t d1, uint8_t d2) {
 
 void Engine::allNotesOff() {
     doAllNotesOff();
+}
+
+} // namespace rt::audio
+
+namespace rt::audio {
+
+void Engine::scorePlay(const score::Score& s, double fromBeat, double tempoFactor, bool audible) {
+    scoreStop();
+    if (!m_synth || s.notes.empty()) return;
+    m_scoreEvents.clear();
+    for (const score::Note& n : s.notes) {
+        if (n.start + n.length <= fromBeat) continue;
+        const double on = std::max(n.start, fromBeat);
+        m_scoreEvents.push_back({on, true, static_cast<uint8_t>(n.key), static_cast<uint8_t>(std::clamp(n.velocity, 1, 127))});
+        // Released a hair before the end: the same note played again right after sounds again.
+        m_scoreEvents.push_back({n.start + n.length * 0.97, false, static_cast<uint8_t>(n.key), 0});
+    }
+    std::stable_sort(m_scoreEvents.begin(), m_scoreEvents.end(), [](const ScoreEvent& a, const ScoreEvent& b) {
+        return a.beat != b.beat ? a.beat < b.beat : (!a.on && b.on);   // releases first
+    });
+    m_scoreNext = 0;
+    m_scoreFrom = fromBeat;
+    m_scoreBpm = s.bpm * std::clamp(tempoFactor, 0.1, 4.0);
+    m_scoreEnd = s.endBeat();
+    m_scoreAudible = audible;
+    // The channel of the score: the sound, volume and controls of the keys.
+    if (m_sound >= 0 && m_sound < static_cast<int>(m_synth->sounds().size())) doSelect(kScoreChannel, m_synth->sounds()[m_sound]);
+    doCC(kScoreChannel, 7, m_levels[KeysVolume]);
+    doCC(kScoreChannel, 10, 64);
+    doCC(kScoreChannel, 91, m_levels[Reverb]);
+    doCC(kScoreChannel, 93, m_levels[Chorus]);
+    for (int c = 0; c < Synth::ControlCount; ++c) doCC(kScoreChannel, Synth::controlCC(static_cast<Synth::Control>(c)), m_controls[c]);
+    m_scoreClock.start();
+    m_scoreTimer.start();
+}
+
+void Engine::scoreStop() {
+    if (!m_scoreTimer.isActive()) return;
+    m_scoreFrom = scoreBeat();   // where it stopped
+    m_scoreTimer.stop();
+    doCC(kScoreChannel, 64, 0);
+    doCC(kScoreChannel, 123, 0);   // all notes off
+}
+
+double Engine::scoreBeat() const {
+    if (!m_scoreTimer.isActive()) return m_scoreFrom;
+    return m_scoreFrom + m_scoreClock.nsecsElapsed() / 1e9 * m_scoreBpm / 60.0;
+}
+
+void Engine::setScoreAudible(bool on) {
+    m_scoreAudible = on;
+    if (!on && m_scoreTimer.isActive()) doCC(kScoreChannel, 123, 0);
+}
+
+void Engine::scoreTick() {
+    const double beat = scoreBeat();
+    while (m_scoreNext < m_scoreEvents.size() && m_scoreEvents[m_scoreNext].beat <= beat) {
+        const ScoreEvent& e = m_scoreEvents[m_scoreNext++];
+        if (e.on && !m_scoreAudible) continue;
+        doMidi(static_cast<uint8_t>((e.on ? 0x90 : 0x80) | kScoreChannel), e.key, e.velocity);
+    }
+    if (beat >= m_scoreEnd) {
+        scoreStop();
+        m_scoreFrom = 0;   // the next play starts at the beginning
+        emit scoreFinished();
+    }
+}
+
+bool Engine::exportLoopMidi(const QString& path, QString& error) const {
+    const MidiFileData d = m_looper.toMidi();
+    if (d.tracks.empty()) {
+        error = QStringLiteral("there is no loop");
+        return false;
+    }
+    std::string e;
+#ifdef _WIN32
+    const std::filesystem::path p(path.toStdWString());
+#else
+    const std::filesystem::path p(QFile::encodeName(path).toStdString());
+#endif
+    if (!MidiFile::write(p, d, e)) {
+        error = QString::fromStdString(e);
+        return false;
+    }
+    return true;
 }
 
 } // namespace rt::audio

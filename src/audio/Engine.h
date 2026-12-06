@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #pragma once
+#include <QElapsedTimer>
 #include <QJsonObject>
 #include <QObject>
 #include <QString>
@@ -13,6 +14,7 @@
 #include "audio/Performance.h"
 #include "audio/Sounds.h"
 #include "audio/Synth.h"
+#include "score/Score.h"
 
 namespace rt::audio {
 
@@ -82,6 +84,9 @@ public:
 
     // Playing. Keys: channel 1; pads: drum kit on channel 10 (see padDrumNote).
     void keyNote(int note, int velocity);                  // velocity 0: released
+    // For beginners: every key and pad at the same loudness, however hard it is struck (kept in the settings).
+    bool fixedVelocity() const { return m_fixedVelocity; }
+    void setFixedVelocity(bool on);
     void pad(int pad, int velocity);
     void pitchBend(int value);
     void control(int controller, int value);              // modulation (1) and sustain (64) of the keys
@@ -104,12 +109,23 @@ public:
     void newProject();                         // the loop and the last recording dropped, controls reset
     bool projectPending() const { return !m_pendingProject.isEmpty(); }
 
+    // Scores: a piece played with the sound of the keys (or silently, to be followed on the keys drawn), from a
+    // beat, at a share of its tempo (1 = as written). Stops by itself at the end (scoreFinished).
+    void scorePlay(const score::Score& s, double fromBeat, double tempoFactor, bool audible);
+    void scoreStop();
+    bool scorePlaying() const { return m_scoreTimer.isActive(); }
+    double scoreBeat() const;                  // where the piece is (beats)
+    void setScoreAudible(bool on);             // heard or not, while it plays
+    // A MIDI file of the loop (once round), for other music software.
+    bool exportLoopMidi(const QString& path, QString& error) const;
+
     // Volume (CC 7) and pan (CC 10) of a layer, kept by the layer.
     void loopSetMix(int layer, int volume, int pan);
     // Blocks of a layer along the loop (see Looper::duplicate, moveClip, removeClip).
     int loopDuplicate(int layer, int clip, int times);
     int loopMoveClip(int layer, int clip, int toUnit);
     bool loopRemoveClip(int layer, int clip);
+    bool loopSetTrim(int layer, uint32_t start, uint32_t end);   // see Looper::setTrim
     // Pads 9 to 16 (bank B): one pad per layer (see Looper::padPress).
     Looper::PadAction loopPadPress(int slot);
     Looper::PadAction loopPadRelease(int slot, int heldMs);
@@ -140,6 +156,7 @@ signals:
     void kitChanged(int index);
     void levelChanged(Level level, int value);
     void soundControlChanged(int control, int value);
+    void scoreFinished();
     void soundsLoaded();
     void loopChanged();                                    // state or layers of the loop
 
@@ -192,9 +209,26 @@ private:
     int m_kit = -1;
     int m_levels[LevelCount] = {90, 40, 0, 100, 100, 64};
     int m_controls[Synth::ControlCount] = {64, 64, 64, 64, 64, 0};
+    bool m_fixedVelocity = false;
+    int m_keySent[128];                       // the note each key held sent (a kit transposes), or -1
+    static constexpr int kFixedVelocity = 100;
     void controlsToLooper();
     void applyProject(const QJsonObject& data);
     QJsonObject m_pendingProject;
+    // Score playback (GUI thread, a precise timer).
+    struct ScoreEvent {
+        double beat;
+        bool on;
+        uint8_t key, velocity;
+    };
+    void scoreTick();
+    QTimer m_scoreTimer;
+    QElapsedTimer m_scoreClock;
+    std::vector<ScoreEvent> m_scoreEvents;
+    size_t m_scoreNext = 0;
+    double m_scoreFrom = 0, m_scoreBpm = 100, m_scoreEnd = 0;
+    bool m_scoreAudible = true;
+    static constexpr int kScoreChannel = 14;
 };
 
 } // namespace rt::audio

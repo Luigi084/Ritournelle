@@ -2,6 +2,7 @@
 #pragma once
 #include <QColor>
 #include <QElapsedTimer>
+#include <QHash>
 #include <QSet>
 #include <QString>
 #include <QWidget>
@@ -29,6 +30,14 @@ public:
     void setDisplayText(const QString& line1, const QString& line2);
     void setTransport(const QString& name);          // last transport button pressed, shown a moment
     void clearPlaying();                             // all keys and pads released (device unplugged)
+    // The name of every key written on it (C D E... or Do Ré Mi..., as the language says), and labels that
+    // replace them (the drum of each key when a drum kit is on the keys).
+    void setShowNoteNames(bool on);
+    void setKeyLabels(const QHash<int, QString>& labels);
+    // Keys to play now (a score being played), lit in another colour.
+    void setGuideNotes(const QSet<int>& notes);
+    // "C4", "Do4"... in the language of the interface.
+    static QString noteLabel(int note, bool octave = true);
 
     // Drawn to scale in whatever room it is given: small by default, the loop gets the room.
     QSize sizeHint() const override { return {520, 245}; }
@@ -50,6 +59,9 @@ private:
     int m_encoderAngle = 0;
     bool m_encoderDown = false;
     QSet<int> m_notes;
+    QSet<int> m_guide;
+    bool m_showNames = false;
+    QHash<int, QString> m_labels;
     int m_keyboardBase = 48;                         // lowest key drawn (C3)
     int m_pitch = 0;
     int m_mod = 0;

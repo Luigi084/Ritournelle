@@ -148,6 +148,9 @@ LoopPanel::LoopPanel(Engine* engine, QWidget* parent) : QWidget(parent), m_engin
         removeSelection();
     });
     connect(m_tracks, &TrackView::mixRequested, this, &LoopPanel::editMix);
+    connect(m_tracks, &TrackView::trimRequested, this, [this](int layer, uint32_t start, uint32_t end) {
+        m_engine->loopSetTrim(layer, start, end);
+    });
     connect(m_engine, &Engine::loopChanged, this, &LoopPanel::refresh);
 
     // Play head, recording time and meter, 25 times a second.

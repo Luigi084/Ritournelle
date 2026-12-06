@@ -100,6 +100,33 @@ QRectF TrackView::clipRect(int layer, int unit) const {
     return QRectF(x0, r.top(), std::max(3.0, x1 - x0), r.height());
 }
 
+double TrackView::cutX(int layer, int unit, uint32_t frame) const {
+    const QRectF b = clipRect(layer, unit);
+    const double len = m_looper.blockFrames(layer);
+    return len > 0 ? b.left() + frame / len * b.width() : b.left();
+}
+
+uint32_t TrackView::frameAt(int layer, int unit, double x) const {
+    const QRectF b = clipRect(layer, unit);
+    const double len = m_looper.blockFrames(layer);
+    if (b.width() <= 0 || len <= 0) return 0;
+    return static_cast<uint32_t>(std::clamp((x - b.left()) / b.width(), 0.0, 1.0) * len);
+}
+
+int TrackView::cutHandleAt(const QPoint& p) const {
+    int layer = -1, clip = -1;
+    if (!m_looper.canArrange() || !selection(layer, clip)) return 0;
+    const LoopLayer& l = m_looper.layers()[layer];
+    const QRectF b = clipRect(layer, l.clips[clip]);
+    if (p.y() < b.top() || p.y() > b.bottom()) return 0;
+    const uint32_t len = m_looper.blockFrames(layer);
+    const double xs = cutX(layer, l.clips[clip], l.trimStart);
+    const double xe = cutX(layer, l.clips[clip], l.trimEnd ? l.trimEnd : len);
+    if (std::abs(p.x() - xs) <= 6) return 1;
+    if (std::abs(p.x() - xe) <= 6) return 2;
+    return 0;
+}
+
 bool TrackView::clipAt(const QPoint& p, int& layer, int& clip) const {
     const int row = rowAt(p);
     if (row < 0) return false;
@@ -220,9 +247,35 @@ void TrackView::paintEvent(QPaintEvent*) {
             for (const auto& [key, start] : on) drawNote(key & 0xFF, start, blockFrames);   // still held
             return band;
         };
+        const uint32_t blockLen = m_looper.blockFrames(i);
+        uint32_t cutStart = l.trimStart, cutEnd = l.trimEnd ? l.trimEnd : blockLen;
+        if (m_cutDrag && i == selLayer) {   // the cut being moved
+            if (m_cutDrag == 1) cutStart = m_cutPreview;
+            else cutEnd = m_cutPreview;
+        }
         for (int k = 0; k < static_cast<int>(l.clips.size()); ++k) {
             const QRectF b = clipRect(i, l.clips[k]);
             const QPainterPath band = drawBlock(b, false);
+            // What the cut takes away: darkened.
+            if (blockLen > 0 && (cutStart > 0 || cutEnd < blockLen)) {
+                p.save();
+                p.setClipPath(band);
+                const double xs = cutX(i, l.clips[k], cutStart), xe = cutX(i, l.clips[k], cutEnd);
+                p.fillRect(QRectF(b.left(), b.top(), xs - b.left(), b.height()), QColor(15, 15, 20, 185));
+                p.fillRect(QRectF(xe, b.top(), b.right() - xe, b.height()), QColor(15, 15, 20, 185));
+                p.restore();
+            }
+            // The cut's handles on the selected block.
+            if (i == selLayer && k == selClip && m_looper.canArrange() && blockLen > 0) {
+                for (double x : {cutX(i, l.clips[k], cutStart), cutX(i, l.clips[k], cutEnd)}) {
+                    p.setPen(QPen(QColor(255, 200, 60), 3));
+                    p.drawLine(QPointF(x, b.top() + 1), QPointF(x, b.bottom() - 1));
+                    p.setPen(Qt::NoPen);
+                    p.setBrush(QColor(255, 200, 60));
+                    p.drawRect(QRectF(x - 4, b.top() + b.height() / 2 - 6, 8, 12));
+                    p.setBrush(Qt::NoBrush);
+                }
+            }
             if (i == selLayer && k == selClip) {
                 p.setPen(QPen(Qt::white, 2));
                 p.drawPath(band);
@@ -280,6 +333,15 @@ void TrackView::mousePressEvent(QMouseEvent* e) {
     int layer = -1, clip = -1;
     const bool onClip = clipAt(pos, layer, clip);
     if (e->button() == Qt::LeftButton) {
+        if (const int handle = cutHandleAt(pos)) {   // the cut's start or end, moved
+            int sl = -1, sc = -1;
+            selection(sl, sc);
+            const LoopLayer& l = m_looper.layers()[sl];
+            m_cutDrag = handle;
+            m_cutPreview = handle == 1 ? l.trimStart : (l.trimEnd ? l.trimEnd : m_looper.blockFrames(sl));
+            m_pressed = false;
+            return;
+        }
         if (onClip) select(layer, clip);
         else select(-1, -1);
         m_pressed = onClip;
@@ -296,6 +358,19 @@ void TrackView::mousePressEvent(QMouseEvent* e) {
 }
 
 void TrackView::mouseMoveEvent(QMouseEvent* e) {
+    if (m_cutDrag) {
+        int layer = -1, clip = -1;
+        if (!selection(layer, clip)) return;
+        const LoopLayer& l = m_looper.layers()[layer];
+        const uint32_t len = m_looper.blockFrames(layer);
+        const uint32_t minKept = static_cast<uint32_t>(Looper::kMinCutSeconds * m_looper.sampleRate());
+        uint32_t f = frameAt(layer, l.clips[clip], e->position().x());
+        if (m_cutDrag == 1) f = std::min(f, (l.trimEnd ? l.trimEnd : len) > minKept ? (l.trimEnd ? l.trimEnd : len) - minKept : 0);
+        else f = std::max(f, l.trimStart + minKept);
+        m_cutPreview = f;
+        update();
+        return;
+    }
     if (!m_pressed || !m_looper.canArrange()) return;
     int layer = -1, clip = -1;
     if (!selection(layer, clip)) return;
@@ -317,6 +392,19 @@ void TrackView::mouseMoveEvent(QMouseEvent* e) {
 
 void TrackView::mouseReleaseEvent(QMouseEvent* e) {
     if (e->button() != Qt::LeftButton) return;
+    if (m_cutDrag) {
+        int layer = -1, clip = -1;
+        const int which = m_cutDrag;
+        m_cutDrag = 0;
+        if (selection(layer, clip)) {
+            const LoopLayer& l = m_looper.layers()[layer];
+            const uint32_t len = m_looper.blockFrames(layer);
+            if (which == 1) emit trimRequested(layer, m_cutPreview, l.trimEnd);
+            else emit trimRequested(layer, l.trimStart, m_cutPreview >= len ? 0 : m_cutPreview);
+        }
+        update();
+        return;
+    }
     const bool moved = m_dragging && m_dragTo >= 0;
     const int to = m_dragTo;
     m_pressed = m_dragging = false;
@@ -339,6 +427,24 @@ void TrackView::mouseDoubleClickEvent(QMouseEvent* e) {
 void TrackView::contextMenu(const QPoint& global, int row, int clip) {
     QMenu menu(this);
     const bool arrange = m_looper.canArrange();
+    // Cut here: where the right click was, in the block.
+    QAction* cutStart = nullptr;
+    QAction* cutEnd = nullptr;
+    QAction* uncut = nullptr;
+    uint32_t here = 0;
+    const LoopLayer& layer = m_looper.layers()[row];
+    if (clip >= 0) {
+        here = frameAt(row, layer.clips[clip], mapFromGlobal(global).x());
+        cutStart = menu.addAction(tr("Cut the start up to here"));
+        cutEnd = menu.addAction(tr("Cut the end from here"));
+        cutStart->setEnabled(arrange);
+        cutEnd->setEnabled(arrange);
+        if (layer.trimStart > 0 || layer.trimEnd > 0) {
+            uncut = menu.addAction(tr("Undo the cut"));
+            uncut->setEnabled(arrange);
+        }
+        menu.addSeparator();
+    }
     QAction* duplicate = nullptr;
     QAction* copy = nullptr;
     QAction* removeClip = nullptr;
@@ -362,8 +468,21 @@ void TrackView::contextMenu(const QPoint& global, int row, int clip) {
         removeClip->setEnabled(arrange);
     }
     QAction* remove = menu.addAction(tr("Remove this layer"));
+    const uint32_t trimStart = layer.trimStart, trimEnd = layer.trimEnd;   // read before the menu: the loop may change
     QAction* chosen = menu.exec(global);
     if (!chosen) return;
+    if (chosen == cutStart) {
+        emit trimRequested(row, here, trimEnd);
+        return;
+    }
+    if (chosen == cutEnd) {
+        emit trimRequested(row, trimStart, here);
+        return;
+    }
+    if (chosen == uncut) {
+        emit trimRequested(row, 0, 0);
+        return;
+    }
     if (chosen == mute) emit muteToggled(row);
     else if (chosen == remove) emit removeRequested(row);
     else if (chosen == mix) emit mixRequested(row);
@@ -379,8 +498,9 @@ bool TrackView::event(QEvent* e) {
         const int row = rowAt(he->pos());
         if (row >= 0)
             QToolTip::showText(he->globalPos(),
-                               tr("%1. Drag a block to move it along the loop; double click: mute or hear the layer; "
-                                  "right click: duplicate, copy, volume...")
+                               tr("%1. Drag a block to move it along the loop, or the yellow bars of the selected block "
+                                  "to cut its start or end; double click: mute or hear the layer; right click: cut, "
+                                  "duplicate, copy, volume...")
                                    .arg(layerName(row)),
                                this);
         else

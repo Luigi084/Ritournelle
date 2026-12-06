@@ -34,6 +34,8 @@ public:
 
 protected:
     void changeEvent(QEvent* e) override;
+    void dragEnterEvent(QDragEnterEvent* e) override;   // a piece dropped anywhere: imported
+    void dropEvent(QDropEvent* e) override;
 
 private:
     void buildMenus();
@@ -69,6 +71,10 @@ private:
     rt::audio::Engine* m_engine = nullptr;
     SoundPanel* m_sounds = nullptr;
     LoopPanel* m_loop = nullptr;
+    class ScorePanel* m_scores = nullptr;
+    class QTabWidget* m_tabs = nullptr;
+    QAction* m_importPiece = nullptr;
+    QAction* m_exportMidi = nullptr;
     QTimer* m_blinkTimer = nullptr;
     bool m_blink = false;
     QColor m_loopPadSent[8];
@@ -110,6 +116,8 @@ private:
     QAction* m_exportLoop = nullptr;
     QAction* m_reconnectAction = nullptr;
     QAction* m_diagnosticAction = nullptr;
+    QAction* m_showNames = nullptr;
+    QAction* m_fixedVelocity = nullptr;
     QAction* m_systemLanguage = nullptr;
     QActionGroup* m_languages = nullptr;
     QAction* m_checkUpdates = nullptr;

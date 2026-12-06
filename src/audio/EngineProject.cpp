@@ -144,6 +144,8 @@ QJsonObject Engine::projectData() const {
         j.insert(QStringLiteral("hasDrums"), l.hasDrums);
         j.insert(QStringLiteral("units"), l.units);
         j.insert(QStringLiteral("clips"), intsJson(l.clips));
+        j.insert(QStringLiteral("trimStart"), static_cast<qint64>(l.trimStart));
+        j.insert(QStringLiteral("trimEnd"), static_cast<qint64>(l.trimEnd));
         j.insert(QStringLiteral("events"), loopEventsJson(l.events));
         layers.append(j);
     }
@@ -223,6 +225,8 @@ void Engine::applyProject(const QJsonObject& o) {
         l.clips.clear();
         for (const QJsonValue& c : j.value(QStringLiteral("clips")).toArray()) l.clips.push_back(c.toInt());
         l.events = loopEventsFrom(j.value(QStringLiteral("events")).toArray());
+        l.trimStart = static_cast<uint32_t>(std::max<qint64>(0, j.value(QStringLiteral("trimStart")).toInteger()));
+        l.trimEnd = static_cast<uint32_t>(std::max<qint64>(0, j.value(QStringLiteral("trimEnd")).toInteger()));
         // Events on the channels the layer plays, whatever the file says.
         for (LoopEvent& e : l.events)
             if ((e.status & 0x0F) != Looper::kDrumChannel) e.status = static_cast<uint8_t>((e.status & 0xF0) | (l.channel & 0x0F));
