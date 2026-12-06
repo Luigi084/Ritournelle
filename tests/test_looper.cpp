@@ -445,6 +445,82 @@ int main() {
         CHECK(a.layers().size() == 1);
         CHECK(a.duplicate(0, 0, 100000) > 0 && a.unitCount() <= Looper::kMaxUnits);
     }
+    // --- Each new layer starts with the keys' sound controls (brightness...), at its very start.
+    {
+        Looper c;
+        c.setTiming(50000, 0);
+        Recorder q;
+        c.setKeysControllers({{74, 20}, {77, 90}});
+        c.record(sound(0, "Piano"));
+        run(c, q, 1000);
+        c.input(0x90, 60, 100);
+        run(c, q, 5000);
+        c.input(0xB0, 74, 100);                                      // turned while recording
+        c.input(0x80, 60, 0);
+        run(c, q, 10000);
+        c.record(sound(0, "Piano"));
+        const auto& ev = c.layers()[0].events;
+        CHECK(ev.size() >= 5);
+        if (ev.size() >= 5) {
+            CHECK(ev[0].frame == 0 && ev[0].status == 0xB1 && ev[0].d1 == 74 && ev[0].d2 == 20);
+            CHECK(ev[1].frame == 0 && ev[1].status == 0xB1 && ev[1].d1 == 77 && ev[1].d2 == 90);
+            CHECK(ev[2].status == 0x91);
+        }
+        // A layer where nothing but a knob was turned is not kept.
+        c.record(sound(0, "Piano"));
+        run(c, q, 2000);
+        c.input(0xB0, 74, 10);
+        c.record(sound(0, "Piano"));
+        CHECK(c.layers().size() == 1);
+    }
+
+    // --- Kept and given back: the same loop, stopped; converted to another rate.
+    {
+        Looper a;
+        a.setTiming(50000, 0);
+        Recorder q;
+        a.record(sound(0, "Piano"));
+        run(a, q, 1000);
+        a.input(0x90, 60, 100);
+        run(a, q, 5000);
+        a.input(0x80, 60, 0);
+        run(a, q, 10000);
+        a.record(sound(0, "Piano"));
+        CHECK(a.duplicate(0, 0, 2) == 2);
+        CHECK(a.moveClip(0, 2, 4) == 2);
+        a.setMix(0, 90, 30);
+        const LoopState st = a.saved();
+        CHECK(st.layers.size() == 1 && st.unit == 15000.0 && st.rate == 50000);
+
+        Looper b;
+        b.setTiming(50000, 0);
+        CHECK(b.restore(st));
+        CHECK(b.state() == Looper::State::Stopped);
+        CHECK(b.length() == a.length() && b.unitCount() == 5);
+        CHECK(b.layers()[0].clips == std::vector<int>({0, 1, 4}));
+        CHECK(b.layers()[0].volume == 90 && b.layers()[0].pan == 30);
+        CHECK(b.layers()[0].events.size() == a.layers()[0].events.size());
+
+        Looper c;
+        c.setTiming(100000, 0);                                       // twice the rate: frames doubled
+        CHECK(c.restore(st));
+        CHECK(c.unitFrames() == 30000.0 && c.length() == 150000);
+        bool off = false;
+        for (const LoopEvent& e : c.layers()[0].events) off = off || (e.status == 0x81 && e.frame == 10000);
+        CHECK(off);
+
+        LoopState bad = st;
+        bad.layers[0].channel = 12;                                   // not a layer channel
+        CHECK(!c.restore(bad));
+        CHECK(c.layers().size() == 1);                                // unchanged
+        LoopState overlap = st;
+        overlap.layers[0].clips = {0, 0, 1};                          // the same place twice: once
+        CHECK(c.restore(overlap));
+        CHECK(c.layers()[0].clips == std::vector<int>({0, 1}));
+        CHECK(c.restore(LoopState()));                                // nothing: empty
+        CHECK(c.state() == Looper::State::Empty);
+    }
+
     // --- In bars, the unit is a bar.
     {
         Looper b;

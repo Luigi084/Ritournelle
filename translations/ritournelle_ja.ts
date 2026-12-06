@@ -496,6 +496,42 @@
         <translation>タップテンポ</translation>
     </message>
     <message>
+        <source>New project</source>
+        <translation>新しいプロジェクト</translation>
+    </message>
+    <message>
+        <source>The loop and the last recording will be cleared (the projects you saved stay in their files). Start a new project?</source>
+        <translation>ループと最後の録音が消去されます（保存したプロジェクトはファイルに残ります）。新しいプロジェクトを始めますか？</translation>
+    </message>
+    <message>
+        <source>Open a project</source>
+        <translation>プロジェクトを開く</translation>
+    </message>
+    <message>
+        <source>Ritournelle projects (*.ritournelle)</source>
+        <translation>Ritournelle プロジェクト (*.ritournelle)</translation>
+    </message>
+    <message>
+        <source>%1 cannot be opened: %2</source>
+        <translation>%1 を開けません：%2</translation>
+    </message>
+    <message>
+        <source>Project %1</source>
+        <translation>プロジェクト %1</translation>
+    </message>
+    <message>
+        <source>Save the project</source>
+        <translation>プロジェクトを保存</translation>
+    </message>
+    <message>
+        <source>%1 cannot be written: %2</source>
+        <translation>%1 を書き込めません：%2</translation>
+    </message>
+    <message>
+        <source>Project saved: %1</source>
+        <translation>プロジェクトを保存しました：%1</translation>
+    </message>
+    <message>
         <source>Reconnect</source>
         <translation>再接続</translation>
     </message>
@@ -522,6 +558,22 @@
     <message>
         <source>Export the &amp;loop...</source>
         <translation>ループを書き出す(&amp;L)...</translation>
+    </message>
+    <message>
+        <source>&amp;New project...</source>
+        <translation>新しいプロジェクト(&amp;N)...</translation>
+    </message>
+    <message>
+        <source>&amp;Open a project...</source>
+        <translation>プロジェクトを開く(&amp;O)...</translation>
+    </message>
+    <message>
+        <source>&amp;Save the project</source>
+        <translation>プロジェクトを保存(&amp;S)</translation>
+    </message>
+    <message>
+        <source>Save the project &amp;as...</source>
+        <translation>名前を付けてプロジェクトを保存(&amp;A)...</translation>
     </message>
     <message>
         <source>&amp;Quit</source>
@@ -751,6 +803,10 @@
         <translation>効果音</translation>
     </message>
     <message>
+        <source>80s synths</source>
+        <translation>80年代シンセ</translation>
+    </message>
+    <message>
         <source>Kick 2</source>
         <translation>バスドラム 2</translation>
     </message>
@@ -867,6 +923,30 @@
         <translation>鍵盤のパン</translation>
     </message>
     <message>
+        <source>Brightness</source>
+        <translation>明るさ</translation>
+    </message>
+    <message>
+        <source>Resonance</source>
+        <translation>レゾナンス</translation>
+    </message>
+    <message>
+        <source>Attack</source>
+        <translation>アタック</translation>
+    </message>
+    <message>
+        <source>Release</source>
+        <translation>リリース</translation>
+    </message>
+    <message>
+        <source>Wah speed</source>
+        <translation>ワウの速さ</translation>
+    </message>
+    <message>
+        <source>Wah depth</source>
+        <translation>ワウの深さ</translation>
+    </message>
+    <message>
         <source>Sound of the keys</source>
         <translation>鍵盤の音色</translation>
     </message>
@@ -909,6 +989,22 @@
     <message>
         <source>Fader %1 of the MiniLab</source>
         <translation>MiniLab のフェーダー %1</translation>
+    </message>
+    <message>
+        <source>Sound controls</source>
+        <translation>サウンド調整</translation>
+    </message>
+    <message>
+        <source>Knob %1 of the MiniLab</source>
+        <translation>MiniLab のノブ %1</translation>
+    </message>
+    <message>
+        <source>Reset</source>
+        <translation>リセット</translation>
+    </message>
+    <message>
+        <source>Every sound control back to the sound as it is</source>
+        <translation>すべてのサウンド調整を元の音に戻す</translation>
     </message>
     <message>
         <source>No sound</source>

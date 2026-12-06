@@ -139,7 +139,7 @@ static void files(const char* bank) {
         o.title = "Test";
         std::atomic<double> progress{0};
         std::string error;
-        const bool ok = Exporter::write(take, bank, o, &progress, nullptr, error);
+        const bool ok = Exporter::write(take, {bank}, o, &progress, nullptr, error);
         if (!ok) std::printf("%s: %s\n", c.name, error.c_str());
         CHECK(ok);
         CHECK(progress.load() == 1.0);
@@ -171,7 +171,7 @@ static void files(const char* bank) {
     o.tail = false;
     o.skip = 24000;
     std::string error;
-    CHECK(Exporter::write(take, bank, o, nullptr, nullptr, error));
+    CHECK(Exporter::write(take, {bank}, o, nullptr, nullptr, error));
     SF_INFO info{};
     if (SNDFILE* f = sf_open(o.path.string().c_str(), SFM_READ, &info)) {
         CHECK(info.frames == 24000);
@@ -179,7 +179,7 @@ static void files(const char* bank) {
     }
     // Cancelled: false, with a reason.
     std::atomic<bool> cancel{true};
-    CHECK(!Exporter::write(take, bank, o, nullptr, &cancel, error));
+    CHECK(!Exporter::write(take, {bank}, o, nullptr, &cancel, error));
     CHECK(error == "Cancelled");
     std::filesystem::remove_all(dir);
 }

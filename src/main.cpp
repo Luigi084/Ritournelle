@@ -140,7 +140,10 @@ int selfTest(int argc, char* argv[]) {
         } else {
             rt::audio::Synth synth(48000);
             std::string error;
-            if (!synth.load(QFile::encodeName(bank).toStdString(), error)) {
+            std::vector<std::string> files{QFile::encodeName(bank).toStdString()};
+            const QString synth80 = rt::audio::Engine::synth80Bank(bank);
+            if (!synth80.isEmpty()) files.push_back(QFile::encodeName(synth80).toStdString());
+            if (!synth.load(files, error)) {
                 line(QStringLiteral("ERROR: sound bank %1 unreadable: %2").arg(bank, QString::fromStdString(error)));
                 code = 9;
             } else {
@@ -161,6 +164,15 @@ int selfTest(int argc, char* argv[]) {
                 } else {
                     line(QStringLiteral("Sounds: %1 (%2 sounds, %3 drum kits), test note peak %4")
                              .arg(bank).arg(synth.sounds().size()).arg(synth.drumKits().size()).arg(peak, 0, 'f', 3));
+                }
+                // Ritournelle 80s, computed at build time: always shipped.
+                int synth80 = 0;
+                for (const rt::audio::Sound& s : synth.sounds()) synth80 += s.sfont == rt::audio::Sound::kSynth80Bank ? 1 : 0;
+                if (synth.bankCount() < 2 || synth80 == 0) {
+                    line(QStringLiteral("ERROR: the Ritournelle 80s bank is missing next to %1").arg(bank));
+                    code = 9;
+                } else {
+                    line(QStringLiteral("80s synths: %1 sounds").arg(synth80));
                 }
             }
         }

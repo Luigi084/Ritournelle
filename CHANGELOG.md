@@ -3,6 +3,29 @@
 Each section `## <label> — <date>` becomes the text of the GitHub release and of the "Update available"
 window. / Chaque section devient le texte de la version sur GitHub et de la fenêtre « Mise à jour disponible ».
 
+## beta 0.1 — 2026-12-06
+
+- Ritournelle 80s: 20 synthesizer sounds of the 1980s, in the new "80s synths" family after the General MIDI
+  ones: Brass Synth, Poly Synth, Juno Pad, String Machine, Sweep Pad, Vox Pad, Warm Pad, Saw / Square / Pulse /
+  Soft Lead, Synth Pluck, Analog / Acid / Square / Fat Bass, FM E.Piano, FM Bass, FM Bells, FM Mallet. Computed
+  by Ritournelle when it is built (analog waves through filters and envelopes, detuned layers, FM): no
+  recording of anyone's instrument, free like the rest. / Ritournelle 80s : 20 sons de synthés des années 80,
+  dans la nouvelle famille « Synthés années 80 » après celles du General MIDI. Calculés par Ritournelle à sa
+  compilation (ondes analogiques à travers filtres et enveloppes, couches désaccordées, FM) : aucun
+  enregistrement de l'instrument de quelqu'un, libres comme le reste.
+- Sound controls on knobs 3 to 8, on every sound: brightness, resonance, attack, release, wah speed, wah depth;
+  also as dials in the window, with Reset. Recorded in the loop: each layer starts with the controls it was
+  recorded with. / Réglages du son sur les encodeurs 3 à 8, sur tous les sons : brillance, résonance, attaque,
+  relâchement, vitesse et profondeur du wah ; aussi en boutons dans la fenêtre, avec Réinitialiser. Enregistrés
+  dans la boucle : chaque couche commence avec les réglages de son enregistrement.
+- Projects: what you were doing comes back when Ritournelle starts again, even after switching the computer
+  off (kept 2 s after each change). File > Save the project (Ctrl+S) / Open a project (Ctrl+O) / New project
+  for .ritournelle files. / Projets : ce que vous faisiez revient au lancement suivant, même après avoir éteint
+  l'ordinateur (gardé 2 s après chaque changement). Fichier > Sauvegarder le projet (Ctrl+S) / Ouvrir un projet
+  (Ctrl+O) / Nouveau projet pour les fichiers .ritournelle.
+- A loop made on a sound output at another rate is converted instead of playing at the wrong speed. / Une boucle
+  faite sur une sortie son à une autre fréquence est convertie au lieu de jouer à la mauvaise vitesse.
+
 ## alpha 0.09 — 2026-12-06
 
 - Export: the progress window no longer comes back after the file is written (it stayed at 99 % over the

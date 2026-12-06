@@ -46,6 +46,15 @@ struct LoopGrid {
     int barCount = 2;        // 1, 2, 4 or 8
 };
 
+// A loop as it can be kept in a file and given back (Looper::saved / restore).
+struct LoopState {
+    unsigned rate = 48000;        // the frames below are at this rate
+    double unit = 0;              // frames of a unit (see Looper::unitFrames)
+    bool hasGrid = false;
+    LoopGrid grid;
+    std::vector<LoopLayer> layers;
+};
+
 // The looper: records what is played (notes, sustain, modulation, pitch bend), then plays it again and
 // again, and records new layers over it, each with its own sound. A MIDI looper: the synthesizer plays the
 // layers, so they stay exact and keep their sound; recording to an audio file comes later.
@@ -106,6 +115,9 @@ public:
     // The keys' volume and pan (knobs 1 and 2): kept by the layers recorded from now on, and followed by the
     // one being recorded. Returns that layer's channel (the caller sets them on it), or -1.
     int setKeysMix(int volume, int pan);
+    // The keys' controllers (sound controls) when a layer starts: written at the start of each new layer, so
+    // that every turn of it starts with the sound it was recorded with.
+    void setKeysControllers(const std::vector<std::pair<uint8_t, uint8_t>>& cc) { m_keysCC = cc; }
 
     // Free loops or bars: taken into account for the next loop (the current one keeps its own).
     void setGrid(const LoopGrid& grid);
@@ -141,6 +153,11 @@ public:
     PadAction padRelease(int slot, int heldMs);
     void clear();
     void setMuted(int layer, bool muted);
+    // The loop to keep (a layer being recorded is left out), and a kept loop given back, stopped (frames
+    // converted when the sound output's rate changed). restore() returns false for a loop it cannot take
+    // (then nothing changes).
+    LoopState saved() const;
+    bool restore(const LoopState& state);
 
     // A message played live: keys on channel 1 (status 0x?0), pads on channel 10 (0x?9). Recorded when a
     // recording is going on; the keys go to the layer's channel. Returns true when the state changed
@@ -186,6 +203,7 @@ private:
     double m_unit = 0;                 // frames of a unit: a bar, or the first recording of a free loop
     int m_keysVolume = 100;
     int m_keysPan = 64;
+    std::vector<std::pair<uint8_t, uint8_t>> m_keysCC;
     uint16_t m_silence = 0;            // for the next version
     int m_recLayer = -1;
     Sound m_armedSound;

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #pragma once
+#include <QJsonObject>
 #include <QObject>
 #include <QString>
 #include <QTimer>
@@ -11,6 +12,7 @@
 #include "audio/Looper.h"
 #include "audio/Performance.h"
 #include "audio/Sounds.h"
+#include "audio/Synth.h"
 
 namespace rt::audio {
 
@@ -46,6 +48,9 @@ public:
     State state() const { return m_state; }
     QString detail() const { return m_detail; }           // English, technical
     QString bankPath() const { return m_bankPath; }
+    // Every bank file loaded, in Sound::sfont order: the main one, then Ritournelle 80s when it is there.
+    QStringList bankPaths() const;
+    static QString synth80Bank(const QString& mainBank);   // next to the main bank, or empty
     QString deviceName() const;
     QString apiName() const;
     unsigned sampleRate() const;
@@ -69,6 +74,11 @@ public:
     void selectKit(int index);
     int level(Level l) const { return m_levels[l]; }
     void setLevel(Level l, int value);
+    // Sound controls of the keys (knobs 3 to 8, see Synth::Control): heard at once, recorded in the loop and
+    // in takes; each new layer of the loop starts with them.
+    int soundControl(int control) const;
+    void setSoundControl(int control, int value);
+    void resetSoundControls();
 
     // Playing. Keys: channel 1; pads: drum kit on channel 10 (see padDrumNote).
     void keyNote(int note, int velocity);                  // velocity 0: released
@@ -86,6 +96,14 @@ public:
     void loopClear();
     void loopMute(int layer, bool muted);
     void loopRemove(int layer);
+    // Projects: what is needed to go on later where one left off (sounds, levels, sound controls, the loop
+    // with its blocks, the tempo, the last recording), as JSON. Loading waits for the sounds when they are
+    // not there yet. False with a reason (English) for a file that is not a Ritournelle project.
+    QJsonObject projectData() const;
+    bool loadProject(const QJsonObject& data, QString& error);
+    void newProject();                         // the loop and the last recording dropped, controls reset
+    bool projectPending() const { return !m_pendingProject.isEmpty(); }
+
     // Volume (CC 7) and pan (CC 10) of a layer, kept by the layer.
     void loopSetMix(int layer, int volume, int pan);
     // Blocks of a layer along the loop (see Looper::duplicate, moveClip, removeClip).
@@ -121,6 +139,7 @@ signals:
     void soundChanged(int index);
     void kitChanged(int index);
     void levelChanged(Level level, int value);
+    void soundControlChanged(int control, int value);
     void soundsLoaded();
     void loopChanged();                                    // state or layers of the loop
 
@@ -172,6 +191,10 @@ private:
     int m_sound = -1;
     int m_kit = -1;
     int m_levels[LevelCount] = {90, 40, 0, 100, 100, 64};
+    int m_controls[Synth::ControlCount] = {64, 64, 64, 64, 64, 0};
+    void controlsToLooper();
+    void applyProject(const QJsonObject& data);
+    QJsonObject m_pendingProject;
 };
 
 } // namespace rt::audio

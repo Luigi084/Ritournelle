@@ -33,7 +33,8 @@ public:
     static const char* extension(ExportOptions::Format f);   // "flac", "opus", "mp3"
 
     // progress: 0..1; cancel: checked often. Returns false with error (English) on failure or cancel.
-    static bool write(const Performance& take, const std::string& bankPath, const ExportOptions& options,
+    // banks: the same files, in the same order, as the synthesizer the take was played on.
+    static bool write(const Performance& take, const std::vector<std::string>& banks, const ExportOptions& options,
                       std::atomic<double>* progress, const std::atomic<bool>* cancel, std::string& error);
 };
 

@@ -15,6 +15,7 @@ It uses the following software, each under its own licence.
 | [Opus](https://opus-codec.org) and [libvorbis](https://xiph.org/vorbis/) | vcpkg (Windows and macOS) | BSD-3-Clause | linked dynamically (through libsndfile) | Ogg Opus files |
 | [LAME](https://lame.sourceforge.io) | vcpkg (Windows and macOS) | LGPL-2.0-or-later | linked dynamically (through libsndfile) | MP3 files |
 | [mpg123](https://www.mpg123.de) | vcpkg (Windows and macOS) | LGPL-2.1 | linked dynamically (through libsndfile) | MP3 reading (part of libsndfile's MP3 support) |
+| Ritournelle 80s | made with Ritournelle | GPL-3.0-or-later (Ritournelle's own work) | computed at build time by `tools/synthbank/make_80s_bank.cpp`, shipped in `sounds/` | 20 synthesizer sounds of the 1980s: analog waves and FM synthesized from nothing, no recording of anyone's instrument |
 | [GeneralUser GS](https://github.com/mrbumpy409/GeneralUser-GS) by S. Christian Collins | 2.0.3 (commit `684543d`) | GeneralUser GS licence v2.0 (free use, including in software; see `third_party/generaluser-gs/LICENSE.txt`) | downloaded at build time, shipped in `sounds/` with its licence | the sounds: 274 instruments, 13 drum kits |
 
 Tools used to build the packages (not shipped): [linuxdeploy](https://github.com/linuxdeploy/linuxdeploy) and its Qt

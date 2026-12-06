@@ -37,6 +37,15 @@ protected:
 
 private:
     void buildMenus();
+    // Projects (.ritournelle files) and the session: what was there when Ritournelle closed (or 2 s after
+    // the last change, in case the computer stops) comes back at the next launch.
+    void newProject();
+    void openProject();
+    void saveProject(bool choosePath);
+    void saveSession();
+    void restoreSession();
+    void projectEdited();
+    void showTitle();
     void retranslate();
     void refreshStatus();
     void showProblem(const QString& message);
@@ -91,6 +100,12 @@ private:
     QMenu* m_helpMenu = nullptr;
     QAction* m_quit = nullptr;
     QAction* m_takeAction = nullptr;
+    QAction* m_newProject = nullptr;
+    QAction* m_openProject = nullptr;
+    QAction* m_saveProject = nullptr;
+    QAction* m_saveProjectAs = nullptr;
+    QString m_projectPath;                 // the file the project was opened from or saved to, or empty
+    QTimer* m_autosave = nullptr;
     QAction* m_exportTake = nullptr;
     QAction* m_exportLoop = nullptr;
     QAction* m_reconnectAction = nullptr;

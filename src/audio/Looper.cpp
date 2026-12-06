@@ -49,6 +49,13 @@ LoopLayer Looper::newLayer(const Sound& keysSound, int channel) const {
     layer.sound = keysSound;
     layer.volume = m_keysVolume;
     layer.pan = m_keysPan;
+    for (const auto& [cc, value] : m_keysCC) {
+        LoopEvent e;
+        e.status = static_cast<uint8_t>(0xB0 | (layer.channel & 0x0F));
+        e.d1 = cc;
+        e.d2 = value;
+        layer.events.push_back(e);
+    }
     return layer;
 }
 
@@ -453,7 +460,8 @@ void Looper::finishOverdub() {
     m_autoFinish = false;
     if (m_recLayer < 0) return;
     releaseHeld(loopOffset());
-    if (m_layers[m_recLayer].events.empty()) m_layers.erase(m_layers.begin() + m_recLayer);   // nothing played
+    const LoopLayer& rec = m_layers[m_recLayer];
+    if (!rec.hasKeys && !rec.hasDrums) m_layers.erase(m_layers.begin() + m_recLayer);   // no note played
     m_recLayer = -1;
     relength();
     publish();
@@ -538,6 +546,61 @@ void Looper::clear() {
     m_state = State::Empty;
     m_command.store(Stop, std::memory_order_release);
     publish();
+}
+
+LoopState Looper::saved() const {
+    LoopState st;
+    st.rate = m_rate;
+    st.unit = m_unit;
+    st.hasGrid = m_loopHasGrid;
+    st.grid = m_loopGrid;
+    if (m_state == State::Empty || m_state == State::Armed || m_state == State::RecordingFirst) return st;
+    for (int i = 0; i < static_cast<int>(m_layers.size()); ++i)
+        if (i != m_recLayer) st.layers.push_back(m_layers[i]);
+    return st;
+}
+
+bool Looper::restore(const LoopState& st) {
+    if (st.layers.empty()) {
+        clear();
+        return true;
+    }
+    if (st.rate == 0 || st.unit <= 0 || st.layers.size() > static_cast<size_t>(kMaxLayers)) return false;
+    std::set<int> channels;
+    for (const LoopLayer& l : st.layers) {
+        if (l.channel < 1 || l.channel > kMaxLayers || !channels.insert(l.channel).second) return false;
+        if (l.units < 1 || l.clips.empty()) return false;
+        for (int c : l.clips)
+            if (c < 0 || c + l.units > kMaxUnits) return false;
+    }
+    clear();
+    const double ratio = static_cast<double>(m_rate) / st.rate;
+    m_loopHasGrid = st.hasGrid;
+    m_loopGrid = st.grid;
+    m_loopGrid.bpm = std::clamp(m_loopGrid.bpm, 40, 240);
+    m_loopGrid.beatsPerBar = std::clamp(m_loopGrid.beatsPerBar, 1, 12);
+    // A bar from the tempo at this rate (exact); a free loop's unit converted.
+    m_unit = m_loopHasGrid ? beatFrames() * m_loopGrid.beatsPerBar : st.unit * ratio;
+    m_layers = st.layers;
+    for (LoopLayer& l : m_layers) {
+        std::sort(l.clips.begin(), l.clips.end());
+        l.clips.erase(std::unique(l.clips.begin(), l.clips.end()), l.clips.end());
+        // Blocks of a layer never overlap: the ones that would are left out.
+        std::vector<int> kept;
+        for (int c : l.clips)
+            if (kept.empty() || c >= kept.back() + l.units) kept.push_back(c);
+        l.clips = kept;
+        const uint32_t end = std::max<uint32_t>(1, unitFrame(l.units));
+        for (LoopEvent& e : l.events) {
+            const double f = ratio == 1.0 ? e.frame : std::round(e.frame * ratio);
+            e.frame = static_cast<uint32_t>(std::clamp(f, 0.0, static_cast<double>(end - 1)));
+        }
+        std::stable_sort(l.events.begin(), l.events.end(), [](const LoopEvent& a, const LoopEvent& b) { return a.frame < b.frame; });
+    }
+    relength();
+    m_state = State::Stopped;
+    publish();
+    return true;
 }
 
 void Looper::setMuted(int layer, bool muted) {

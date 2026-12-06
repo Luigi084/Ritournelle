@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Tests of the sound layer without a sound card: the sound list, the pads' drum notes, and, when the
 // GeneralUser GS bank was downloaded at configure time, notes actually rendered by FluidSynth.
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include <cstring>
@@ -50,7 +51,8 @@ static void catalogue() {
     CHECK(melodic[3].category() == 4);        // Basses
     CHECK(std::string(categoryName(0)) == "Pianos");
     CHECK(std::string(categoryName(15)) == "Sound effects");
-    CHECK(std::string(categoryName(16)).empty());
+    CHECK(std::string(categoryName(16)) == "80s synths");
+    CHECK(std::string(categoryName(17)).empty());
     CHECK(nextCategoryStart(melodic, 0) == 3);   // pianos -> basses
     CHECK(nextCategoryStart(melodic, 3) == 4);   // basses -> strings
     CHECK(nextCategoryStart(melodic, 4) == 0);   // wraps
@@ -151,10 +153,100 @@ static void limiter() {
     CHECK(b[6] > 0.99f && b[6] <= 1.0f);
 }
 
+// The main bank and Ritournelle 80s together: the 80s sounds come last, in their family, and play.
+static void twoBanks(const char* bank, const char* synth80) {
+    if (!bank || !synth80 || !std::ifstream(bank).good() || !std::ifstream(synth80).good()) {
+        std::printf("SKIP two banks: a bank is missing\n");
+        return;
+    }
+    Synth s(48000);
+    std::string error;
+    CHECK(s.load(std::vector<std::string>{bank, synth80}, error));
+    CHECK(s.bankCount() == 2);
+    int n80 = 0;
+    bool after = true, seen80 = false;
+    for (const Sound& snd : s.sounds()) {
+        if (snd.sfont == Sound::kSynth80Bank) {
+            ++n80;
+            seen80 = true;
+            CHECK(snd.category() == Sound::kSynth80Category);
+        } else if (seen80) {
+            after = false;
+        }
+    }
+    std::printf("80s synths: %d sounds\n", n80);
+    CHECK(n80 == 20);
+    CHECK(after);
+    CHECK(!s.drumKits().empty());
+    for (const Sound& snd : s.drumKits()) CHECK(snd.sfont == 0);
+    // Every 80s sound plays, in tune enough to be heard, without exceeding full scale.
+    for (const Sound& snd : s.sounds()) {
+        if (snd.sfont != Sound::kSynth80Bank) continue;
+        s.select(0, snd);
+        s.noteOn(0, 60, 100);
+        std::vector<float> buf(2 * 24000);
+        s.render(buf.data(), 24000);
+        s.noteOff(0, 60);
+        float peak = 0;
+        for (float v : buf) peak = std::max(peak, std::fabs(v));
+        if (peak < 0.01f || peak > 1.0f) std::printf("%s: peak %.3f\n", snd.name.c_str(), peak);
+        CHECK(peak > 0.01f && peak <= 1.0f);
+        s.allSoundsOff();
+        s.render(buf.data(), 24000);
+    }
+    // Sound controls: brightness darkens and brightens, attack slows the start.
+    const Sound* lead = nullptr;
+    for (const Sound& snd : s.sounds())
+        if (snd.name == "Saw Lead") lead = &snd;
+    CHECK(lead != nullptr);
+    if (lead) {
+        const auto play = [&](int cc, int value, float* firstPeak) {
+            s.allSoundsOff();
+            std::vector<float> quiet(2 * 4800);
+            s.render(quiet.data(), 4800);
+            s.select(0, *lead);
+            s.controlChange(0, cc, value);
+            s.noteOn(0, 57, 100);
+            std::vector<float> buf(2 * 24000);
+            s.render(buf.data(), 24000);
+            s.noteOff(0, 57);
+            s.controlChange(0, cc, Synth::controlDefault(cc == 73 ? Synth::Attack : Synth::Brightness));
+            if (firstPeak) {
+                *firstPeak = 0;
+                for (int i = 0; i < 2 * 480; ++i) *firstPeak = std::max(*firstPeak, std::fabs(buf[i]));   // 10 ms
+            }
+            // High frequencies: the energy of the differences against the energy of the signal.
+            double d = 0, e = 0;
+            for (size_t i = 2 * 12000; i + 2 < buf.size(); i += 2) {
+                d += (buf[i + 2] - buf[i]) * (buf[i + 2] - buf[i]);
+                e += buf[i] * buf[i];
+            }
+            return e > 0 ? d / e : 0.0;
+        };
+        const double dark = play(74, 0, nullptr), normal = play(74, 64, nullptr), bright = play(74, 127, nullptr);
+        // (Fully open, the filter's resonant peak goes away: brighter is not more "high" energy here, but it
+        // must sound different.)
+        std::printf("brightness: dark %.5f, as is %.5f, bright %.5f\n", dark, normal, bright);
+        CHECK(dark < normal * 0.5);
+        CHECK(std::fabs(bright - normal) > normal * 0.1);
+        float fast = 0, slow = 0;
+        play(73, 64, &fast);
+        play(73, 127, &slow);
+        std::printf("attack: first 10 ms peak %.3f, slow %.3f\n", fast, slow);
+        CHECK(slow < fast * 0.3);
+    }
+
+    // A missing extra bank: the main one still loads.
+    Synth t(48000);
+    CHECK(t.load(std::vector<std::string>{bank, "/nonexistent/none.sf2"}, error));
+    CHECK(t.bankCount() == 1);
+}
+
 int main(int argc, char** argv) {
     catalogue();
     limiter();
     rendering(argc > 1 ? argv[1] : nullptr);
+    twoBanks(argc > 1 ? argv[1] : nullptr, argc > 2 ? argv[2] : nullptr);
     const std::vector<std::string> apis = AudioOutput::compiledApis();
     std::printf("audio systems:");
     for (const std::string& a : apis) std::printf(" %s", a.c_str());

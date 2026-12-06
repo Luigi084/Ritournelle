@@ -8,21 +8,31 @@
 #include <QDesktopServices>
 #include <QElapsedTimer>
 #include <QEvent>
+#include <QDir>
+#include <QFile>
+#include <QFileDialog>
+#include <QFileInfo>
 #include <QFrame>
 #include <QHBoxLayout>
 #include <QIcon>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QJsonParseError>
 #include <QLabel>
 #include <QMenu>
 #include <QMenuBar>
 #include <QMessageBox>
 #include <QPushButton>
+#include <QSaveFile>
 #include <QSettings>
 #include <QSplitter>
+#include <QStandardPaths>
 #include <QTimer>
 #include <QUrl>
 #include <QVBoxLayout>
 
 #include "DiagnosticDialog.h"
+#include "Dialogs.h"
 #include "LoopPanel.h"
 #include "TrackView.h"
 #include "SoundPanel.h"
@@ -184,12 +194,15 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     });
     connect(m_device, &MiniLabDevice::knobChanged, this, [this](int knob, int value, int) {
         m_surface->setKnob(knob, value);
-        // Knob 1: volume of the keys, knob 2: their pan; the others are free for now.
+        // Knob 1: volume of the keys, knob 2: their pan; knobs 3 to 8: the sound controls.
         QString l1;
         if (knob == 0 || knob == 1) {
             const Engine::Level level = knob == 0 ? Engine::KeysVolume : Engine::KeysPan;
             m_engine->setLevel(level, value);
             l1 = SoundPanel::levelName(level, true);
+        } else if (knob - 2 < rt::audio::Synth::ControlCount) {
+            m_engine->setSoundControl(knob - 2, value);
+            l1 = SoundPanel::controlName(knob - 2, true);
         } else {
             l1 = oled(QT_TR_NOOP("Knob %1")).arg(knob + 1);
         }
@@ -277,11 +290,158 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
         if (m_diagnostic) m_diagnostic->log(in, bytes, meaning);
     });
 
+    // Every change is kept in the session, 2 s after the last one.
+    m_autosave = new QTimer(this);
+    m_autosave->setSingleShot(true);
+    m_autosave->setInterval(2000);
+    connect(m_autosave, &QTimer::timeout, this, &MainWindow::saveSession);
+    restoreSession();
+    connect(m_engine, &Engine::loopChanged, this, &MainWindow::projectEdited);
+    connect(m_engine, &Engine::levelChanged, this, &MainWindow::projectEdited);
+    connect(m_engine, &Engine::soundChanged, this, &MainWindow::projectEdited);
+    connect(m_engine, &Engine::kitChanged, this, &MainWindow::projectEdited);
+    connect(m_engine, &Engine::soundControlChanged, this, &MainWindow::projectEdited);
+    connect(m_engine, &Engine::takeChanged, this, &MainWindow::projectEdited);
+
     retranslate();
     resize(1120, 880);
 }
 
+namespace {
+
+QString sessionFile() {
+    const QString dir = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
+    return dir.isEmpty() ? QString() : QDir(dir).filePath(QStringLiteral("session.ritournelle"));
+}
+
+QString projectsFolder() {
+    QString music = QStandardPaths::writableLocation(QStandardPaths::MusicLocation);
+    if (music.isEmpty()) music = QDir::homePath();
+    return QDir(music).filePath(QStringLiteral("Ritournelle"));
+}
+
+// Written whole or not at all (a temporary file renamed at the end).
+bool writeJson(const QString& path, const QJsonObject& o, QString& error) {
+    if (!QDir().mkpath(QFileInfo(path).absolutePath())) {
+        error = QDir::toNativeSeparators(QFileInfo(path).absolutePath());
+        return false;
+    }
+    QSaveFile f(path);
+    if (!f.open(QIODevice::WriteOnly)) {
+        error = f.errorString();
+        return false;
+    }
+    f.write(QJsonDocument(o).toJson(QJsonDocument::Compact));
+    if (!f.commit()) {
+        error = f.errorString();
+        return false;
+    }
+    return true;
+}
+
+bool readJson(const QString& path, QJsonObject& o, QString& error) {
+    QFile f(path);
+    if (!f.open(QIODevice::ReadOnly)) {
+        error = f.errorString();
+        return false;
+    }
+    QJsonParseError pe;
+    const QJsonDocument d = QJsonDocument::fromJson(f.readAll(), &pe);
+    if (pe.error != QJsonParseError::NoError || !d.isObject()) {
+        error = pe.errorString();
+        return false;
+    }
+    o = d.object();
+    return true;
+}
+
+} // namespace
+
+void MainWindow::projectEdited() {
+    if (m_autosave) m_autosave->start();
+}
+
+void MainWindow::saveSession() {
+    const QString path = sessionFile();
+    // A session not given back yet (no sounds so far) is not overwritten with an empty one.
+    if (path.isEmpty() || m_engine->projectPending()) return;
+    QString error;
+    writeJson(path, m_engine->projectData(), error);   // best effort: nothing to tell
+}
+
+void MainWindow::restoreSession() {
+    m_projectPath = QSettings().value(QStringLiteral("project/path")).toString();
+    QJsonObject o;
+    QString error;
+    const QString path = sessionFile();
+    if (!path.isEmpty() && QFileInfo::exists(path) && readJson(path, o, error)) m_engine->loadProject(o, error);
+}
+
+void MainWindow::showTitle() {
+    QString title = QStringLiteral("Ritournelle %1").arg(QStringLiteral(RITOURNELLE_VERSION_LABEL));
+    if (!m_projectPath.isEmpty()) title = QFileInfo(m_projectPath).completeBaseName() + QStringLiteral(" - ") + title;
+    setWindowTitle(title);
+}
+
+void MainWindow::newProject() {
+    const bool something = !m_engine->looper().layers().empty() || !m_engine->lastTake().empty();
+    if (something && !Dialogs::confirm(this, tr("New project"),
+                                       tr("The loop and the last recording will be cleared (the projects you saved stay in "
+                                          "their files). Start a new project?"),
+                                       tr("New project")))
+        return;
+    m_engine->newProject();
+    m_projectPath.clear();
+    QSettings().remove(QStringLiteral("project/path"));
+    showTitle();
+    saveSession();
+}
+
+void MainWindow::openProject() {
+    QSettings s;
+    const QString start = m_projectPath.isEmpty() ? projectsFolder() : QFileInfo(m_projectPath).absolutePath();
+    const QString path = QFileDialog::getOpenFileName(this, tr("Open a project"), start, tr("Ritournelle projects (*.ritournelle)"));
+    if (path.isEmpty()) return;
+    QJsonObject o;
+    QString error;
+    if (!readJson(path, o, error) || !m_engine->loadProject(o, error)) {
+        Dialogs::warning(this, tr("Open a project"), tr("%1 cannot be opened: %2").arg(QDir::toNativeSeparators(path), error));
+        return;
+    }
+    m_projectPath = path;
+    s.setValue(QStringLiteral("project/path"), path);
+    showTitle();
+    saveSession();
+}
+
+void MainWindow::saveProject(bool choosePath) {
+    QString path = m_projectPath;
+    if (choosePath || path.isEmpty()) {
+        const QString start = path.isEmpty()
+                                  ? QDir(projectsFolder()).filePath(tr("Project %1").arg(QDateTime::currentDateTime().toString(QStringLiteral("yyyy-MM-dd HH-mm"))) +
+                                                                    QStringLiteral(".ritournelle"))
+                                  : path;
+        QDir().mkpath(QFileInfo(start).absolutePath());
+        path = QFileDialog::getSaveFileName(this, tr("Save the project"), start, tr("Ritournelle projects (*.ritournelle)"));
+        if (path.isEmpty()) return;
+        if (!path.endsWith(QStringLiteral(".ritournelle"), Qt::CaseInsensitive)) path += QStringLiteral(".ritournelle");
+    }
+    QString error;
+    if (!writeJson(path, m_engine->projectData(), error)) {
+        Dialogs::warning(this, tr("Save the project"), tr("%1 cannot be written: %2").arg(QDir::toNativeSeparators(path), error));
+        return;
+    }
+    m_projectPath = path;
+    QSettings().setValue(QStringLiteral("project/path"), path);
+    showTitle();
+    m_status->setText(tr("Project saved: %1").arg(QDir::toNativeSeparators(path)));
+    QTimer::singleShot(4000, this, &MainWindow::refreshStatus);
+}
+
 MainWindow::~MainWindow() {
+    // What is there now comes back at the next launch.
+    if (m_autosave) m_autosave->stop();
+    saveSession();
     // The device gives its display back while this window is still whole (its signals reach this window).
     m_device->disconnect(this);
     delete m_device;
@@ -305,6 +465,15 @@ void MainWindow::startDevice() {
 
 void MainWindow::buildMenus() {
     m_fileMenu = menuBar()->addMenu(QString());
+    m_newProject = m_fileMenu->addAction(QString(), this, &MainWindow::newProject);
+    m_newProject->setShortcut(QKeySequence::New);
+    m_openProject = m_fileMenu->addAction(QString(), this, &MainWindow::openProject);
+    m_openProject->setShortcut(QKeySequence::Open);
+    m_saveProject = m_fileMenu->addAction(QString(), this, [this] { saveProject(false); });
+    m_saveProject->setShortcut(QKeySequence::Save);
+    m_saveProjectAs = m_fileMenu->addAction(QString(), this, [this] { saveProject(true); });
+    m_saveProjectAs->setShortcut(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_S));
+    m_fileMenu->addSeparator();
     m_takeAction = m_fileMenu->addAction(QString(), this, [this] { m_loop->toggleTake(); });
     m_takeAction->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_R));
     m_exportTake = m_fileMenu->addAction(QString(), this, [this] { m_loop->exportTake(); });
@@ -380,7 +549,7 @@ void MainWindow::changeEvent(QEvent* e) {
 }
 
 void MainWindow::retranslate() {
-    setWindowTitle(QStringLiteral("Ritournelle %1").arg(QStringLiteral(RITOURNELLE_VERSION_LABEL)));
+    showTitle();
     m_title->setText(QStringLiteral("Ritournelle"));
     m_reconnect->setText(tr("Reconnect"));
     m_reconnect->setToolTip(tr("Closes the connection to the keyboard and searches for it again."));
@@ -393,6 +562,10 @@ void MainWindow::retranslate() {
     m_takeAction->setText(tr("&Record / stop recording"));
     m_exportTake->setText(tr("&Export the recording..."));
     m_exportLoop->setText(tr("Export the &loop..."));
+    m_newProject->setText(tr("&New project..."));
+    m_openProject->setText(tr("&Open a project..."));
+    m_saveProject->setText(tr("&Save the project"));
+    m_saveProjectAs->setText(tr("Save the project &as..."));
     m_quit->setText(tr("&Quit"));
     m_keyboardMenu->setTitle(tr("&Keyboard"));
     m_reconnectAction->setText(tr("&Reconnect"));

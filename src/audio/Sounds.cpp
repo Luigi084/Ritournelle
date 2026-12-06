@@ -6,10 +6,11 @@
 namespace rt::audio {
 
 const char* categoryName(int category) {
-    static const char* names[kCategoryCount] = {
+    static const char* names[] = {
         "Pianos", "Chromatic percussion", "Organs", "Guitars", "Basses", "Strings", "Ensembles", "Brass",
         "Reeds", "Pipes and flutes", "Synth leads", "Synth pads", "Synth effects", "World", "Percussion",
-        "Sound effects"};
+        "Sound effects", "80s synths"};
+    static_assert(sizeof names / sizeof names[0] == kCategoryCount, "one name per family");
     return category >= 0 && category < kCategoryCount ? names[category] : "";
 }
 
@@ -18,6 +19,7 @@ void sortSounds(const std::vector<Sound>& all, std::vector<Sound>& melodic, std:
     kits.clear();
     for (const Sound& s : all) (s.isDrumKit() ? kits : melodic).push_back(s);
     std::stable_sort(melodic.begin(), melodic.end(), [](const Sound& a, const Sound& b) {
+        if (a.sfont != b.sfont) return a.sfont < b.sfont;   // the 80s synths after the General MIDI sounds
         return a.program != b.program ? a.program < b.program : a.bank < b.bank;
     });
     std::stable_sort(kits.begin(), kits.end(), [](const Sound& a, const Sound& b) {

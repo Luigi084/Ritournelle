@@ -11,19 +11,22 @@ Ritournelle wants to use **100 % of the MiniLab 3**: choose sounds from the keyb
 them, record in high quality (up to 24 bit / 192 kHz, FLAC and Ogg Opus), with the best free sound libraries.
 A kind of GarageBand made for a 25-key keyboard, open to everyone.
 
-## Status: alpha 0.09 — blocks along the loop, volume per layer
+## Status: beta 0.1 — 80s synths, sound controls, projects
 
 What works today:
 
 - **sound**: plug the MiniLab 3, play. 274 sounds and 13 drum kits (the free *GeneralUser GS* bank, included),
-  through the computer's default sound output;
+  plus **20 synthesizer sounds of the 1980s** (*Ritournelle 80s*: analog brass, poly synth, pads, string machine,
+  leads, basses, FM electric piano, FM bass, bells...), computed by Ritournelle itself, through the computer's
+  default sound output;
 - **main encoder**: turn it to change the sound, press it to jump to the next family (pianos, organs,
   guitars...); the name is shown on the MiniLab's display, and the window lists every sound by family;
 - **pads, bank A**: drums (kick, snare, hi-hats, clap, toms, crash);
 - **pads, bank B** (Shift + Pad 2): one pad per layer of the loop, in the colour of its track: press an empty pad
   to record, press again to keep, short press to mute or hear, hold 1.5 s to remove;
-- **faders**: volume, reverb, chorus, drums; **knobs 1 and 2**: volume and pan of the keys; touch strips (pitch
-  and vibrato) and the sustain pedal play too;
+- **faders**: volume, reverb, chorus, drums; **knobs 1 and 2**: volume and pan of the keys; **knobs 3 to 8**:
+  sound controls on any sound (brightness, resonance, attack, release, wah speed and depth), also as dials in the
+  window, recorded in the loop; touch strips (pitch and vibrato) and the sustain pedal play too;
 - **loop**: Shift + Pad 7 (Rec) arms it, the first note starts it, Rec again closes it; then each Rec records a
   new layer over it with the current sound (drums, bass, chords...); Shift + Pad 6 plays or stops, Shift + Pad 4
   undoes the last layer; up to 8 layers (also keys R, Space, Ctrl+Z);
@@ -36,10 +39,13 @@ What works today:
 - **recording to a file**: Record (Ctrl+R) takes everything played, keys, pads and loop; Export (Ctrl+E) writes it
   as **FLAC** (24 bits / 48 kHz by default, 16 or 24 bits from 44.1 to 192 kHz), **Ogg Opus** or **MP3** 320 kbit/s;
   the loop alone can be exported too, played as many times as wanted (once: a seamless loop);
+- **projects**: everything (sounds, levels, controls, the loop with its blocks, the last recording) comes back
+  at the next launch, even after the computer was switched off; projects can also be saved and opened as
+  `.ritournelle` files (Ctrl+S, Ctrl+O);
 - the MiniLab 3 is found automatically and followed when it is plugged in or out, drawn live in the window;
 - MIDI diagnostic window, 9 languages, automatic updates.
 
-Coming next (see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)): saving loops, choice of the sound output and latency, more sound libraries (SFZ).
+Coming next (see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)): choice of the sound output and latency, more sound libraries (SFZ).
 
 ### The MiniLab 3 must be in DAW mode
 
@@ -95,13 +101,17 @@ Ritournelle veut exploiter **100 % du MiniLab 3** : choisir les sons depuis le c
 boucler, enregistrer en haute qualité (jusqu'à 24 bits / 192 kHz, FLAC et Ogg Opus), avec les meilleures banques
 de sons libres. Une sorte de GarageBand pensé pour un clavier 25 touches, ouvert à tous.
 
-**État : alpha 0.09, blocs dans la boucle, volume par couche.** Branchez le MiniLab 3 et jouez : 274 sons et 13 kits de batterie (la
-banque libre *GeneralUser GS*, fournie) sur la sortie son par défaut de l'ordinateur. L'encodeur principal change
+**État : bêta 0.1, synthés années 80, réglages du son, projets.** Branchez le MiniLab 3 et jouez : 274 sons et 13 kits de
+batterie (la banque libre *GeneralUser GS*, fournie) et **20 sons de synthés des années 80** (*Ritournelle 80s* :
+cuivres analogiques, poly synth, nappes, string machine, leads, basses, piano électrique FM, basse FM,
+cloches…, calculés par Ritournelle elle-même) sur la sortie son par défaut de l'ordinateur. L'encodeur principal change
 de son (tourner) ou de famille (appuyer), le nom s'affiche sur l'écran du MiniLab et la fenêtre liste tous les sons
 par famille. Les pads de la banque A jouent la batterie ; ceux de la banque B (Shift + Pad 2) portent les couches
 de la boucle, un pad par couche dans la couleur de sa piste (appuyer pour enregistrer, couper ou entendre,
 maintenir pour effacer) ; les faders règlent volume, réverbération, chorus et batterie, les
-encodeurs 1 et 2 le volume et le panoramique du clavier ; bandes tactiles et pédale de sustain fonctionnent.
+encodeurs 1 et 2 le volume et le panoramique du clavier, les **encodeurs 3 à 8 les réglages du son** (brillance,
+résonance, attaque, relâchement, vitesse et profondeur du wah, sur n'importe quel son, aussi en boutons dans la
+fenêtre, enregistrés dans la boucle) ; bandes tactiles et pédale de sustain fonctionnent.
 **Boucle** : Shift + Pad 7 (Rec) l'arme, la première note la démarre, Rec la referme ; chaque Rec suivant enregistre
 une nouvelle couche par-dessus avec le son du moment (batterie, basse, accords…) ; Shift + Pad 6 lit ou arrête,
 Shift + Pad 4 annule la dernière couche ; jusqu'à 8 couches, chacune entendue ou coupée depuis la fenêtre
@@ -114,8 +124,11 @@ pour couper ; vumètre stéréo. **Enregistrement** : Enregistrer (Ctrl+R) prend
 et boucle ; Exporter (Ctrl+E) l'écrit en **FLAC** (24 bits / 48 kHz par défaut, 16 ou 24 bits de 44,1 à
 192 kHz), **Ogg Opus** ou **MP3** 320 kbit/s ; la boucle seule s'exporte aussi, jouée autant de fois que voulu
 (une fois : boucle sans blanc).
+**Projets** : tout (sons, niveaux, réglages, la boucle et ses blocs, le dernier enregistrement) revient au
+lancement suivant, même après avoir éteint l'ordinateur ; un projet se sauvegarde aussi et se rouvre en fichier
+`.ritournelle` (Ctrl+S, Ctrl+O).
 Détection automatique, clavier dessiné en direct, diagnostic MIDI, 9 langues, mises à jour automatiques.
-À venir : sauvegarde des boucles, choix de la
+À venir : choix de la
 sortie son et de la latence, banques SFZ.
 
 **Le MiniLab 3 doit être en mode DAW** : appuyez sur **Shift + Pad 3** jusqu'à ce que l'écran affiche **DAW**

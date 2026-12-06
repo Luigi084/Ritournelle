@@ -22,6 +22,7 @@ constexpr int kKeys = 0;     // MIDI channel 1
 constexpr int kDrums = 9;    // MIDI channel 10
 constexpr int kRetryMs = 3000;
 const char* kBankFile = "GeneralUser-GS.sf2";
+const char* kSynth80File = "Ritournelle-80s.sf2";
 
 const std::vector<Sound>& none() {
     static const std::vector<Sound> empty;
@@ -35,7 +36,8 @@ QString bankIn(const QString& path) {
     if (!fi.isDir()) return QString();
     const QDir dir(path);
     if (dir.exists(QString::fromLatin1(kBankFile))) return dir.absoluteFilePath(QString::fromLatin1(kBankFile));
-    const QStringList sf2 = dir.entryList({QStringLiteral("*.sf2"), QStringLiteral("*.SF2")}, QDir::Files, QDir::Name);
+    QStringList sf2 = dir.entryList({QStringLiteral("*.sf2"), QStringLiteral("*.SF2")}, QDir::Files, QDir::Name);
+    sf2.removeAll(QString::fromLatin1(kSynth80File));   // an extra bank, not a General MIDI one
     return sf2.isEmpty() ? QString() : dir.absoluteFilePath(sf2.first());
 }
 
@@ -65,6 +67,7 @@ Engine::Engine(QObject* parent) : QObject(parent) {
         m_levels[i] = std::clamp(s.value(QString::fromLatin1(keys[i]), m_levels[i]).toInt(), 0, 127);
     s.endGroup();
     m_looper.setKeysMix(m_levels[KeysVolume], m_levels[KeysPan]);
+    controlsToLooper();
     s.beginGroup(QStringLiteral("loop"));
     LoopGrid g;
     g.bars = s.value(QStringLiteral("bars"), false).toBool();
@@ -191,8 +194,12 @@ void Engine::openOutput() {
         return;
     }
     const unsigned rate = m_output->sampleRate();
-    // What is played over the loop is placed where it was heard: the output's delay is taken off.
+    // What is played over the loop is placed where it was heard: the output's delay is taken off. A loop
+    // made at another rate (another output) is converted.
+    const bool convert = rate != m_looper.sampleRate() && !m_looper.layers().empty();
+    const LoopState kept = convert ? m_looper.saved() : LoopState();
     m_looper.setTiming(rate, static_cast<unsigned>(m_output->latencyMs() * rate / 1000.0 + 0.5));
+    if (convert) m_looper.restore(kept);
     if (!m_synth || m_synth->sampleRate() != rate) {
         // First start, or a device with another sample rate: the synthesizer is made for it.
         if (!loadBank(rate)) {
@@ -200,24 +207,49 @@ void Engine::openOutput() {
             return;
         }
     }
+    if (!m_pendingProject.isEmpty()) {
+        // A project opened before the sounds were there (at start): now.
+        const QJsonObject p = m_pendingProject;
+        m_pendingProject = QJsonObject();
+        applyProject(p);
+    }
     applyAll();
     m_live.store(m_synth.get(), std::memory_order_release);
     setState(State::Ready);
 }
 
+QString Engine::synth80Bank(const QString& mainBank) {
+    if (mainBank.isEmpty()) return QString();
+    const QString f = QFileInfo(mainBank).absoluteDir().filePath(QString::fromLatin1(kSynth80File));
+    return QFileInfo::exists(f) ? f : QString();
+}
+
+QStringList Engine::bankPaths() const {
+    QStringList list;
+    if (m_bankPath.isEmpty()) return list;
+    list << m_bankPath;
+    const QString extra = synth80Bank(m_bankPath);
+    // Only what the synthesizer really loaded (an unreadable extra bank is left out).
+    if (!extra.isEmpty() && (!m_synth || m_synth->bankCount() > 1)) list << extra;
+    return list;
+}
+
 bool Engine::loadBank(unsigned rate) {
     auto synth = std::make_unique<Synth>(rate);
     std::string error;
-    if (!synth->load(QFile::encodeName(m_bankPath).toStdString(), error)) {
+    std::vector<std::string> files{QFile::encodeName(m_bankPath).toStdString()};
+    const QString extra = synth80Bank(m_bankPath);
+    if (!extra.isEmpty()) files.push_back(QFile::encodeName(extra).toStdString());
+    if (!synth->load(files, error)) {
         setState(State::BankError, QString::fromStdString(error));
         return false;
     }
     // The choices of the last session, found again by bank and program (the list may change with the bank).
     QSettings st;
     st.beginGroup(QStringLiteral("sound"));
-    const auto find = [](const std::vector<Sound>& list, int bank, int program) {
+    const auto find = [](const std::vector<Sound>& list, const Sound& s) {
         for (size_t i = 0; i < list.size(); ++i)
-            if (list[i].bank == bank && list[i].program == program) return static_cast<int>(i);
+            if (list[i] == s) return static_cast<int>(i);
         return list.empty() ? -1 : 0;
     };
     const int keep = m_sound >= 0 && m_synth ? m_sound : -1;
@@ -226,6 +258,7 @@ bool Engine::loadBank(unsigned rate) {
     else {
         wanted.bank = st.value(QStringLiteral("bank"), 0).toInt();
         wanted.program = st.value(QStringLiteral("program"), 0).toInt();
+        wanted.sfont = st.value(QStringLiteral("sfont"), 0).toInt();
     }
     if (m_kit >= 0 && m_synth && m_kit < static_cast<int>(m_synth->drumKits().size())) wantedKit = m_synth->drumKits()[m_kit];
     else {
@@ -233,8 +266,8 @@ bool Engine::loadBank(unsigned rate) {
         wantedKit.program = st.value(QStringLiteral("kitProgram"), 0).toInt();
     }
     m_synth = std::move(synth);
-    m_sound = find(m_synth->sounds(), wanted.bank, wanted.program);
-    m_kit = find(m_synth->drumKits(), wantedKit.bank, wantedKit.program);
+    m_sound = find(m_synth->sounds(), wanted);
+    m_kit = find(m_synth->drumKits(), wantedKit);
     emit soundsLoaded();
     emit soundChanged(m_sound);
     emit kitChanged(m_kit);
@@ -246,7 +279,34 @@ void Engine::applyAll() {
     if (m_sound >= 0) doSelect(kKeys, m_synth->sounds()[m_sound]);
     if (m_kit >= 0) doSelect(kDrums, m_synth->drumKits()[m_kit]);
     for (int i = 0; i < LevelCount; ++i) setLevel(static_cast<Level>(i), m_levels[i]);
+    for (int c = 0; c < Synth::ControlCount; ++c) doCC(kKeys, Synth::controlCC(static_cast<Synth::Control>(c)), m_controls[c]);
     applyLayers();
+}
+
+int Engine::soundControl(int control) const {
+    return control >= 0 && control < Synth::ControlCount ? m_controls[control] : 0;
+}
+
+void Engine::controlsToLooper() {
+    std::vector<std::pair<uint8_t, uint8_t>> cc;
+    for (int c = 0; c < Synth::ControlCount; ++c)
+        cc.emplace_back(static_cast<uint8_t>(Synth::controlCC(static_cast<Synth::Control>(c))), static_cast<uint8_t>(m_controls[c]));
+    m_looper.setKeysControllers(cc);
+}
+
+void Engine::setSoundControl(int control, int value) {
+    if (control < 0 || control >= Synth::ControlCount) return;
+    value = std::clamp(value, 0, 127);
+    m_controls[control] = value;
+    controlsToLooper();
+    const int cc = Synth::controlCC(static_cast<Synth::Control>(control));
+    doCC(kKeys, cc, value);
+    toLoop(0xB0, static_cast<uint8_t>(cc), static_cast<uint8_t>(value));   // recorded in the layer being made
+    emit soundControlChanged(control, value);
+}
+
+void Engine::resetSoundControls() {
+    for (int c = 0; c < Synth::ControlCount; ++c) setSoundControl(c, Synth::controlDefault(static_cast<Synth::Control>(c)));
 }
 
 void Engine::Tap::send(uint8_t status, uint8_t d1, uint8_t d2) {
@@ -303,6 +363,7 @@ void Engine::doSelect(int channel, const Sound& snd) {
     e.kind = PerfEvent::Select;
     e.d1 = static_cast<uint8_t>(channel);
     e.bank = snd.bank;
+    e.sfont = snd.sfont;
     e.program = snd.program;
     logTake(e);
 }
@@ -539,6 +600,7 @@ void Engine::save() const {
     if (m_synth && m_sound >= 0) {
         s.setValue(QStringLiteral("bank"), m_synth->sounds()[m_sound].bank);
         s.setValue(QStringLiteral("program"), m_synth->sounds()[m_sound].program);
+        s.setValue(QStringLiteral("sfont"), m_synth->sounds()[m_sound].sfont);
     }
     if (m_synth && m_kit >= 0) {
         s.setValue(QStringLiteral("kitBank"), m_synth->drumKits()[m_kit].bank);

@@ -10,15 +10,20 @@ struct Sound {
     int bank = 0;           // MIDI bank (0 = General MIDI; 128 = drum kits)
     int program = 0;        // 0..127
     std::string name;       // as written in the bank (ASCII, up to 20 characters)
+    int sfont = 0;          // which bank file: 0 = the main one (General MIDI), 1 = Ritournelle 80s
 
     bool isDrumKit() const { return bank >= 128; }
-    // General MIDI family: 0 = Pianos, 1 = Chromatic percussion... 15 = Sound effects (program / 8).
-    int category() const { return program / 8; }
-    bool operator==(const Sound& o) const { return bank == o.bank && program == o.program; }
+    // Family: the General MIDI ones, 0 = Pianos... 15 = Sound effects (program / 8), then 16 = 80s synths
+    // (everything of the Ritournelle 80s bank).
+    int category() const { return sfont == kSynth80Bank ? kSynth80Category : program / 8; }
+    bool operator==(const Sound& o) const { return bank == o.bank && program == o.program && sfont == o.sfont; }
+
+    static constexpr int kSynth80Bank = 1;
+    static constexpr int kSynth80Category = 16;
 };
 
-// The 16 General MIDI families, in English (the interface translates them).
-constexpr int kCategoryCount = 16;
+// The 16 General MIDI families and the 80s synths, in English (the interface translates them).
+constexpr int kCategoryCount = 17;
 const char* categoryName(int category);
 
 // Splits the presets of a bank: melodic sounds ordered by program then bank (each General MIDI sound

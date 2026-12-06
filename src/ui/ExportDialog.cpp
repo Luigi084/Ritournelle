@@ -270,9 +270,10 @@ void ExportDialog::run(QWidget* parent, Engine* engine, Source source) {
         std::string error;
     };
     auto job = std::make_shared<Job>();
-    const std::string bank = QFile::encodeName(engine->bankPath()).toStdString();
-    std::thread worker([job, take = std::move(take), bank, o] {
-        job->ok = Exporter::write(take, bank, o, &job->progress, &job->cancel, job->error);
+    std::vector<std::string> banks;
+    for (const QString& b : engine->bankPaths()) banks.push_back(QFile::encodeName(b).toStdString());
+    std::thread worker([job, take = std::move(take), banks, o] {
+        job->ok = Exporter::write(take, banks, o, &job->progress, &job->cancel, job->error);
         job->done.store(true, std::memory_order_release);
     });
 

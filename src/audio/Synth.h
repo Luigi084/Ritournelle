@@ -26,12 +26,22 @@ public:
     Synth& operator=(const Synth&) = delete;
 
     bool ok() const { return m_synth != nullptr; }
+
+    // Sound controls, on every sound and every channel (the MiniLab's knobs 3 to 8): General MIDI 2 sound
+    // controllers turned into SoundFont modulators. 64 leaves the sound as it is (0 for the wah depth).
+    enum Control { Brightness, Resonance, Attack, Release, WahSpeed, WahDepth, ControlCount };
+    static int controlCC(Control c);        // 74, 71, 73, 72, 76, 77
+    static int controlDefault(Control c);   // 64, or 0 for the wah depth
     double sampleRate() const { return m_rate; }
 
-    // Loads a SoundFont bank (several seconds for a large one: not on the GUI thread). Replaces the
-    // bank loaded before. On failure, error says why (English, technical).
-    bool load(const std::string& path, std::string& error);
-    bool loaded() const { return m_sfont >= 0; }
+    // Loads SoundFont banks (several seconds for a large one: not on the GUI thread), replacing those loaded
+    // before: the first one is required (General MIDI sounds and drum kits), the others add their sounds
+    // (Sound::sfont = their place in the list) and are skipped when they cannot be read. On failure, error
+    // says why (English, technical).
+    bool load(const std::vector<std::string>& paths, std::string& error);
+    bool load(const std::string& path, std::string& error) { return load(std::vector<std::string>{path}, error); }
+    bool loaded() const { return !m_sfonts.empty(); }
+    int bankCount() const { return static_cast<int>(m_sfonts.size()); }
     const std::vector<Sound>& sounds() const { return m_sounds; }      // melodic, in browsing order
     const std::vector<Sound>& drumKits() const { return m_kits; }
 
@@ -62,7 +72,7 @@ private:
     _fluid_hashtable_t* m_settings = nullptr;
     _fluid_synth_t* m_synth = nullptr;
     double m_rate;
-    int m_sfont = -1;
+    std::vector<int> m_sfonts;          // FluidSynth ids, by Sound::sfont
     std::atomic<float> m_gain{0.5f};   // wanted master volume (any thread)
     float m_appliedGain = 0.5f;        // audio thread only: ramps towards m_gain
     std::vector<Sound> m_sounds;

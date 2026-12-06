@@ -80,7 +80,8 @@ foreach ($base in $vcpkgInstalled) {
 if (-not (Test-Path (Join-Path $stage "platforms\qwindows.dll"))) { Fail "Plugin d'affichage Qt (platforms\qwindows.dll) introuvable." }
 # Les sons (GeneralUser GS et sa licence), téléchargés par CMake et copiés à côté de ritournelle.exe.
 if (-not (Test-Path (Join-Path $stage "sounds\GeneralUser-GS.sf2"))) { Fail "Banque de sons absente (sounds\GeneralUser-GS.sf2) : relancer la configuration avec accès au réseau." }
-Info "Sons : sounds\GeneralUser-GS.sf2"
+if (-not (Test-Path (Join-Path $stage "sounds\Ritournelle-80s.sf2"))) { Fail "Banque Ritournelle 80s absente (sounds\Ritournelle-80s.sf2) : recompiler." }
+Info "Sons : sounds\GeneralUser-GS.sf2, sounds\Ritournelle-80s.sf2"
 
 # Dépendances des plugins : windeployqt ne copie pas les DLL tierces de vcpkg dont dépendent les plugins
 # (ex. imageformats\qjpeg.dll a besoin de jpeg62.dll). On parcourt toutes les DLL du dossier avec dumpbin

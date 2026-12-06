@@ -6,6 +6,7 @@
 #include "audio/Engine.h"
 
 class QComboBox;
+class QDial;
 class QGroupBox;
 class QLabel;
 class QPushButton;
@@ -26,6 +27,7 @@ public:
     static QString familyName(int category, bool forDisplay = false);
     static QString drumName(int note, bool forDisplay = false);
     static QString levelName(rt::audio::Engine::Level level, bool forDisplay = false);
+    static QString controlName(int control, bool forDisplay = false);   // a sound control (knobs 3 to 8)
 
 protected:
     void changeEvent(QEvent* e) override;
@@ -50,6 +52,10 @@ private:
     QComboBox* m_kits = nullptr;
     QSlider* m_sliders[4] = {};
     QLabel* m_sliderLabels[4] = {};
+    QGroupBox* m_controlBox = nullptr;
+    QDial* m_dials[rt::audio::Synth::ControlCount] = {};
+    QLabel* m_dialLabels[rt::audio::Synth::ControlCount] = {};
+    QPushButton* m_resetControls = nullptr;
     QLabel* m_state = nullptr;
     bool m_updating = false;
 };

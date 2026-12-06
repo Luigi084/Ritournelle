@@ -51,6 +51,7 @@ void apply(Synth& s, const PerfEvent& e) {
         Sound snd;
         snd.bank = e.bank;
         snd.program = e.program;
+        snd.sfont = e.sfont;
         s.select(e.d1, snd);
         break;
     }
@@ -153,14 +154,14 @@ void Upsampler2x::process(const float* in, size_t frames, std::vector<float>& ou
     }
 }
 
-bool Exporter::write(const Performance& take, const std::string& bankPath, const ExportOptions& requested,
+bool Exporter::write(const Performance& take, const std::vector<std::string>& banks, const ExportOptions& requested,
                      std::atomic<double>* progress, const std::atomic<bool>* cancel, std::string& error) {
     const ExportOptions o = normalized(requested);
     const bool upsample = o.rate > 96000;
     const int synthRate = upsample ? o.rate / 2 : o.rate;
 
     Synth synth(synthRate);
-    if (!synth.load(bankPath, error)) return false;
+    if (!synth.load(banks, error)) return false;
     for (const PerfEvent& e : take.setup) apply(synth, e);
 
     SF_INFO info{};

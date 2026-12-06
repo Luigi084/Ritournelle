@@ -33,6 +33,7 @@ rm -rf "$OUT"
 mkdir -p "$OUT"
 cp -R "build/macos-$ARCH/Ritournelle.app" "$APP"
 [[ -f "$APP/Contents/Resources/sounds/GeneralUser-GS.sf2" ]] || err "Banque de sons absente de l'application (Contents/Resources/sounds) : relancer la configuration avec accès au réseau."
+[[ -f "$APP/Contents/Resources/sounds/Ritournelle-80s.sf2" ]] || err "Banque Ritournelle 80s absente de l'application (Contents/Resources/sounds) : recompiler."
 
 info "Bibliothèques et plugins Qt dans l'application (macdeployqt)"
 "$MACDEPLOYQT" "$APP" -always-overwrite -libpath="$VCPKG_LIB" -verbose=1 || err "macdeployqt a échoué."

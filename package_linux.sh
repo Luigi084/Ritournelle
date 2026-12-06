@@ -92,10 +92,13 @@ else
     info "WARNING: Qt TLS plugin not found ($QT_PLUGIN_DIR/tls): no https in the AppImage"
 fi
 cp LICENSE THIRD_PARTY.md "$APPDIR/usr/share/doc/ritournelle/" 2>/dev/null || true
-# The sounds (GeneralUser GS and its licence), downloaded by CMake: Ritournelle looks in ../share/ritournelle/sounds.
+# The sounds (GeneralUser GS and its licence, downloaded by CMake; Ritournelle 80s, computed at build time):
+# Ritournelle looks in ../share/ritournelle/sounds.
 [[ -f "$BUILD_DIR/sounds/GeneralUser-GS.sf2" ]] || err "Sound bank missing ($BUILD_DIR/sounds/GeneralUser-GS.sf2): configure again with network access."
 mkdir -p "$APPDIR/usr/share/ritournelle/sounds"
-cp "$BUILD_DIR"/sounds/GeneralUser-GS.sf2 "$BUILD_DIR"/sounds/GeneralUser-GS-LICENSE.txt "$APPDIR/usr/share/ritournelle/sounds/"
+[[ -f "$BUILD_DIR/sounds/Ritournelle-80s.sf2" ]] || err "Sound bank missing ($BUILD_DIR/sounds/Ritournelle-80s.sf2): build again."
+cp "$BUILD_DIR"/sounds/GeneralUser-GS.sf2 "$BUILD_DIR"/sounds/GeneralUser-GS-LICENSE.txt "$BUILD_DIR"/sounds/Ritournelle-80s.sf2 \
+    "$APPDIR/usr/share/ritournelle/sounds/"
 info "Sounds: $(du -sh "$APPDIR/usr/share/ritournelle/sounds" | cut -f1)"
 DESKTOP="$DIST/ritournelle.desktop"
 cat > "$DESKTOP" <<DESKTOP_EOF

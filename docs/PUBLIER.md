@@ -11,7 +11,8 @@ proposée à tous ceux qui ont Ritournelle installé. Aucune étiquette à crée
 
 1. Numéro de version dans `CMakeLists.txt`, **les deux lignes du haut** (c'est le seul endroit : l'icône Windows,
    l'application macOS et l'installateur le reprennent).
-   Convention : `alpha 0.02` = version `0.0.2` = étiquette git **`v0.0.2`** (créée automatiquement).
+   Convention : `alpha 0.02` = version `0.0.2` = étiquette git **`v0.0.2`** (créée automatiquement) ; depuis la
+   bêta : `beta 0.1` = version `0.1.0` = **`v0.1.0`**, puis `beta 0.1.1` = `0.1.1`, `beta 0.2` = `0.2.0`.
 2. Section `## alpha 0.02 — date` en tête de `CHANGELOG.md` : elle devient le texte de la version sur GitHub
    et dans la fenêtre « Mise à jour disponible ».
 3. Si des textes de l'interface ont changé : `python3 tools/i18n/ts_tool.py update` (sinon les tests échouent).

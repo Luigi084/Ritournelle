@@ -34,6 +34,20 @@ void installLog() {
     });
 }
 
+
+// One modulator for every voice: a controller moving a SoundFont generator by up to `amount`.
+void addControl(fluid_synth_t* synth, int cc, bool bipolar, bool negative, int dest, double amount) {
+    fluid_mod_t* mod = new_fluid_mod();
+    if (!mod) return;
+    fluid_mod_set_source1(mod, cc, FLUID_MOD_CC | FLUID_MOD_LINEAR | (bipolar ? FLUID_MOD_BIPOLAR : FLUID_MOD_UNIPOLAR) |
+                                       (negative ? FLUID_MOD_NEGATIVE : FLUID_MOD_POSITIVE));
+    fluid_mod_set_source2(mod, FLUID_MOD_NONE, FLUID_MOD_GC);
+    fluid_mod_set_dest(mod, dest);
+    fluid_mod_set_amount(mod, amount);
+    fluid_synth_add_default_mod(synth, mod, FLUID_SYNTH_ADD);
+    delete_fluid_mod(mod);
+}
+
 } // namespace
 
 Synth::Synth(double sampleRate) : m_rate(sampleRate) {
@@ -56,10 +70,30 @@ Synth::Synth(double sampleRate) : m_rate(sampleRate) {
     fluid_settings_setint(m_settings, "synth.chorus.nr", 4);
     fluid_settings_setnum(m_settings, "synth.chorus.speed", 0.36);
     m_synth = new_fluid_synth(m_settings);
+    if (m_synth) {
+        // Brightness: the filter's cutoff, 5 octaves down or up. Resonance: up to 48 dB more or less (the
+        // filter keeps it between 0 and 96). Attack: up to 2 s longer, or much shorter. Release: 64 times
+        // longer or shorter. Wah: the sound's modulation LFO (8 Hz when it has none) 16 times slower to 16 times
+        // faster, moving the cutoff by up to 5 octaves (none at 0: every sound as it is).
+        addControl(m_synth, controlCC(Brightness), true, false, GEN_FILTERFC, 6000);
+        addControl(m_synth, controlCC(Resonance), true, false, GEN_FILTERQ, 480);
+        addControl(m_synth, controlCC(Attack), true, false, GEN_VOLENVATTACK, 13200);
+        addControl(m_synth, controlCC(Release), true, false, GEN_VOLENVRELEASE, 7200);
+        addControl(m_synth, controlCC(WahSpeed), true, false, GEN_MODLFOFREQ, 4800);
+        addControl(m_synth, controlCC(WahDepth), false, false, GEN_MODLFOTOFILTERFC, -6000);
+    }
     // The rate FluidSynth really took (it refuses rates out of its range and keeps its default).
     double rate = 0;
     if (fluid_settings_getnum(m_settings, "synth.sample-rate", &rate) == FLUID_OK && rate > 0) m_rate = rate;
 }
+
+int Synth::controlCC(Control c) {
+    static const int cc[ControlCount] = {74, 71, 73, 72, 76, 77};
+    return c >= 0 && c < ControlCount ? cc[c] : 0;
+}
+
+int Synth::controlDefault(Control c) { return c == WahDepth ? 0 : 64; }
+
 
 Synth::~Synth() {
     if (m_synth) delete_fluid_synth(m_synth);
@@ -71,23 +105,43 @@ std::string Synth::lastError() {
     return g_lastError;
 }
 
-bool Synth::load(const std::string& path, std::string& error) {
+bool Synth::load(const std::vector<std::string>& paths, std::string& error) {
     if (!m_synth) {
         error = "The synthesizer could not be created: " + lastError();
         return false;
     }
-    const int id = fluid_synth_sfload(m_synth, path.c_str(), 1);
-    if (id == FLUID_FAILED) {
-        error = lastError();
-        if (error.empty()) error = "Cannot read " + path;
+    if (paths.empty()) {
+        error = "No sound bank";
         return false;
     }
-    if (m_sfont >= 0) fluid_synth_sfunload(m_synth, m_sfont, 1);
-    m_sfont = id;
+    std::vector<int> ids;
+    for (size_t i = 0; i < paths.size(); ++i) {
+        const int id = fluid_synth_sfload(m_synth, paths[i].c_str(), 1);
+        if (id == FLUID_FAILED) {
+            if (i > 0) continue;   // an extra bank: its sounds are missing, the rest plays
+            error = lastError();
+            if (error.empty()) error = "Cannot read " + paths[i];
+            for (int loaded : ids) fluid_synth_sfunload(m_synth, loaded, 1);
+            return false;
+        }
+        ids.push_back(id);
+        if (i > 0 && ids.size() != i + 1) {
+            // A bank before it was skipped: keep the places of the list (Sound::sfont) right.
+            fluid_synth_sfunload(m_synth, id, 1);
+            ids.pop_back();
+        }
+    }
+    for (int old : m_sfonts) fluid_synth_sfunload(m_synth, old, 1);
+    m_sfonts = ids;
+    // The sound controls at rest on every channel (FluidSynth starts its controllers at 0).
+    for (int ch = 0; ch < 16; ++ch)
+        for (int c = 0; c < ControlCount; ++c)
+            fluid_synth_cc(m_synth, ch, controlCC(static_cast<Control>(c)), controlDefault(static_cast<Control>(c)));
 
     std::vector<Sound> all;
-    fluid_sfont_t* sf = fluid_synth_get_sfont_by_id(m_synth, id);
-    if (sf) {
+    for (size_t i = 0; i < m_sfonts.size(); ++i) {
+        fluid_sfont_t* sf = fluid_synth_get_sfont_by_id(m_synth, m_sfonts[i]);
+        if (!sf) continue;
         fluid_sfont_iteration_start(sf);
         while (fluid_preset_t* p = fluid_sfont_iteration_next(sf)) {
             Sound s;
@@ -95,19 +149,22 @@ bool Synth::load(const std::string& path, std::string& error) {
             s.program = fluid_preset_get_num(p);
             const char* name = fluid_preset_get_name(p);
             s.name = name ? name : "";
+            s.sfont = static_cast<int>(i);
+            if (i > 0 && s.isDrumKit()) continue;   // the drum kits come from the main bank
             all.push_back(s);
         }
     }
     sortSounds(all, m_sounds, m_kits);
     if (m_sounds.empty() && m_kits.empty()) {
-        error = "No sound in " + path;
+        error = "No sound in " + paths.front();
         return false;
     }
     return true;
 }
 
 void Synth::select(int channel, const Sound& s) {
-    if (m_synth && m_sfont >= 0) fluid_synth_program_select(m_synth, channel, m_sfont, s.bank, s.program);
+    if (!m_synth || s.sfont < 0 || s.sfont >= static_cast<int>(m_sfonts.size())) return;
+    fluid_synth_program_select(m_synth, channel, m_sfonts[s.sfont], s.bank, s.program);
 }
 
 void Synth::noteOn(int channel, int key, int velocity) {
@@ -178,7 +235,7 @@ void Synth::allSoundsOff() {
 void Synth::setGain(float gain) { m_gain.store(std::clamp(gain, 0.0f, 1.0f), std::memory_order_relaxed); }
 
 void Synth::render(float* out, unsigned frames) {
-    if (!m_synth || m_sfont < 0) {
+    if (!m_synth || m_sfonts.empty()) {
         std::memset(out, 0, sizeof(float) * frames * 2);
         return;
     }

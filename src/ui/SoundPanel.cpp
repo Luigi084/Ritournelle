@@ -2,6 +2,7 @@
 #include "SoundPanel.h"
 
 #include <QComboBox>
+#include <QDial>
 #include <QEvent>
 #include <QGridLayout>
 #include <QGroupBox>
@@ -21,12 +22,14 @@ using rt::audio::Engine;
 
 namespace {
 
-// The 16 General MIDI families (same order and English text as rt::audio::categoryName).
-const char* const kFamilies[rt::audio::kCategoryCount] = {
+// The 16 General MIDI families and the 80s synths (same order and English text as rt::audio::categoryName).
+const char* const kFamilies[] = {
     QT_TR_NOOP("Pianos"), QT_TR_NOOP("Chromatic percussion"), QT_TR_NOOP("Organs"), QT_TR_NOOP("Guitars"),
     QT_TR_NOOP("Basses"), QT_TR_NOOP("Strings"), QT_TR_NOOP("Ensembles"), QT_TR_NOOP("Brass"),
     QT_TR_NOOP("Reeds"), QT_TR_NOOP("Pipes and flutes"), QT_TR_NOOP("Synth leads"), QT_TR_NOOP("Synth pads"),
-    QT_TR_NOOP("Synth effects"), QT_TR_NOOP("World"), QT_TR_NOOP("Percussion"), QT_TR_NOOP("Sound effects")};
+    QT_TR_NOOP("Synth effects"), QT_TR_NOOP("World"), QT_TR_NOOP("Percussion"), QT_TR_NOOP("Sound effects"),
+    QT_TR_NOOP("80s synths")};
+static_assert(sizeof kFamilies / sizeof kFamilies[0] == rt::audio::kCategoryCount, "one name per family");
 
 // General MIDI drum notes 35 to 57 (same English text as rt::audio::drumNoteName).
 const char* const kDrums[] = {
@@ -41,6 +44,11 @@ constexpr int kDrumCount = static_cast<int>(sizeof kDrums / sizeof kDrums[0]);
 
 const char* const kLevels[Engine::LevelCount] = {QT_TR_NOOP("Volume"), QT_TR_NOOP("Reverb"), QT_TR_NOOP("Chorus"),
                                                 QT_TR_NOOP("Drums"), QT_TR_NOOP("Keys volume"), QT_TR_NOOP("Keys pan")};
+
+// The sound controls, knobs 3 to 8 (same order as rt::audio::Synth::Control).
+const char* const kControls[] = {QT_TR_NOOP("Brightness"), QT_TR_NOOP("Resonance"), QT_TR_NOOP("Attack"),
+                                 QT_TR_NOOP("Release"),    QT_TR_NOOP("Wah speed"), QT_TR_NOOP("Wah depth")};
+static_assert(sizeof kControls / sizeof kControls[0] == rt::audio::Synth::ControlCount, "one name per control");
 
 // The four faders of the MiniLab, in order.
 const Engine::Level kFaderLevels[4] = {Engine::Master, Engine::Reverb, Engine::Chorus, Engine::Drums};
@@ -62,6 +70,11 @@ QString SoundPanel::drumName(int note, bool forDisplay) {
     const int i = note - kFirstDrum;
     if (i < 0 || i >= kDrumCount) return QString::number(note);
     return pick(kDrums[i], forDisplay);
+}
+
+QString SoundPanel::controlName(int control, bool forDisplay) {
+    if (control < 0 || control >= rt::audio::Synth::ControlCount) return QString();
+    return pick(kControls[control], forDisplay);
 }
 
 QString SoundPanel::levelName(Engine::Level level, bool forDisplay) {
@@ -130,6 +143,36 @@ SoundPanel::SoundPanel(Engine* engine, QWidget* parent) : QWidget(parent), m_eng
         });
     }
     ml->setRowStretch(2, 1);
+
+    // Sound controls (knobs 3 to 8 of the MiniLab)
+    m_controlBox = new QGroupBox;
+    auto* cl = new QGridLayout(m_controlBox);
+    for (int c = 0; c < rt::audio::Synth::ControlCount; ++c) {
+        m_dials[c] = new QDial;
+        m_dials[c]->setRange(0, 127);
+        m_dials[c]->setNotchesVisible(true);
+        m_dials[c]->setNotchTarget(16);
+        m_dials[c]->setFixedSize(46, 46);
+        m_dials[c]->setValue(m_engine->soundControl(c));
+        m_dialLabels[c] = new QLabel;
+        m_dialLabels[c]->setAlignment(Qt::AlignHCenter);
+        m_dialLabels[c]->setBuddy(m_dials[c]);
+        cl->addWidget(m_dials[c], 2 * (c / 3), c % 3, Qt::AlignHCenter);
+        cl->addWidget(m_dialLabels[c], 2 * (c / 3) + 1, c % 3);
+        connect(m_dials[c], &QDial::valueChanged, this, [this, c](int v) {
+            if (!m_updating) m_engine->setSoundControl(c, v);
+        });
+    }
+    m_resetControls = new QPushButton;
+    cl->addWidget(m_resetControls, 4, 0, 1, 3);
+    connect(m_resetControls, &QPushButton::clicked, m_engine, &Engine::resetSoundControls);
+    connect(m_engine, &Engine::soundControlChanged, this, [this](int c, int v) {
+        if (c < 0 || c >= rt::audio::Synth::ControlCount) return;
+        m_updating = true;
+        m_dials[c]->setValue(v);
+        m_updating = false;
+    });
+    row->addWidget(m_controlBox, 1);
     row->addWidget(m_mixBox, 1);
 
     m_state = new QLabel;
@@ -192,6 +235,14 @@ void SoundPanel::retranslate() {
         m_sliders[i]->setAccessibleName(levelName(kFaderLevels[i]));
         m_sliders[i]->setToolTip(tr("Fader %1 of the MiniLab").arg(i + 1));
     }
+    m_controlBox->setTitle(tr("Sound controls"));
+    for (int c = 0; c < rt::audio::Synth::ControlCount; ++c) {
+        m_dialLabels[c]->setText(controlName(c));
+        m_dials[c]->setAccessibleName(controlName(c));
+        m_dials[c]->setToolTip(tr("Knob %1 of the MiniLab").arg(c + 3));
+    }
+    m_resetControls->setText(tr("Reset"));
+    m_resetControls->setToolTip(tr("Every sound control back to the sound as it is"));
     rebuildList();
     refreshState();
 }

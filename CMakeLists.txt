@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.25)
-project(Ritournelle VERSION 0.0.9 LANGUAGES C CXX)
+project(Ritournelle VERSION 0.1.0 LANGUAGES C CXX)
 # Label shown to the user (title, About, installer, file names). Raise both lines for each release.
-set(RITOURNELLE_VERSION_LABEL "alpha 0.09")
+set(RITOURNELLE_VERSION_LABEL "beta 0.1")
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -146,6 +146,23 @@ add_library(rt_core STATIC
 target_include_directories(rt_core PUBLIC src ${CMAKE_BINARY_DIR}/generated)
 target_link_libraries(rt_core PUBLIC Qt6::Core)
 
+# Ritournelle 80s: synthesizer sounds of the 1980s, computed at build time by tools/synthbank (no download, our
+# own work under the GPL like the rest). A small program, built first, writes the SoundFont bank.
+add_executable(make_80s_bank tools/synthbank/make_80s_bank.cpp)
+# Out of the folder of the executables: the packages take every program from there.
+set_target_properties(make_80s_bank PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/tools)
+if(MSVC)
+    target_compile_definitions(make_80s_bank PRIVATE _CRT_SECURE_NO_WARNINGS)
+endif()
+set(SYNTH80_FILE ${RITOURNELLE_SOUNDS_DIR}/Ritournelle-80s.sf2)
+add_custom_command(OUTPUT ${SYNTH80_FILE}
+    COMMAND ${CMAKE_COMMAND} -E make_directory ${RITOURNELLE_SOUNDS_DIR}
+    COMMAND make_80s_bank ${SYNTH80_FILE}
+    DEPENDS make_80s_bank
+    COMMENT "Computing the Ritournelle 80s sound bank"
+    VERBATIM)
+add_custom_target(synth80_bank ALL DEPENDS ${SYNTH80_FILE})
+
 # --- The MiniLab seen by the application (Qt Core + RtMidi) ---
 add_library(rt_device STATIC src/device/MiniLabDevice.cpp src/device/MiniLabDevice.h)
 target_link_libraries(rt_device PUBLIC rt_device_core rtmidi Qt6::Core Qt6::Gui)
@@ -162,7 +179,7 @@ target_include_directories(rt_audio_core PUBLIC src)
 target_link_libraries(rt_audio_core PUBLIC miniaudio ${RITOURNELLE_FLUIDSYNTH} ${RITOURNELLE_SNDFILE})
 
 # --- The instrument seen by the application (Qt Core) ---
-add_library(rt_audio STATIC src/audio/Engine.cpp src/audio/Engine.h)
+add_library(rt_audio STATIC src/audio/Engine.cpp src/audio/Engine.h src/audio/EngineProject.cpp)
 target_link_libraries(rt_audio PUBLIC rt_audio_core Qt6::Core)
 
 # --- Application ---
@@ -206,14 +223,17 @@ target_link_libraries(ritournelle PRIVATE rt_core rt_device rt_audio Qt6::Widget
 
 # The sound bank where the executable looks for it: sounds/ next to it (Windows, Linux build folder), or
 # Contents/Resources/sounds in the macOS application.
+if(APPLE)
+    set(_sounds_dest "$<TARGET_BUNDLE_CONTENT_DIR:ritournelle>/Resources/sounds")
+else()
+    set(_sounds_dest "$<TARGET_FILE_DIR:ritournelle>/sounds")
+endif()
+add_dependencies(ritournelle synth80_bank)
+add_custom_command(TARGET ritournelle POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E make_directory "${_sounds_dest}"
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different "${SYNTH80_FILE}" "${_sounds_dest}/")
 if(EXISTS ${GUGS_FILE})
-    if(APPLE)
-        set(_sounds_dest "$<TARGET_BUNDLE_CONTENT_DIR:ritournelle>/Resources/sounds")
-    else()
-        set(_sounds_dest "$<TARGET_FILE_DIR:ritournelle>/sounds")
-    endif()
     add_custom_command(TARGET ritournelle POST_BUILD
-        COMMAND ${CMAKE_COMMAND} -E make_directory "${_sounds_dest}"
         COMMAND ${CMAKE_COMMAND} -E copy_if_different "${GUGS_FILE}" "${RITOURNELLE_SOUNDS_DIR}/GeneralUser-GS-LICENSE.txt"
                 "${_sounds_dest}/")
 endif()
@@ -235,7 +255,8 @@ add_test(NAME test_device_core COMMAND test_device_core)
 
 add_executable(test_synth tests/test_synth.cpp)
 target_link_libraries(test_synth PRIVATE rt_audio_core)
-add_test(NAME test_synth COMMAND test_synth ${GUGS_FILE})
+add_test(NAME test_synth COMMAND test_synth ${GUGS_FILE} ${SYNTH80_FILE})
+add_dependencies(test_synth synth80_bank)
 
 add_executable(test_looper tests/test_looper.cpp)
 target_link_libraries(test_looper PRIVATE rt_audio_core)
@@ -244,6 +265,15 @@ add_test(NAME test_looper COMMAND test_looper)
 add_executable(test_export tests/test_export.cpp)
 target_link_libraries(test_export PRIVATE rt_audio_core)
 add_test(NAME test_export COMMAND test_export ${GUGS_FILE})
+
+# The whole engine and its projects: it plays a few notes, through miniaudio's silent output on a machine
+# without a sound card (CI): only with that output compiled in.
+if(RITOURNELLE_DUMMY_AUDIO)
+    add_executable(test_project tests/test_project.cpp)
+    target_link_libraries(test_project PRIVATE rt_audio Qt6::Core)
+    add_dependencies(test_project synth80_bank)
+    add_test(NAME test_project COMMAND test_project ${GUGS_FILE} ${SYNTH80_FILE})
+endif()
 
 add_executable(test_update tests/test_update.cpp)
 target_link_libraries(test_update PRIVATE rt_core Qt6::Test)

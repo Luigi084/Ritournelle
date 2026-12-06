@@ -496,6 +496,42 @@
         <translation>Тап-темп</translation>
     </message>
     <message>
+        <source>New project</source>
+        <translation>Новый проект</translation>
+    </message>
+    <message>
+        <source>The loop and the last recording will be cleared (the projects you saved stay in their files). Start a new project?</source>
+        <translation>Луп и последняя запись будут удалены (сохранённые проекты остаются в своих файлах). Начать новый проект?</translation>
+    </message>
+    <message>
+        <source>Open a project</source>
+        <translation>Открыть проект</translation>
+    </message>
+    <message>
+        <source>Ritournelle projects (*.ritournelle)</source>
+        <translation>Проекты Ritournelle (*.ritournelle)</translation>
+    </message>
+    <message>
+        <source>%1 cannot be opened: %2</source>
+        <translation>Не удаётся открыть %1: %2</translation>
+    </message>
+    <message>
+        <source>Project %1</source>
+        <translation>Проект %1</translation>
+    </message>
+    <message>
+        <source>Save the project</source>
+        <translation>Сохранить проект</translation>
+    </message>
+    <message>
+        <source>%1 cannot be written: %2</source>
+        <translation>Не удаётся записать %1: %2</translation>
+    </message>
+    <message>
+        <source>Project saved: %1</source>
+        <translation>Проект сохранён: %1</translation>
+    </message>
+    <message>
         <source>Reconnect</source>
         <translation>Переподключить</translation>
     </message>
@@ -522,6 +558,22 @@
     <message>
         <source>Export the &amp;loop...</source>
         <translation>Экспорт &amp;лупа...</translation>
+    </message>
+    <message>
+        <source>&amp;New project...</source>
+        <translation>&amp;Новый проект...</translation>
+    </message>
+    <message>
+        <source>&amp;Open a project...</source>
+        <translation>&amp;Открыть проект...</translation>
+    </message>
+    <message>
+        <source>&amp;Save the project</source>
+        <translation>&amp;Сохранить проект</translation>
+    </message>
+    <message>
+        <source>Save the project &amp;as...</source>
+        <translation>Сохранить проект &amp;как...</translation>
     </message>
     <message>
         <source>&amp;Quit</source>
@@ -751,6 +803,10 @@
         <translation>Звуковые эффекты</translation>
     </message>
     <message>
+        <source>80s synths</source>
+        <translation>Синтезаторы 80-х</translation>
+    </message>
+    <message>
         <source>Kick 2</source>
         <translation>Бас-барабан 2</translation>
     </message>
@@ -867,6 +923,30 @@
         <translation>Панорама клавиш</translation>
     </message>
     <message>
+        <source>Brightness</source>
+        <translation>Яркость</translation>
+    </message>
+    <message>
+        <source>Resonance</source>
+        <translation>Резонанс</translation>
+    </message>
+    <message>
+        <source>Attack</source>
+        <translation>Атака</translation>
+    </message>
+    <message>
+        <source>Release</source>
+        <translation>Затухание</translation>
+    </message>
+    <message>
+        <source>Wah speed</source>
+        <translation>Скорость вау</translation>
+    </message>
+    <message>
+        <source>Wah depth</source>
+        <translation>Глубина вау</translation>
+    </message>
+    <message>
         <source>Sound of the keys</source>
         <translation>Звук клавиш</translation>
     </message>
@@ -909,6 +989,22 @@
     <message>
         <source>Fader %1 of the MiniLab</source>
         <translation>Фейдер %1 MiniLab</translation>
+    </message>
+    <message>
+        <source>Sound controls</source>
+        <translation>Настройки звука</translation>
+    </message>
+    <message>
+        <source>Knob %1 of the MiniLab</source>
+        <translation>Ручка %1 MiniLab</translation>
+    </message>
+    <message>
+        <source>Reset</source>
+        <translation>Сбросить</translation>
+    </message>
+    <message>
+        <source>Every sound control back to the sound as it is</source>
+        <translation>Все настройки звука вернуть к исходному звуку</translation>
     </message>
     <message>
         <source>No sound</source>

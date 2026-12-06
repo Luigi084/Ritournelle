@@ -496,6 +496,42 @@
         <translation>Tap tempo</translation>
     </message>
     <message>
+        <source>New project</source>
+        <translation>Nuovo progetto</translation>
+    </message>
+    <message>
+        <source>The loop and the last recording will be cleared (the projects you saved stay in their files). Start a new project?</source>
+        <translation>Il loop e l'ultima registrazione saranno cancellati (i progetti salvati restano nei loro file). Iniziare un nuovo progetto?</translation>
+    </message>
+    <message>
+        <source>Open a project</source>
+        <translation>Apri un progetto</translation>
+    </message>
+    <message>
+        <source>Ritournelle projects (*.ritournelle)</source>
+        <translation>Progetti Ritournelle (*.ritournelle)</translation>
+    </message>
+    <message>
+        <source>%1 cannot be opened: %2</source>
+        <translation>Impossibile aprire %1: %2</translation>
+    </message>
+    <message>
+        <source>Project %1</source>
+        <translation>Progetto %1</translation>
+    </message>
+    <message>
+        <source>Save the project</source>
+        <translation>Salva il progetto</translation>
+    </message>
+    <message>
+        <source>%1 cannot be written: %2</source>
+        <translation>Impossibile scrivere %1: %2</translation>
+    </message>
+    <message>
+        <source>Project saved: %1</source>
+        <translation>Progetto salvato: %1</translation>
+    </message>
+    <message>
         <source>Reconnect</source>
         <translation>Riconnetti</translation>
     </message>
@@ -522,6 +558,22 @@
     <message>
         <source>Export the &amp;loop...</source>
         <translation>Esporta il &amp;loop...</translation>
+    </message>
+    <message>
+        <source>&amp;New project...</source>
+        <translation>&amp;Nuovo progetto...</translation>
+    </message>
+    <message>
+        <source>&amp;Open a project...</source>
+        <translation>&amp;Apri un progetto...</translation>
+    </message>
+    <message>
+        <source>&amp;Save the project</source>
+        <translation>&amp;Salva il progetto</translation>
+    </message>
+    <message>
+        <source>Save the project &amp;as...</source>
+        <translation>Salva il progetto &amp;con nome...</translation>
     </message>
     <message>
         <source>&amp;Quit</source>
@@ -751,6 +803,10 @@
         <translation>Effetti sonori</translation>
     </message>
     <message>
+        <source>80s synths</source>
+        <translation>Synth anni 80</translation>
+    </message>
+    <message>
         <source>Kick 2</source>
         <translation>Cassa 2</translation>
     </message>
@@ -867,6 +923,30 @@
         <translation>Pan della tastiera</translation>
     </message>
     <message>
+        <source>Brightness</source>
+        <translation>Brillantezza</translation>
+    </message>
+    <message>
+        <source>Resonance</source>
+        <translation>Risonanza</translation>
+    </message>
+    <message>
+        <source>Attack</source>
+        <translation>Attacco</translation>
+    </message>
+    <message>
+        <source>Release</source>
+        <translation>Rilascio</translation>
+    </message>
+    <message>
+        <source>Wah speed</source>
+        <translation>Velocità wah</translation>
+    </message>
+    <message>
+        <source>Wah depth</source>
+        <translation>Profondità wah</translation>
+    </message>
+    <message>
         <source>Sound of the keys</source>
         <translation>Suono della tastiera</translation>
     </message>
@@ -909,6 +989,22 @@
     <message>
         <source>Fader %1 of the MiniLab</source>
         <translation>Fader %1 del MiniLab</translation>
+    </message>
+    <message>
+        <source>Sound controls</source>
+        <translation>Controlli del suono</translation>
+    </message>
+    <message>
+        <source>Knob %1 of the MiniLab</source>
+        <translation>Manopola %1 del MiniLab</translation>
+    </message>
+    <message>
+        <source>Reset</source>
+        <translation>Ripristina</translation>
+    </message>
+    <message>
+        <source>Every sound control back to the sound as it is</source>
+        <translation>Tutti i controlli del suono tornano al suono originale</translation>
     </message>
     <message>
         <source>No sound</source>

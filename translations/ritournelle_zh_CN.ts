@@ -496,6 +496,42 @@
         <translation>敲击速度</translation>
     </message>
     <message>
+        <source>New project</source>
+        <translation>新项目</translation>
+    </message>
+    <message>
+        <source>The loop and the last recording will be cleared (the projects you saved stay in their files). Start a new project?</source>
+        <translation>循环和最近一次录音将被清除（你保存的项目仍保留在各自的文件中）。要开始新项目吗？</translation>
+    </message>
+    <message>
+        <source>Open a project</source>
+        <translation>打开项目</translation>
+    </message>
+    <message>
+        <source>Ritournelle projects (*.ritournelle)</source>
+        <translation>Ritournelle 项目 (*.ritournelle)</translation>
+    </message>
+    <message>
+        <source>%1 cannot be opened: %2</source>
+        <translation>无法打开 %1：%2</translation>
+    </message>
+    <message>
+        <source>Project %1</source>
+        <translation>项目 %1</translation>
+    </message>
+    <message>
+        <source>Save the project</source>
+        <translation>保存项目</translation>
+    </message>
+    <message>
+        <source>%1 cannot be written: %2</source>
+        <translation>无法写入 %1：%2</translation>
+    </message>
+    <message>
+        <source>Project saved: %1</source>
+        <translation>项目已保存：%1</translation>
+    </message>
+    <message>
         <source>Reconnect</source>
         <translation>重新连接</translation>
     </message>
@@ -522,6 +558,22 @@
     <message>
         <source>Export the &amp;loop...</source>
         <translation>导出循环(&amp;L)...</translation>
+    </message>
+    <message>
+        <source>&amp;New project...</source>
+        <translation>新项目(&amp;N)...</translation>
+    </message>
+    <message>
+        <source>&amp;Open a project...</source>
+        <translation>打开项目(&amp;O)...</translation>
+    </message>
+    <message>
+        <source>&amp;Save the project</source>
+        <translation>保存项目(&amp;S)</translation>
+    </message>
+    <message>
+        <source>Save the project &amp;as...</source>
+        <translation>项目另存为(&amp;A)...</translation>
     </message>
     <message>
         <source>&amp;Quit</source>
@@ -751,6 +803,10 @@
         <translation>音效</translation>
     </message>
     <message>
+        <source>80s synths</source>
+        <translation>80 年代合成器</translation>
+    </message>
+    <message>
         <source>Kick 2</source>
         <translation>底鼓 2</translation>
     </message>
@@ -867,6 +923,30 @@
         <translation>键盘声像</translation>
     </message>
     <message>
+        <source>Brightness</source>
+        <translation>亮度</translation>
+    </message>
+    <message>
+        <source>Resonance</source>
+        <translation>共鸣</translation>
+    </message>
+    <message>
+        <source>Attack</source>
+        <translation>起音</translation>
+    </message>
+    <message>
+        <source>Release</source>
+        <translation>释音</translation>
+    </message>
+    <message>
+        <source>Wah speed</source>
+        <translation>哇音速度</translation>
+    </message>
+    <message>
+        <source>Wah depth</source>
+        <translation>哇音深度</translation>
+    </message>
+    <message>
         <source>Sound of the keys</source>
         <translation>键盘音色</translation>
     </message>
@@ -909,6 +989,22 @@
     <message>
         <source>Fader %1 of the MiniLab</source>
         <translation>MiniLab 推子 %1</translation>
+    </message>
+    <message>
+        <source>Sound controls</source>
+        <translation>声音调节</translation>
+    </message>
+    <message>
+        <source>Knob %1 of the MiniLab</source>
+        <translation>MiniLab 旋钮 %1</translation>
+    </message>
+    <message>
+        <source>Reset</source>
+        <translation>重置</translation>
+    </message>
+    <message>
+        <source>Every sound control back to the sound as it is</source>
+        <translation>所有声音调节恢复为原始声音</translation>
     </message>
     <message>
         <source>No sound</source>

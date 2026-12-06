@@ -36,6 +36,7 @@ src/
     Exporter       rejoue une prise hors temps réel sur un synthétiseur à part, à la fréquence du fichier
                    (au-delà de 96 kHz : moitié puis suréchantillonnage ×2, sinc fenêtré Kaiser), écrit FLAC 16/24
                    (tramage TPDF en 16), Ogg Opus, MP3 avec libsndfile (C++ pur, testé)
+    EngineProject  projets : l'état de l'Engine en JSON (fichiers .ritournelle et session reprise au lancement)
     Engine         QObject : l'instrument (son du clavier, kit des pads, niveaux, boucle, reprise si la sortie
                    disparaît)
   core/      Sans interface (Qt Core)
@@ -77,6 +78,10 @@ pas empaqueté.
    choix du son avec l'encodeur principal et affichage sur l'écran du MiniLab, pads = batterie, faders = niveaux.
    **Suite du son** : choix de la sortie et de la latence (menu), lecteur SFZ avec
    [sfizz](https://github.com/sfztools/sfizz) (BSD-2).
+   **bêta 0.1** (fait) : banque *Ritournelle 80s* calculée à la compilation (`tools/synthbank` : ondes à bande
+   limitée en boucles exactes, FM à deux opérateurs, filtre et enveloppes SoundFont, couches désaccordées,
+   niveaux mesurés contre GeneralUser GS), réglages du son sur les encodeurs 3 à 8 (modulateurs par défaut de
+   FluidSynth sur les contrôleurs GM2 74, 71, 73, 72, 76, 77), projets JSON et session reprise au lancement.
 3. **Bibliothèque** : gestionnaire de banques libres téléchargées à la demande (pas dans l'installateur), avec
    licence et attribution affichées : Salamander Grand Piano, Splendid Grand Piano, VSCO 2 CE, VCSL,
    jRhodes3d, kits Hydrogen, GeneralUser GS… (licence vérifiée une par une).
