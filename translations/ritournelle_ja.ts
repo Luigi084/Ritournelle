@@ -925,6 +925,14 @@
         <translation>鍵盤の音色で演奏します。オフにすると、曲は無音で流れ、弾く鍵盤が光ります。</translation>
     </message>
     <message>
+        <source>&amp;Count-in</source>
+        <translation>カウントイン(&amp;C)</translation>
+    </message>
+    <message>
+        <source>A bar of metronome before the piece starts, to be ready to play along</source>
+        <translation>曲が始まる前にメトロノームを1小節鳴らし、一緒に弾く準備をします</translation>
+    </message>
+    <message>
         <source>&amp;Tempo:</source>
         <translation>テンポ(&amp;T)：</translation>
     </message>
@@ -1043,6 +1051,10 @@
     <message>
         <source>Choose a piece in the list, or import one.</source>
         <translation>リストから曲を選ぶか、読み込んでください。</translation>
+    </message>
+    <message>
+        <source>Count-in: %1 / %2</source>
+        <translation>カウントイン：%1 / %2</translation>
     </message>
     <message>
         <source>Bar %1 of %2</source>

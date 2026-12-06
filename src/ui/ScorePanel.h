@@ -80,6 +80,7 @@ private:
     QPushButton* m_play = nullptr;
     QPushButton* m_rewind = nullptr;
     QCheckBox* m_hear = nullptr;
+    QCheckBox* m_countIn = nullptr;
     QLabel* m_tempoLabel = nullptr;
     QSpinBox* m_tempo = nullptr;
     QComboBox* m_view = nullptr;

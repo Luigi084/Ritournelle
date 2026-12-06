@@ -675,7 +675,7 @@
     </message>
     <message>
         <source>&amp;Quit</source>
-        <translation>&amp;Sair</translation>
+        <translation>Sai&amp;r</translation>
     </message>
     <message>
         <source>&amp;Keyboard</source>
@@ -925,6 +925,14 @@
         <translation>Tocada com o som do teclado; desmarcado, a peça rola em silêncio e as teclas a tocar acendem.</translation>
     </message>
     <message>
+        <source>&amp;Count-in</source>
+        <translation>&amp;Contagem</translation>
+    </message>
+    <message>
+        <source>A bar of metronome before the piece starts, to be ready to play along</source>
+        <translation>Um compasso de metrônomo antes de a peça começar, para estar pronto para tocar junto</translation>
+    </message>
+    <message>
         <source>&amp;Tempo:</source>
         <translation>&amp;Andamento:</translation>
     </message>
@@ -1043,6 +1051,10 @@
     <message>
         <source>Choose a piece in the list, or import one.</source>
         <translation>Escolha uma peça na lista ou importe uma.</translation>
+    </message>
+    <message>
+        <source>Count-in: %1 / %2</source>
+        <translation>Contagem: %1 / %2</translation>
     </message>
     <message>
         <source>Bar %1 of %2</source>

@@ -110,11 +110,14 @@ public:
     bool projectPending() const { return !m_pendingProject.isEmpty(); }
 
     // Scores: a piece played with the sound of the keys (or silently, to be followed on the keys drawn), from a
-    // beat, at a share of its tempo (1 = as written). Stops by itself at the end (scoreFinished).
-    void scorePlay(const score::Score& s, double fromBeat, double tempoFactor, bool audible);
+    // beat, at a share of its tempo (1 = as written). Stops by itself at the end (scoreFinished). countIn: a bar of
+    // metronome first (wood blocks, not recorded), to be ready to play along.
+    void scorePlay(const score::Score& s, double fromBeat, double tempoFactor, bool audible, bool countIn = false);
     void scoreStop();
     bool scorePlaying() const { return m_scoreTimer.isActive(); }
-    double scoreBeat() const;                  // where the piece is (beats)
+    double scoreBeat() const;                  // where the piece is (beats); during the count-in, where it will start
+    int scoreCountIn() const;                  // during the count-in: the click being heard (1, 2, 3...), else 0
+    int scoreCountInLength() const { return m_scoreClicks; }
     void setScoreAudible(bool on);             // heard or not, while it plays
     // A MIDI file of the loop (once round), for other music software.
     bool exportLoopMidi(const QString& path, QString& error) const;
@@ -220,6 +223,7 @@ private:
         double beat;
         bool on;
         uint8_t key, velocity;
+        bool click = false;   // a count-in click
     };
     void scoreTick();
     QTimer m_scoreTimer;
@@ -227,6 +231,9 @@ private:
     std::vector<ScoreEvent> m_scoreEvents;
     size_t m_scoreNext = 0;
     double m_scoreFrom = 0, m_scoreBpm = 100, m_scoreEnd = 0;
+    double m_scoreStart = 0;     // the beat the piece starts from (after the count-in)
+    double m_scoreClickStep = 1; // beats between two count-in clicks
+    int m_scoreClicks = 0;       // count-in clicks
     bool m_scoreAudible = true;
     static constexpr int kScoreChannel = 14;
 };

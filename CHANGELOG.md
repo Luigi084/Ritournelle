@@ -3,6 +3,14 @@
 Each section `## <label> — <date>` becomes the text of the GitHub release and of the "Update available"
 window. / Chaque section devient le texte de la version sur GitHub et de la fenêtre « Mise à jour disponible ».
 
+## beta 0.3.2 — 2026-12-06
+
+- Count-in for the scores: Play gives a bar of metronome first (the loop's wood blocks, on the beats; 6/8 on the
+  dotted quarters), "Count-in: 2 / 4" shown, the keys of the first notes already lit; the clicks are not recorded.
+  A box to untick it, kept. / Décompte pour les partitions : Lire donne d'abord une mesure de métronome, les
+  touches des premières notes déjà allumées ; les clics ne sont pas enregistrés. Une case pour l'enlever.
+- Menu accelerators doubled in French, Spanish, Italian and Brazilian Portuguese made unique.
+
 ## beta 0.3.1 — 2026-12-06
 
 - Import a whole folder: Scores > Import a folder... (File menu: Ctrl+Shift+I), or the folder dropped on the

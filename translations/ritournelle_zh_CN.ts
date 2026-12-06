@@ -925,6 +925,14 @@
         <translation>用键盘的音色演奏；不勾选时，曲子静音滚动，需要弹的琴键会亮起。</translation>
     </message>
     <message>
+        <source>&amp;Count-in</source>
+        <translation>预备拍(&amp;C)</translation>
+    </message>
+    <message>
+        <source>A bar of metronome before the piece starts, to be ready to play along</source>
+        <translation>曲子开始前先响一小节节拍器，以便准备好一起演奏</translation>
+    </message>
+    <message>
         <source>&amp;Tempo:</source>
         <translation>速度(&amp;T)：</translation>
     </message>
@@ -1043,6 +1051,10 @@
     <message>
         <source>Choose a piece in the list, or import one.</source>
         <translation>请在列表中选择一首曲子，或导入一首。</translation>
+    </message>
+    <message>
+        <source>Count-in: %1 / %2</source>
+        <translation>预备拍：%1 / %2</translation>
     </message>
     <message>
         <source>Bar %1 of %2</source>

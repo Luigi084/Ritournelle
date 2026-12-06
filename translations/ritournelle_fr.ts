@@ -655,7 +655,7 @@
     </message>
     <message>
         <source>Save the project &amp;as...</source>
-        <translation>Sauvegarder le projet s&amp;ous...</translation>
+        <translation>Sauvegarder le projet so&amp;us...</translation>
     </message>
     <message>
         <source>Export the loop as &amp;MIDI...</source>
@@ -925,6 +925,14 @@
         <translation>Joué avec le son du clavier ; décoché, le morceau défile en silence et les touches à jouer s'allument.</translation>
     </message>
     <message>
+        <source>&amp;Count-in</source>
+        <translation>Dé&amp;compte</translation>
+    </message>
+    <message>
+        <source>A bar of metronome before the piece starts, to be ready to play along</source>
+        <translation>Une mesure de métronome avant que le morceau parte, pour être prêt à jouer avec</translation>
+    </message>
+    <message>
         <source>&amp;Tempo:</source>
         <translation>&amp;Tempo :</translation>
     </message>
@@ -1043,6 +1051,10 @@
     <message>
         <source>Choose a piece in the list, or import one.</source>
         <translation>Choisissez un morceau dans la liste, ou importez-en un.</translation>
+    </message>
+    <message>
+        <source>Count-in: %1 / %2</source>
+        <translation>Décompte : %1 / %2</translation>
     </message>
     <message>
         <source>Bar %1 of %2</source>

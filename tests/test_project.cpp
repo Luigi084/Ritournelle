@@ -160,6 +160,29 @@ int main(int argc, char** argv) {
             int heard = 0;
             for (const PerfEvent& ev : e.lastTake().events) heard += (ev.status == 0x9E && ev.d2 > 0) ? 1 : 0;
             CHECK(heard == 0);
+            // With a count-in: a bar of 4 clicks (0.5 s at 480 a minute) first, the piece waiting at its start,
+            // the clicks not recorded.
+            e.startTake();
+            e.scorePlay(s, 0, 2.0, true, true);
+            wait(150);
+            CHECK(e.scoreCountIn() >= 1 && e.scoreCountIn() <= 3);
+            CHECK(e.scoreCountInLength() == 4);
+            CHECK(e.scoreBeat() == 0.0);
+            QElapsedTimer t2;
+            t2.start();
+            bool done = false;
+            QObject::connect(&e, &Engine::scoreFinished, [&done] { done = true; });
+            while (!done && t2.elapsed() < 3000) wait(10);
+            e.stopTake();
+            int ons2 = 0, clicks = 0;
+            for (const PerfEvent& ev : e.lastTake().events) {
+                ons2 += (ev.kind == PerfEvent::Midi && ev.status == 0x9E && ev.d2 > 0) ? 1 : 0;
+                clicks += (ev.kind == PerfEvent::Midi && ev.status == 0x9F) ? 1 : 0;
+            }
+            std::printf("count-in: piece ended %lld ms after the first click\n", static_cast<long long>(t2.elapsed() + 150));
+            CHECK(done && ons2 == 6 && clicks == 0);
+            CHECK(t2.elapsed() + 150 >= 950);   // 0.5 s of count-in + 0.5 s of piece
+            e.scoreStop();
         }
         // A new project: loop and recording gone, controls back.
         e.newProject();

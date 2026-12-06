@@ -635,7 +635,7 @@
     </message>
     <message>
         <source>&amp;Export the recording...</source>
-        <translation>&amp;Esporta la registrazione...</translation>
+        <translation>Esporta la re&amp;gistrazione...</translation>
     </message>
     <message>
         <source>Export the &amp;loop...</source>
@@ -667,7 +667,7 @@
     </message>
     <message>
         <source>Import a &amp;folder of pieces...</source>
-        <translation>Importa una &amp;cartella di brani...</translation>
+        <translation>Importa una car&amp;tella di brani...</translation>
     </message>
     <message>
         <source>Scores</source>
@@ -925,6 +925,14 @@
         <translation>Suonato con il suono della tastiera; senza spunta, il brano scorre in silenzio e i tasti da suonare si illuminano.</translation>
     </message>
     <message>
+        <source>&amp;Count-in</source>
+        <translation>Co&amp;nteggio</translation>
+    </message>
+    <message>
+        <source>A bar of metronome before the piece starts, to be ready to play along</source>
+        <translation>Una battuta di metronomo prima che parta il brano, per essere pronti a suonare insieme</translation>
+    </message>
+    <message>
         <source>&amp;Tempo:</source>
         <translation>&amp;Tempo:</translation>
     </message>
@@ -1043,6 +1051,10 @@
     <message>
         <source>Choose a piece in the list, or import one.</source>
         <translation>Scegli un brano dalla lista o importane uno.</translation>
+    </message>
+    <message>
+        <source>Count-in: %1 / %2</source>
+        <translation>Conteggio: %1 / %2</translation>
     </message>
     <message>
         <source>Bar %1 of %2</source>

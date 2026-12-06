@@ -925,6 +925,14 @@
         <translation>Mit dem Klang der Tasten gespielt; ohne Haken läuft das Stück lautlos und die zu spielenden Tasten leuchten.</translation>
     </message>
     <message>
+        <source>&amp;Count-in</source>
+        <translation>&amp;Einzählen</translation>
+    </message>
+    <message>
+        <source>A bar of metronome before the piece starts, to be ready to play along</source>
+        <translation>Ein Takt Metronom, bevor das Stück beginnt, um bereit zum Mitspielen zu sein</translation>
+    </message>
+    <message>
         <source>&amp;Tempo:</source>
         <translation>&amp;Tempo:</translation>
     </message>
@@ -1043,6 +1051,10 @@
     <message>
         <source>Choose a piece in the list, or import one.</source>
         <translation>Wählen Sie ein Stück in der Liste oder importieren Sie eines.</translation>
+    </message>
+    <message>
+        <source>Count-in: %1 / %2</source>
+        <translation>Einzählen: %1 / %2</translation>
     </message>
     <message>
         <source>Bar %1 of %2</source>

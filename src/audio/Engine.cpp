@@ -754,10 +754,25 @@ void Engine::allNotesOff() {
 
 namespace rt::audio {
 
-void Engine::scorePlay(const score::Score& s, double fromBeat, double tempoFactor, bool audible) {
+void Engine::scorePlay(const score::Score& s, double fromBeat, double tempoFactor, bool audible, bool countIn) {
     scoreStop();
     if (!m_synth || s.notes.empty()) return;
     m_scoreEvents.clear();
+    // The count-in: a bar of clicks on the beats (6/8, 9/8, 12/8: on the dotted quarters, as they are counted).
+    m_scoreClicks = 0;
+    m_scoreClickStep = 1;
+    if (countIn) {
+        if (s.beatUnit == 8 && s.beatsPerBar % 3 == 0 && s.beatsPerBar > 3) {
+            m_scoreClickStep = 1.5;
+            m_scoreClicks = s.beatsPerBar / 3;
+        } else {
+            m_scoreClickStep = 4.0 / std::max(1, s.beatUnit);
+            m_scoreClicks = std::clamp(s.beatsPerBar, 1, 16);
+        }
+        for (int k = 0; k < m_scoreClicks; ++k)
+            m_scoreEvents.push_back({fromBeat - (m_scoreClicks - k) * m_scoreClickStep, true, static_cast<uint8_t>(k == 0 ? 76 : 77),
+                                     static_cast<uint8_t>(k == 0 ? 120 : 85), true});
+    }
     for (const score::Note& n : s.notes) {
         if (n.start + n.length <= fromBeat) continue;
         const double on = std::max(n.start, fromBeat);
@@ -769,7 +784,8 @@ void Engine::scorePlay(const score::Score& s, double fromBeat, double tempoFacto
         return a.beat != b.beat ? a.beat < b.beat : (!a.on && b.on);   // releases first
     });
     m_scoreNext = 0;
-    m_scoreFrom = fromBeat;
+    m_scoreStart = fromBeat;
+    m_scoreFrom = fromBeat - m_scoreClicks * m_scoreClickStep;
     m_scoreBpm = s.bpm * std::clamp(tempoFactor, 0.1, 4.0);
     m_scoreEnd = s.endBeat();
     m_scoreAudible = audible;
@@ -780,6 +796,11 @@ void Engine::scorePlay(const score::Score& s, double fromBeat, double tempoFacto
     doCC(kScoreChannel, 91, m_levels[Reverb]);
     doCC(kScoreChannel, 93, m_levels[Chorus]);
     for (int c = 0; c < Synth::ControlCount; ++c) doCC(kScoreChannel, Synth::controlCC(static_cast<Synth::Control>(c)), m_controls[c]);
+    if (m_scoreClicks > 0 && !m_synth->drumKits().empty()) {   // the metronome's wood blocks
+        doSelect(Looper::kClickChannel, m_synth->drumKits().front());
+        doCC(Looper::kClickChannel, 7, 100);
+        doCC(Looper::kClickChannel, 91, 0);
+    }
     m_scoreClock.start();
     m_scoreTimer.start();
 }
@@ -794,7 +815,14 @@ void Engine::scoreStop() {
 
 double Engine::scoreBeat() const {
     if (!m_scoreTimer.isActive()) return m_scoreFrom;
-    return m_scoreFrom + m_scoreClock.nsecsElapsed() / 1e9 * m_scoreBpm / 60.0;
+    return std::max(m_scoreStart, m_scoreFrom + m_scoreClock.nsecsElapsed() / 1e9 * m_scoreBpm / 60.0);
+}
+
+int Engine::scoreCountIn() const {
+    if (!m_scoreTimer.isActive() || m_scoreClicks == 0) return 0;
+    const double into = m_scoreClock.nsecsElapsed() / 1e9 * m_scoreBpm / 60.0;   // beats since Play
+    if (into >= m_scoreClicks * m_scoreClickStep) return 0;
+    return static_cast<int>(into / m_scoreClickStep) + 1;
 }
 
 void Engine::setScoreAudible(bool on) {
@@ -803,9 +831,13 @@ void Engine::setScoreAudible(bool on) {
 }
 
 void Engine::scoreTick() {
-    const double beat = scoreBeat();
+    const double beat = m_scoreFrom + m_scoreClock.nsecsElapsed() / 1e9 * m_scoreBpm / 60.0;   // count-in included
     while (m_scoreNext < m_scoreEvents.size() && m_scoreEvents[m_scoreNext].beat <= beat) {
         const ScoreEvent& e = m_scoreEvents[m_scoreNext++];
+        if (e.click) {   // heard even when the piece is silent; not part of a recording
+            m_synth->send(static_cast<uint8_t>(0x90 | Looper::kClickChannel), e.key, e.velocity);
+            continue;
+        }
         if (e.on && !m_scoreAudible) continue;
         doMidi(static_cast<uint8_t>((e.on ? 0x90 : 0x80) | kScoreChannel), e.key, e.velocity);
     }

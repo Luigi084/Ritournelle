@@ -898,7 +898,7 @@
     </message>
     <message>
         <source>Import a &amp;folder...</source>
-        <translation>Импортировать &amp;папку...</translation>
+        <translation>Импортировать п&amp;апку...</translation>
     </message>
     <message>
         <source>Every piece of a folder and its sub-folders (MIDI, karaoke, MusicXML), filed by genre when the folders are named like one (Rock, Pop, Film...). You can also drop the folder on the window.</source>
@@ -923,6 +923,14 @@
     <message>
         <source>Played with the sound of the keys; unticked, the piece scrolls silently and the keys to play light up.</source>
         <translation>Играется звуком клавиш; без галочки пьеса прокручивается беззвучно, а нужные клавиши подсвечиваются.</translation>
+    </message>
+    <message>
+        <source>&amp;Count-in</source>
+        <translation>&amp;Отсчёт</translation>
+    </message>
+    <message>
+        <source>A bar of metronome before the piece starts, to be ready to play along</source>
+        <translation>Такт метронома перед началом пьесы, чтобы успеть приготовиться играть вместе</translation>
     </message>
     <message>
         <source>&amp;Tempo:</source>
@@ -1043,6 +1051,10 @@
     <message>
         <source>Choose a piece in the list, or import one.</source>
         <translation>Выберите пьесу в списке или импортируйте свою.</translation>
+    </message>
+    <message>
+        <source>Count-in: %1 / %2</source>
+        <translation>Отсчёт: %1 / %2</translation>
     </message>
     <message>
         <source>Bar %1 of %2</source>

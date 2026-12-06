@@ -101,6 +101,7 @@ ScorePanel::ScorePanel(rt::audio::Engine* engine, QWidget* parent) : QWidget(par
     m_play = new QPushButton;
     m_rewind = new QPushButton;
     m_hear = new QCheckBox;
+    m_countIn = new QCheckBox;
     m_tempoLabel = new QLabel;
     m_tempo = new QSpinBox;
     m_tempo->setRange(25, 200);
@@ -115,6 +116,7 @@ ScorePanel::ScorePanel(rt::audio::Engine* engine, QWidget* parent) : QWidget(par
     controls->addWidget(m_play);
     controls->addWidget(m_rewind);
     controls->addWidget(m_hear);
+    controls->addWidget(m_countIn);
     controls->addSpacing(8);
     controls->addWidget(m_tempoLabel);
     controls->addWidget(m_tempo);
@@ -138,6 +140,7 @@ ScorePanel::ScorePanel(rt::audio::Engine* engine, QWidget* parent) : QWidget(par
     QSettings s;
     s.beginGroup(QStringLiteral("scores"));
     m_hear->setChecked(s.value(QStringLiteral("hear"), true).toBool());
+    m_countIn->setChecked(s.value(QStringLiteral("countIn"), true).toBool());
     m_tempo->setValue(s.value(QStringLiteral("tempo"), 100).toInt());
     const int view = s.value(QStringLiteral("view"), 0).toInt();
     const int filter = s.value(QStringLiteral("filter"), All).toInt();
@@ -178,6 +181,7 @@ ScorePanel::ScorePanel(rt::audio::Engine* engine, QWidget* parent) : QWidget(par
     connect(m_remove, &QPushButton::clicked, this, &ScorePanel::removeCurrent);
     connect(m_play, &QPushButton::clicked, this, &ScorePanel::playOrStop);
     connect(m_rewind, &QPushButton::clicked, this, [this] { seek(0); });
+    connect(m_countIn, &QCheckBox::toggled, this, &ScorePanel::saveSettings);
     connect(m_hear, &QCheckBox::toggled, this, [this](bool on) {
         m_engine->setScoreAudible(on);
         saveSettings();
@@ -238,6 +242,8 @@ void ScorePanel::retranslate() {
     m_rewind->setText(tr("From the start"));
     m_hear->setText(tr("&Hear it"));
     m_hear->setToolTip(tr("Played with the sound of the keys; unticked, the piece scrolls silently and the keys to play light up."));
+    m_countIn->setText(tr("&Count-in"));
+    m_countIn->setToolTip(tr("A bar of metronome before the piece starts, to be ready to play along"));
     m_tempoLabel->setText(tr("&Tempo:"));
     const int view = m_view->currentIndex();
     m_view->clear();
@@ -252,6 +258,7 @@ void ScorePanel::saveSettings() {
     QSettings s;
     s.beginGroup(QStringLiteral("scores"));
     s.setValue(QStringLiteral("hear"), m_hear->isChecked());
+    s.setValue(QStringLiteral("countIn"), m_countIn->isChecked());
     s.setValue(QStringLiteral("tempo"), m_tempo->value());
     s.setValue(QStringLiteral("view"), m_view->currentIndex());
     s.setValue(QStringLiteral("filter"), m_level->currentIndex());
@@ -359,7 +366,7 @@ void ScorePanel::playOrStop() {
         m_beat = m_engine->scoreBeat();
     } else {
         if (m_beat >= m_score->endBeat()) m_beat = 0;
-        m_engine->scorePlay(*m_score, m_beat, m_tempo->value() / 100.0, m_hear->isChecked());
+        m_engine->scorePlay(*m_score, m_beat, m_tempo->value() / 100.0, m_hear->isChecked(), m_countIn->isChecked());
     }
     tick();
 }
@@ -389,7 +396,9 @@ void ScorePanel::tick() {
         m_shownBeat = m_beat;
     }
     const double bar = m_score->barBeats();
-    m_where->setText(tr("Bar %1 of %2").arg(std::min(m_score->barCount(), static_cast<int>(m_beat / bar) + 1)).arg(m_score->barCount()));
+    const int counting = playing ? m_engine->scoreCountIn() : 0;
+    if (counting > 0) m_where->setText(tr("Count-in: %1 / %2").arg(counting).arg(m_engine->scoreCountInLength()));
+    else m_where->setText(tr("Bar %1 of %2").arg(std::min(m_score->barCount(), static_cast<int>(m_beat / bar) + 1)).arg(m_score->barCount()));
     // The keys to play now, for the MiniLab drawn.
     QSet<int> keys;
     if (playing)

@@ -631,7 +631,7 @@
     </message>
     <message>
         <source>&amp;Record / stop recording</source>
-        <translation>&amp;Grabar / detener la grabación</translation>
+        <translation>G&amp;rabar / detener la grabación</translation>
     </message>
     <message>
         <source>&amp;Export the recording...</source>
@@ -667,7 +667,7 @@
     </message>
     <message>
         <source>Import a &amp;folder of pieces...</source>
-        <translation>Importar una &amp;carpeta de piezas...</translation>
+        <translation>Importar una carpe&amp;ta de piezas...</translation>
     </message>
     <message>
         <source>Scores</source>
@@ -925,6 +925,14 @@
         <translation>Tocada con el sonido del teclado; sin marcar, la pieza avanza en silencio y se iluminan las teclas que hay que tocar.</translation>
     </message>
     <message>
+        <source>&amp;Count-in</source>
+        <translation>Cuenta &amp;previa</translation>
+    </message>
+    <message>
+        <source>A bar of metronome before the piece starts, to be ready to play along</source>
+        <translation>Un compás de metrónomo antes de que empiece la pieza, para estar listo para tocar con ella</translation>
+    </message>
+    <message>
         <source>&amp;Tempo:</source>
         <translation>&amp;Tempo:</translation>
     </message>
@@ -1043,6 +1051,10 @@
     <message>
         <source>Choose a piece in the list, or import one.</source>
         <translation>Elige una pieza de la lista o importa una.</translation>
+    </message>
+    <message>
+        <source>Count-in: %1 / %2</source>
+        <translation>Cuenta previa: %1 / %2</translation>
     </message>
     <message>
         <source>Bar %1 of %2</source>
