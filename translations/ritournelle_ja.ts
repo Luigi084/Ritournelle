@@ -666,6 +666,10 @@
         <translation>曲を読み込む(&amp;I)（MIDI、MusicXML）...</translation>
     </message>
     <message>
+        <source>Import a &amp;folder of pieces...</source>
+        <translation>曲のフォルダーを読み込む(&amp;F)...</translation>
+    </message>
+    <message>
         <source>Scores</source>
         <translation>楽譜</translation>
     </message>
@@ -893,6 +897,14 @@
         <translation>MIDI (.mid) または MusicXML (.musicxml, .mxl) ファイル。ウィンドウにドロップすることもできます。アップデート後も Ritournelle に残ります。</translation>
     </message>
     <message>
+        <source>Import a &amp;folder...</source>
+        <translation>フォルダーを読み込む(&amp;F)...</translation>
+    </message>
+    <message>
+        <source>Every piece of a folder and its sub-folders (MIDI, karaoke, MusicXML), filed by genre when the folders are named like one (Rock, Pop, Film...). You can also drop the folder on the window.</source>
+        <translation>フォルダーとそのサブフォルダーのすべての曲（MIDI、カラオケ、MusicXML）。フォルダー名がジャンル名（Rock、Pop、Film…）ならジャンル別に分類します。フォルダーをウィンドウにドロップすることもできます。</translation>
+    </message>
+    <message>
         <source>Remove</source>
         <translation>削除</translation>
     </message>
@@ -1049,6 +1061,42 @@
 %1</source>
         <translation>読み込めなかった曲：
 %1</translation>
+    </message>
+    <message>
+        <source>Import a folder of pieces</source>
+        <translation>曲のフォルダーを読み込む</translation>
+    </message>
+    <message>
+        <source>Looking for pieces in %1...</source>
+        <translation>%1 で曲を探しています...</translation>
+    </message>
+    <message>
+        <source>No piece found in %1 (MIDI .mid, .midi, .kar or MusicXML files).</source>
+        <translation>%1 に曲が見つかりません（MIDI .mid、.midi、.kar または MusicXML ファイル）。</translation>
+    </message>
+    <message>
+        <source>%1 of %2 pieces: %3</source>
+        <translation>%2 曲中 %1 曲目：%3</translation>
+    </message>
+    <message>
+        <source>Stopped: %1 pieces imported.</source>
+        <translation>停止しました：%1 曲を読み込みました。</translation>
+    </message>
+    <message>
+        <source>%1 pieces imported.</source>
+        <translation>%1 曲を読み込みました。</translation>
+    </message>
+    <message>
+        <source>%1 were already in your pieces.</source>
+        <translation>%1 曲はすでに自分の曲にありました。</translation>
+    </message>
+    <message>
+        <source>%1 could not be read (no notes, or not a score), left out.</source>
+        <translation>%1 曲は読めないため除外しました（音符がないか、楽譜ではありません）。</translation>
+    </message>
+    <message>
+        <source>Right click on a piece to change its genre.</source>
+        <translation>曲を右クリックするとジャンルを変更できます。</translation>
     </message>
     <message>
         <source>Genre</source>

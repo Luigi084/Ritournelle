@@ -3,6 +3,18 @@
 Each section `## <label> — <date>` becomes the text of the GitHub release and of the "Update available"
 window. / Chaque section devient le texte de la version sur GitHub et de la fenêtre « Mise à jour disponible ».
 
+## beta 0.3.1 — 2026-12-06
+
+- Import a whole folder: Scores > Import a folder... (File menu: Ctrl+Shift+I), or the folder dropped on the
+  window. Every MIDI (.mid, .midi, karaoke .kar) or MusicXML file in it and its sub-folders, filed by genre when
+  the folders are named like one (Rock, Metal, Pop, Variété, Electro, Rap, Film, Jeux vidéo, Classique...), the
+  folder holding a file taken as its artist; the same file never twice; a summary at the end. Tens of thousands
+  of pieces: the list stays quick (filters without reading the disk again, search once the typing pauses).
+  / Importer tout un dossier : Partitions > Importer un dossier... (menu Fichier : Ctrl+Maj+I), ou le dossier
+  déposé sur la fenêtre. Tous les fichiers MIDI ou MusicXML du dossier et de ses sous-dossiers, rangés par genre
+  quand les dossiers en portent le nom, le dossier qui contient un fichier pris comme artiste ; jamais deux fois
+  le même fichier ; un résumé à la fin.
+
 ## beta 0.3 — 2026-12-06
 
 - Free libraries: Scores > Free libraries... receives a whole free library into your pieces: the Mutopia Project

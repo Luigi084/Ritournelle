@@ -74,6 +74,7 @@ private:
     class ScorePanel* m_scores = nullptr;
     class QTabWidget* m_tabs = nullptr;
     QAction* m_importPiece = nullptr;
+    QAction* m_importFolder = nullptr;
     QAction* m_exportMidi = nullptr;
     QTimer* m_blinkTimer = nullptr;
     bool m_blink = false;

@@ -40,8 +40,9 @@ What works today:
   as **FLAC** (24 bits / 48 kHz by default, 16 or 24 bits from 44.1 to 192 kHz), **Ogg Opus** or **MP3** 320 kbit/s;
   the loop alone can be exported too, played as many times as wanted (once: a seamless loop);
 - **scores**: public-domain pieces by level and genre, a whole free library received in one click (the Mutopia
-  Project: hundreds of public-domain and Creative Commons pieces), and your own MIDI or MusicXML files (Import,
-  or drop them on the window; kept through updates, filed by genre), played with the sound of the keys or silently, shown as a score or as falling
+  Project: hundreds of public-domain and Creative Commons pieces), and your own MIDI or MusicXML files (Import a
+  piece or a whole folder, or drop them on the window; kept through updates, filed by genre from the folders'
+  names), played with the sound of the keys or silently, shown as a score or as falling
   notes, the keys to play lit;
 - **drum kits on the keys**: one drum per key; **cut** the start or the end of a layer; note names on the keys;
   same loudness for every key for beginners; the loop exported as a MIDI file;
@@ -134,7 +135,8 @@ et boucle ; Exporter (Ctrl+E) l'écrit en **FLAC** (24 bits / 48 kHz par défaut
 lancement suivant, même après avoir éteint l'ordinateur ; un projet se sauvegarde aussi et se rouvre en fichier
 `.rit` (Ctrl+S, Ctrl+O). **Partitions** : des morceaux du domaine public par niveau et par genre, toute une bibliothèque libre
 reçue en un clic (le projet Mutopia : des centaines de morceaux du domaine public et sous Creative Commons), et
-vos fichiers MIDI ou MusicXML (Importer, ou les déposer sur la fenêtre ; gardés après les mises à jour), joués avec le son du
+vos fichiers MIDI ou MusicXML, un par un ou tout un dossier d'un coup (Importer, ou les déposer sur la fenêtre ;
+rangés par genre d'après le nom des dossiers ; gardés après les mises à jour), joués avec le son du
 clavier ou en silence, en partition ou en notes qui tombent, les touches à jouer allumées. **Batterie sur les
 touches** (une percussion par touche), **découpe** du début ou de la fin d'une couche, nom des notes sur les
 touches, même force pour toutes les touches pour les débutants, export de la boucle en MIDI.

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "ScoreFiles.h"
 
+#include <QCryptographicHash>
 #include <QDir>
 #include <QDirIterator>
 #include <QFile>
@@ -69,8 +70,23 @@ bool writeIndex(const QJsonObject& o) {
     QDir().mkpath(ScoreFiles::userFolder());
     QSaveFile f(indexFile());
     if (!f.open(QIODevice::WriteOnly)) return false;
-    f.write(QJsonDocument(o).toJson(QJsonDocument::Indented));
+    f.write(QJsonDocument(o).toJson(QJsonDocument::Compact));   // compact: thousands of pieces
     return f.commit();
+}
+
+QString sha1Of(const QByteArray& data) { return QString::fromLatin1(QCryptographicHash::hash(data, QCryptographicHash::Sha1).toHex()); }
+
+// Lower case, without accents, every other sign a space, single spaces, a space at both ends: " hard rock ".
+QString plainWords(const QString& name) {
+    const QString d = name.normalized(QString::NormalizationForm_D);
+    QString out = QStringLiteral(" ");
+    for (const QChar c : d) {
+        if (c.category() == QChar::Mark_NonSpacing) continue;
+        if (c.isLetterOrNumber()) out += c.toLower();
+        else if (!out.endsWith(QLatin1Char(' '))) out += QLatin1Char(' ');
+    }
+    if (!out.endsWith(QLatin1Char(' '))) out += QLatin1Char(' ');
+    return out;
 }
 
 QString relative(const QString& path) { return QDir(ScoreFiles::userFolder()).relativeFilePath(QFileInfo(path).absoluteFilePath()); }
@@ -84,6 +100,7 @@ QJsonObject entryJson(const ScoreFiles::Entry& e) {
     if (!e.licence.isEmpty()) j.insert(QStringLiteral("licence"), e.licence);
     if (!e.url.isEmpty()) j.insert(QStringLiteral("url"), e.url);
     if (e.level) j.insert(QStringLiteral("level"), e.level);
+    if (!e.sha1.isEmpty()) j.insert(QStringLiteral("sha1"), e.sha1);
     return j;
 }
 
@@ -97,6 +114,7 @@ ScoreFiles::Entry entryFrom(const QJsonObject& j, const QString& path) {
     e.licence = j.value(QStringLiteral("licence")).toString();
     e.url = j.value(QStringLiteral("url")).toString();
     e.level = j.value(QStringLiteral("level")).toInt();
+    e.sha1 = j.value(QStringLiteral("sha1")).toString();
     return e;
 }
 
@@ -152,11 +170,12 @@ bool ScoreFiles::store(const QByteArray& data, const QString& sub, const QString
     storedPath = target;
     Entry e = info;
     e.path = target;
+    e.sha1 = sha1Of(data);
     return setInfo(target, e);
 }
 
 QStringList ScoreFiles::extensions() {
-    return {QStringLiteral("mid"), QStringLiteral("midi"), QStringLiteral("musicxml"), QStringLiteral("xml"), QStringLiteral("mxl"),
+    return {QStringLiteral("mid"), QStringLiteral("midi"), QStringLiteral("kar"), QStringLiteral("musicxml"), QStringLiteral("xml"), QStringLiteral("mxl"),
             QStringLiteral("rsc")};
 }
 
@@ -234,7 +253,7 @@ bool ScoreFiles::load(const QString& path, Score& out, QString& error) {
             error = QString::fromStdString(e);
             return false;
         }
-    } else if (ext == QLatin1String("mid") || ext == QLatin1String("midi")) {
+    } else if (ext == QLatin1String("mid") || ext == QLatin1String("midi") || ext == QLatin1String("kar")) {   // .kar: karaoke MIDI
         audio::MidiFileData midi;
         std::string e;
         if (!audio::MidiFile::parse(std::vector<uint8_t>(data.begin(), data.end()), midi, e)) {
@@ -284,8 +303,142 @@ bool ScoreFiles::import(const QString& source, QString& storedPath, QString& err
     e.composer = QString::fromStdString(s.composer);
     e.genre = genre;
     e.level = s.level ? s.level : estimateLevel(s);
+    QByteArray data;
+    if (readAll(target, data).isEmpty()) e.sha1 = sha1Of(data);
     setInfo(target, e);
     return true;
+}
+
+QString ScoreFiles::genreFromFolder(const QString& name) {
+    // The most particular first: "christmas rock" is Christmas, "rock n roll classics" Rock. Whole words or
+    // phrases, separated by commas, after plainWords() (lower case, no accents).
+    static const struct {
+        const char* key;
+        const char* phrases;
+    } table[] = {
+        {"Christmas", "christmas,xmas,noel,navidad,natale,weihnachten"},
+        {"Hymn", "hymn,hymns,hymne,hymnes,cantique,cantiques,gospel,sacred,religious,church"},
+        {"Video games", "video game,video games,videogame,videogames,vgm,jeux video,jeu video,game,games,nintendo,sega"},
+        {"Film", "film,films,movie,movies,soundtrack,soundtracks,ost,cinema,tv,bande originale,musique de film,anime,disney"},
+        {"Hip-hop", "rap,hip hop,hiphop"},
+        {"Electro", "electro,electronic,electronica,techno,house,trance,dance,disco,edm,eurodance,dubstep,synthpop"},
+        {"Jazz", "jazz,swing,bossa,ragtime"},
+        {"Blues", "blues"},
+        {"Soul", "soul,funk,motown,r b,rnb"},
+        {"Rock", "rock,metal,punk,grunge,alternative,indie"},
+        {"Pop", "pop,variete,varietes,chanson,chansons,top 40,hits"},
+        {"Baroque", "baroque,barock,barocco"},
+        {"Romantic", "romantic,romantique,romantik"},
+        {"Classical", "classical,classic,classics,classique,klassik,classica,clasica,opera"},
+        {"Folk", "folk,traditional,traditionnel,trad,country,celtic,comptine,comptines,nursery"},
+    };
+    const QString words = plainWords(name);
+    for (const auto& t : table)
+        for (const QString& p : QString::fromLatin1(t.phrases).split(QLatin1Char(',')))
+            if (words.contains(QLatin1Char(' ') + p + QLatin1Char(' '))) return QString::fromLatin1(t.key);
+    return QString();
+}
+
+bool ScoreFiles::looksLikeArtist(const QString& name) {
+    const QString words = plainWords(name).trimmed();
+    if (words.size() < 2 || !genreFromFolder(name).isEmpty()) return false;
+    bool letters = false;
+    for (const QChar c : words) letters = letters || c.isLetter();
+    if (!letters) return false;
+    static const char* generic[] = {"midi", "midis", "mid", "kar", "karaoke", "files", "fichiers", "songs", "music", "musique",
+                                    "misc", "various", "divers", "other", "others", "autres", "unsorted", "new", "nouveau",
+                                    "downloads", "telechargements", "collection", "archive", "piano", "partitions", "scores"};
+    for (const char* g : generic)
+        if ((QLatin1Char(' ') + words + QLatin1Char(' ')).contains(QLatin1Char(' ') + QLatin1String(g) + QLatin1Char(' '))) return false;
+    return true;
+}
+
+ScoreFiles::FolderImport::FolderImport(const QString& root)
+    : m_root(QFileInfo(root).absoluteFilePath()), m_index(new QJsonObject(readIndex())) {
+    QString name = QFileInfo(m_root).fileName();
+    if (name.isEmpty()) name = QStringLiteral("imported");
+    QString clean;
+    for (const QChar c : name) clean += (c.isLetterOrNumber() || c == QLatin1Char('-') || c == QLatin1Char('_') || c == QLatin1Char(' ')) ? c : QLatin1Char('_');
+    m_target = QDir(userFolder()).filePath(clean);
+    for (auto it = m_index->begin(); it != m_index->end(); ++it) {
+        const QString h = it.value().toObject().value(QStringLiteral("sha1")).toString();
+        if (!h.isEmpty() && QFileInfo::exists(QDir(userFolder()).filePath(it.key()))) m_known.insert(h);
+    }
+    m_sinceWritten.start();
+}
+
+ScoreFiles::FolderImport::~FolderImport() {
+    finish();
+    delete m_index;
+}
+
+QStringList ScoreFiles::FolderImport::files() const {
+    QStringList patterns, out;
+    for (const QString& e : extensions()) patterns << QStringLiteral("*.") + e;
+    // The user's own folder is never imported into itself.
+    const QString mine = QDir(userFolder()).absolutePath();
+    if (m_root == mine || m_root.startsWith(mine + QLatin1Char('/')) || mine.startsWith(m_root + QLatin1Char('/'))) return out;
+    QDirIterator it(m_root, patterns, QDir::Files, QDirIterator::Subdirectories);
+    while (it.hasNext()) out << it.next();
+    std::sort(out.begin(), out.end());
+    return out;
+}
+
+ScoreFiles::FolderImport::Result ScoreFiles::FolderImport::add(const QString& file, QString& error) {
+    QByteArray data;
+    error = readAll(file, data);
+    if (!error.isEmpty()) return Unreadable;
+    const QString hash = sha1Of(data);
+    if (m_known.contains(hash)) return AlreadyThere;
+    Score s;
+    if (!load(file, s, error)) return Unreadable;
+    // Genre: the nearest folder named like one; artist: the folder holding the file.
+    const QString rel = QDir(m_root).relativeFilePath(QFileInfo(file).absoluteFilePath());
+    QStringList folders = rel.split(QLatin1Char('/'));
+    folders.removeLast();
+    QString genre, artist;
+    for (qsizetype i = folders.size() - 1; i >= 0 && genre.isEmpty(); --i) genre = genreFromFolder(folders[i]);
+    if (genre.isEmpty()) genre = genreFromFolder(QFileInfo(m_root).fileName());
+    if (!folders.isEmpty() && looksLikeArtist(folders.last())) artist = folders.last();
+    // Into the user's folder, the tree kept, never over another file.
+    const QFileInfo target(QDir(m_target).filePath(rel));
+    if (!QDir().mkpath(target.absolutePath())) {
+        error = QStringLiteral("cannot create %1").arg(QDir::toNativeSeparators(target.absolutePath()));
+        return Unreadable;
+    }
+    QString path = target.absoluteFilePath();
+    for (int n = 2; QFileInfo::exists(path); ++n)
+        path = QDir(target.absolutePath()).filePath(QStringLiteral("%1 (%2).%3").arg(target.completeBaseName()).arg(n).arg(target.suffix()));
+    QSaveFile f(path);
+    if (!f.open(QIODevice::WriteOnly)) {
+        error = f.errorString();
+        return Unreadable;
+    }
+    f.write(data);
+    if (!f.commit()) {
+        error = f.errorString();
+        return Unreadable;
+    }
+    Entry e;
+    e.path = path;
+    e.title = QString::fromStdString(s.title);
+    e.composer = s.composer.empty() ? artist : QString::fromStdString(s.composer);
+    e.genre = !s.genre.empty() ? QString::fromStdString(s.genre) : genre;
+    e.level = s.level ? s.level : estimateLevel(s);
+    e.sha1 = hash;
+    m_index->insert(relative(path), entryJson(e));
+    m_known.insert(hash);
+    // Written every 10 s: a crash loses at most that much, and a big index is not written again and again.
+    ++m_unwritten;
+    if (m_sinceWritten.elapsed() >= 10000) finish();
+    return Imported;
+}
+
+void ScoreFiles::FolderImport::finish() {
+    if (m_unwritten == 0) return;
+    writeIndex(*m_index);
+    m_unwritten = 0;
+    m_sinceWritten.restart();
 }
 
 bool ScoreFiles::remove(const QString& path) {

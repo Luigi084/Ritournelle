@@ -666,6 +666,10 @@
         <translation>导入曲子(&amp;I)（MIDI、MusicXML）...</translation>
     </message>
     <message>
+        <source>Import a &amp;folder of pieces...</source>
+        <translation>导入曲子文件夹(&amp;F)...</translation>
+    </message>
+    <message>
         <source>Scores</source>
         <translation>乐谱</translation>
     </message>
@@ -893,6 +897,14 @@
         <translation>MIDI (.mid) 或 MusicXML (.musicxml, .mxl) 文件。也可以直接拖到窗口上。它会保留在 Ritournelle 中，更新后也不会丢失。</translation>
     </message>
     <message>
+        <source>Import a &amp;folder...</source>
+        <translation>导入文件夹(&amp;F)...</translation>
+    </message>
+    <message>
+        <source>Every piece of a folder and its sub-folders (MIDI, karaoke, MusicXML), filed by genre when the folders are named like one (Rock, Pop, Film...). You can also drop the folder on the window.</source>
+        <translation>导入一个文件夹及其子文件夹中的所有曲子（MIDI、卡拉OK、MusicXML）；文件夹以风格命名时（Rock、Pop、Film……）按风格分类。也可以把文件夹拖到窗口上。</translation>
+    </message>
+    <message>
         <source>Remove</source>
         <translation>移除</translation>
     </message>
@@ -1049,6 +1061,42 @@
 %1</source>
         <translation>未导入：
 %1</translation>
+    </message>
+    <message>
+        <source>Import a folder of pieces</source>
+        <translation>导入曲子文件夹</translation>
+    </message>
+    <message>
+        <source>Looking for pieces in %1...</source>
+        <translation>正在 %1 中查找曲子...</translation>
+    </message>
+    <message>
+        <source>No piece found in %1 (MIDI .mid, .midi, .kar or MusicXML files).</source>
+        <translation>在 %1 中没有找到曲子（MIDI .mid、.midi、.kar 或 MusicXML 文件）。</translation>
+    </message>
+    <message>
+        <source>%1 of %2 pieces: %3</source>
+        <translation>%2 首中的第 %1 首：%3</translation>
+    </message>
+    <message>
+        <source>Stopped: %1 pieces imported.</source>
+        <translation>已停止：已导入 %1 首曲子。</translation>
+    </message>
+    <message>
+        <source>%1 pieces imported.</source>
+        <translation>已导入 %1 首曲子。</translation>
+    </message>
+    <message>
+        <source>%1 were already in your pieces.</source>
+        <translation>%1 首已在你的曲子中。</translation>
+    </message>
+    <message>
+        <source>%1 could not be read (no notes, or not a score), left out.</source>
+        <translation>%1 首无法读取（没有音符或不是乐谱），已跳过。</translation>
+    </message>
+    <message>
+        <source>Right click on a piece to change its genre.</source>
+        <translation>右键单击曲子可更改其风格。</translation>
     </message>
     <message>
         <source>Genre</source>

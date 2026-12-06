@@ -532,6 +532,11 @@ void MainWindow::buildMenus() {
         m_scores->askImport();
     });
     m_importPiece->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_I));
+    m_importFolder = m_fileMenu->addAction(QString(), this, [this] {
+        m_tabs->setCurrentWidget(m_scores);
+        m_scores->askImportFolder();
+    });
+    m_importFolder->setShortcut(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_I));
     m_fileMenu->addSeparator();
     m_quit = m_fileMenu->addAction(QString(), this, [] { QApplication::closeAllWindows(); });
     m_quit->setShortcut(QKeySequence::Quit);
@@ -636,6 +641,7 @@ void MainWindow::retranslate() {
     m_saveProjectAs->setText(tr("Save the project &as..."));
     m_exportMidi->setText(tr("Export the loop as &MIDI..."));
     m_importPiece->setText(tr("&Import a piece (MIDI, MusicXML)..."));
+    m_importFolder->setText(tr("Import a &folder of pieces..."));
     m_tabs->setTabText(0, tr("Loop"));
     m_tabs->setTabText(1, tr("Scores"));
     m_quit->setText(tr("&Quit"));

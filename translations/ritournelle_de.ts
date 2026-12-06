@@ -666,6 +666,10 @@
         <translation>Stück &amp;importieren (MIDI, MusicXML)...</translation>
     </message>
     <message>
+        <source>Import a &amp;folder of pieces...</source>
+        <translation>Einen &amp;Ordner mit Stücken importieren...</translation>
+    </message>
+    <message>
         <source>Scores</source>
         <translation>Noten</translation>
     </message>
@@ -893,6 +897,14 @@
         <translation>Eine MIDI- (.mid) oder MusicXML-Datei (.musicxml, .mxl). Sie können sie auch auf das Fenster ziehen. Sie bleibt in Ritournelle, auch nach Updates.</translation>
     </message>
     <message>
+        <source>Import a &amp;folder...</source>
+        <translation>&amp;Ordner importieren...</translation>
+    </message>
+    <message>
+        <source>Every piece of a folder and its sub-folders (MIDI, karaoke, MusicXML), filed by genre when the folders are named like one (Rock, Pop, Film...). You can also drop the folder on the window.</source>
+        <translation>Alle Stücke eines Ordners und seiner Unterordner (MIDI, Karaoke, MusicXML), nach Genre sortiert, wenn die Ordner so heißen (Rock, Pop, Film...). Sie können den Ordner auch auf das Fenster ziehen.</translation>
+    </message>
+    <message>
         <source>Remove</source>
         <translation>Entfernen</translation>
     </message>
@@ -1049,6 +1061,42 @@
 %1</source>
         <translation>Nicht importiert:
 %1</translation>
+    </message>
+    <message>
+        <source>Import a folder of pieces</source>
+        <translation>Einen Ordner mit Stücken importieren</translation>
+    </message>
+    <message>
+        <source>Looking for pieces in %1...</source>
+        <translation>Stücke werden in %1 gesucht...</translation>
+    </message>
+    <message>
+        <source>No piece found in %1 (MIDI .mid, .midi, .kar or MusicXML files).</source>
+        <translation>Kein Stück in %1 gefunden (MIDI-Dateien .mid, .midi, .kar oder MusicXML).</translation>
+    </message>
+    <message>
+        <source>%1 of %2 pieces: %3</source>
+        <translation>%1 von %2 Stücken: %3</translation>
+    </message>
+    <message>
+        <source>Stopped: %1 pieces imported.</source>
+        <translation>Gestoppt: %1 Stücke importiert.</translation>
+    </message>
+    <message>
+        <source>%1 pieces imported.</source>
+        <translation>%1 Stücke importiert.</translation>
+    </message>
+    <message>
+        <source>%1 were already in your pieces.</source>
+        <translation>%1 waren schon in Ihren Stücken.</translation>
+    </message>
+    <message>
+        <source>%1 could not be read (no notes, or not a score), left out.</source>
+        <translation>%1 nicht lesbar (keine Noten oder keine Partitur), ausgelassen.</translation>
+    </message>
+    <message>
+        <source>Right click on a piece to change its genre.</source>
+        <translation>Rechtsklick auf ein Stück, um sein Genre zu ändern.</translation>
     </message>
     <message>
         <source>Genre</source>

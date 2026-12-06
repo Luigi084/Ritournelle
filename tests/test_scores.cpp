@@ -247,6 +247,92 @@ int main(int argc, char** argv) {
         CHECK(!ScoreFiles::import(junk, stored, error));
         QDir(ScoreFiles::userFolder()).removeRecursively();
     }
+    // --- Genres from folder names, artists, a whole folder imported.
+    {
+        CHECK(ScoreFiles::genreFromFolder(QStringLiteral("Rock")) == QStringLiteral("Rock"));
+        CHECK(ScoreFiles::genreFromFolder(QStringLiteral("Hard_Rock & Metal")) == QStringLiteral("Rock"));
+        CHECK(ScoreFiles::genreFromFolder(QStringLiteral("Musique de film")) == QStringLiteral("Film"));
+        CHECK(ScoreFiles::genreFromFolder(QStringLiteral("Jeux vidéo")) == QStringLiteral("Video games"));
+        CHECK(ScoreFiles::genreFromFolder(QStringLiteral("Christmas Rock")) == QStringLiteral("Christmas"));
+        CHECK(ScoreFiles::genreFromFolder(QStringLiteral("Classic rock")) == QStringLiteral("Rock"));
+        CHECK(ScoreFiles::genreFromFolder(QStringLiteral("Variété française")) == QStringLiteral("Pop"));
+        CHECK(ScoreFiles::genreFromFolder(QStringLiteral("R&B")) == QStringLiteral("Soul"));
+        CHECK(ScoreFiles::genreFromFolder(QStringLiteral("Hip-Hop")) == QStringLiteral("Hip-hop"));
+        CHECK(ScoreFiles::genreFromFolder(QStringLiteral("Metallica")).isEmpty());   // a word inside a word: no
+        CHECK(ScoreFiles::genreFromFolder(QStringLiteral("Poppy")).isEmpty());
+        CHECK(ScoreFiles::looksLikeArtist(QStringLiteral("Depeche Mode")));
+        CHECK(!ScoreFiles::looksLikeArtist(QStringLiteral("MIDI files")));
+        CHECK(!ScoreFiles::looksLikeArtist(QStringLiteral("A")));
+        CHECK(!ScoreFiles::looksLikeArtist(QStringLiteral("1990")));
+        CHECK(!ScoreFiles::looksLikeArtist(QStringLiteral("Pop")));
+
+        QTemporaryDir tmp;
+        const QString root = tmp.filePath(QStringLiteral("Ma collection"));
+        rt::audio::MidiFileData d;
+        rt::audio::MidiTrack t;
+        t.messages = {{0, 0x90, 60, 90}, {480, 0x80, 60, 0}, {0, 0x90, 64, 90}, {480, 0x80, 64, 0}};
+        d.tracks = {t};
+        const std::vector<uint8_t> b1 = rt::audio::MidiFile::build(d);
+        t.messages[2].d1 = 67;
+        t.messages[3].d1 = 67;
+        d.tracks = {t};
+        const std::vector<uint8_t> b2 = rt::audio::MidiFile::build(d);
+        const auto put = [&](const QString& rel, const QByteArray& bytes) {
+            const QString path = QDir(root).filePath(rel);
+            QDir().mkpath(QFileInfo(path).absolutePath());
+            QFile f(path);
+            CHECK(f.open(QIODevice::WriteOnly));
+            f.write(bytes);
+        };
+        const QByteArray one(reinterpret_cast<const char*>(b1.data()), static_cast<qsizetype>(b1.size()));
+        const QByteArray two(reinterpret_cast<const char*>(b2.data()), static_cast<qsizetype>(b2.size()));
+        put(QStringLiteral("Rock/Depeche Mode/Enjoy.mid"), one);
+        put(QStringLiteral("Rock/Depeche Mode/Copie.mid"), one);           // the same bytes: once only
+        put(QStringLiteral("Musique de film/Theme.kar"), two);
+        put(QStringLiteral("Divers/broken.mid"), QByteArray("not a midi"));
+        put(QStringLiteral("Divers/notes.txt"), QByteArray("not a piece"));  // not looked at
+        int counts[3] = {0, 0, 0};
+        {
+            ScoreFiles::FolderImport job(root);
+            const QStringList files = job.files();
+            CHECK(files.size() == 4);
+            for (const QString& f : files) {
+                QString error;
+                ++counts[job.add(f, error)];
+            }
+        }
+        CHECK(counts[ScoreFiles::FolderImport::Imported] == 2);
+        CHECK(counts[ScoreFiles::FolderImport::AlreadyThere] == 1);
+        CHECK(counts[ScoreFiles::FolderImport::Unreadable] == 1);
+        int rock = 0, film = 0;
+        for (const ScoreFiles::Entry& e : ScoreFiles::library()) {
+            if (e.builtIn) continue;
+            CHECK(e.path.startsWith(QDir(ScoreFiles::userFolder()).filePath(QStringLiteral("Ma collection/"))));
+            CHECK(e.level >= 1 && e.level <= 3);
+            if (e.genre == QStringLiteral("Rock")) {
+                ++rock;
+                CHECK(e.composer == QStringLiteral("Depeche Mode"));
+            }
+            if (e.genre == QStringLiteral("Film")) {
+                ++film;
+                CHECK(e.composer.isEmpty());   // "Musique de film" is a genre, not an artist
+            }
+        }
+        CHECK(rock == 1 && film == 1);
+        // The same folder again: nothing new.
+        {
+            ScoreFiles::FolderImport job(root);
+            int again = 0;
+            for (const QString& f : job.files()) {
+                QString error;
+                again += job.add(f, error) == ScoreFiles::FolderImport::Imported ? 1 : 0;
+            }
+            CHECK(again == 0);
+        }
+        // The user's own folder is never imported into itself.
+        CHECK(ScoreFiles::FolderImport(ScoreFiles::userFolder()).files().isEmpty());
+        QDir(ScoreFiles::userFolder()).removeRecursively();
+    }
     // --- Mutopia: links of a list page, the RDF of a piece, composer names, genres.
     {
         using namespace rt::score::mutopia;

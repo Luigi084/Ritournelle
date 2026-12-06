@@ -3,6 +3,7 @@
 
 #include <QCheckBox>
 #include <QComboBox>
+#include <QCoreApplication>
 #include <QDir>
 #include <QDragEnterEvent>
 #include <QDropEvent>
@@ -15,6 +16,7 @@
 #include <QListWidget>
 #include <QMenu>
 #include <QMimeData>
+#include <QProgressDialog>
 #include <QPushButton>
 #include <QSettings>
 #include <QSpinBox>
@@ -71,6 +73,7 @@ ScorePanel::ScorePanel(rt::audio::Engine* engine, QWidget* parent) : QWidget(par
     m_list->setContextMenuPolicy(Qt::CustomContextMenu);
     m_list->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);   // long names shortened, not scrolled
     m_list->setTextElideMode(Qt::ElideRight);
+    m_list->setUniformItemSizes(true);   // thousands of pieces listed quickly
     ll->addWidget(m_list, 1);
     m_libraries = new QPushButton;
     ll->addWidget(m_libraries);
@@ -80,6 +83,8 @@ ScorePanel::ScorePanel(rt::audio::Engine* engine, QWidget* parent) : QWidget(par
     importRow->addWidget(m_import, 1);
     importRow->addWidget(m_remove);
     ll->addLayout(importRow);
+    m_importFolder = new QPushButton;
+    ll->addWidget(m_importFolder);
     split->addWidget(listBox);
 
     // The piece.
@@ -161,10 +166,15 @@ ScorePanel::ScorePanel(rt::audio::Engine* engine, QWidget* parent) : QWidget(par
         reloadList(m_path);
         saveSettings();
     });
-    connect(m_search, &QLineEdit::textChanged, this, [this] { reloadList(m_path); });
+    m_searchDelay = new QTimer(this);   // the list filtered once the typing pauses
+    m_searchDelay->setSingleShot(true);
+    m_searchDelay->setInterval(250);
+    connect(m_searchDelay, &QTimer::timeout, this, [this] { reloadList(m_path); });
+    connect(m_search, &QLineEdit::textChanged, m_searchDelay, qOverload<>(&QTimer::start));
     connect(m_list, &QListWidget::customContextMenuRequested, this, &ScorePanel::listMenu);
     connect(m_libraries, &QPushButton::clicked, this, &ScorePanel::openFreeLibraries);
     connect(m_import, &QPushButton::clicked, this, &ScorePanel::askImport);
+    connect(m_importFolder, &QPushButton::clicked, this, &ScorePanel::askImportFolder);
     connect(m_remove, &QPushButton::clicked, this, &ScorePanel::removeCurrent);
     connect(m_play, &QPushButton::clicked, this, &ScorePanel::playOrStop);
     connect(m_rewind, &QPushButton::clicked, this, [this] { seek(0); });
@@ -197,7 +207,8 @@ ScorePanel::ScorePanel(rt::audio::Engine* engine, QWidget* parent) : QWidget(par
 }
 
 bool ScorePanel::canImport(const QString& path) {
-    return ScoreFiles::extensions().contains(QFileInfo(path).suffix().toLower());
+    const QFileInfo fi(path);
+    return fi.isDir() || ScoreFiles::extensions().contains(fi.suffix().toLower());
 }
 
 void ScorePanel::changeEvent(QEvent* e) {
@@ -219,6 +230,9 @@ void ScorePanel::retranslate() {
     m_import->setText(tr("&Import a piece..."));
     m_import->setToolTip(tr("A MIDI (.mid) or MusicXML (.musicxml, .mxl) file. You can also drop it on the window. "
                             "It stays in Ritournelle, updates included."));
+    m_importFolder->setText(tr("Import a &folder..."));
+    m_importFolder->setToolTip(tr("Every piece of a folder and its sub-folders (MIDI, karaoke, MusicXML), filed by genre when the "
+                                  "folders are named like one (Rock, Pop, Film...). You can also drop the folder on the window."));
     m_remove->setText(tr("Remove"));
     m_remove->setToolTip(tr("Removes the selected piece from your pieces (only the ones you imported)"));
     m_rewind->setText(tr("From the start"));
@@ -260,9 +274,17 @@ QString ScorePanel::genreName(const QString& key) {
     return key;
 }
 
+void ScorePanel::refreshList(const QString& select) {
+    m_stale = true;
+    reloadList(select);
+}
+
 void ScorePanel::reloadList(const QString& select) {
     m_updating = true;
-    m_entries = ScoreFiles::library();
+    if (m_stale) {
+        m_entries = ScoreFiles::library();
+        m_stale = false;
+    }
     m_list->clear();
     const int filter = m_level->currentIndex();
     // The genres there are, every time (a library received adds some).
@@ -393,18 +415,90 @@ void ScorePanel::importFiles(const QStringList& paths) {
     QString last;
     QStringList problems;
     for (const QString& p : paths) {
+        if (QFileInfo(p).isDir()) {   // a folder dropped: all of it
+            importFolder(p);
+            continue;
+        }
         QString stored, error;
         if (ScoreFiles::import(p, stored, error)) last = stored;
         else problems << QStringLiteral("%1: %2").arg(QFileInfo(p).fileName(), error);
     }
     if (!problems.isEmpty()) Dialogs::warning(this, tr("Import a piece"), tr("Not imported:\n%1").arg(problems.join(QLatin1Char('\n'))));
-    if (last.isEmpty()) return;
-    // Shown at once, among the user's pieces.
+    if (!last.isEmpty()) showMine(last);
+}
+
+void ScorePanel::showMine(const QString& select) {
+    // Shown at once, among the user's pieces, whatever genre and search were chosen.
     m_updating = true;
     if (m_level->currentIndex() != All) m_level->setCurrentIndex(Mine);
+    m_genre->setCurrentIndex(0);
+    m_search->clear();
     m_updating = false;
-    reloadList(last);
-    choose(last);
+    m_searchDelay->stop();
+    refreshList(select);
+    if (!select.isEmpty()) choose(select);
+}
+
+void ScorePanel::askImportFolder() {
+    QString start = QStandardPaths::writableLocation(QStandardPaths::DownloadLocation);
+    if (start.isEmpty()) start = QDir::homePath();
+    const QString folder = QFileDialog::getExistingDirectory(this, tr("Import a folder of pieces"), start);
+    if (!folder.isEmpty()) importFolder(folder);
+}
+
+void ScorePanel::importFolder(const QString& folder) {
+    int imported = 0, already = 0, unreadable = 0;
+    bool stopped = false;
+    {
+        ScoreFiles::FolderImport job(folder);
+        QProgressDialog progress(tr("Looking for pieces in %1...").arg(QDir::toNativeSeparators(folder)), tr("Stop"), 0, 0, this);
+        progress.setWindowTitle(tr("Import a folder of pieces"));
+        progress.setWindowModality(Qt::WindowModal);
+        progress.setMinimumDuration(0);
+        progress.setAutoClose(false);
+        progress.setAutoReset(false);
+        progress.setValue(0);
+        QCoreApplication::processEvents();
+        const QStringList files = job.files();
+        if (files.isEmpty()) {
+            progress.close();
+            Dialogs::information(this, tr("Import a folder of pieces"),
+                                 tr("No piece found in %1 (MIDI .mid, .midi, .kar or MusicXML files).").arg(QDir::toNativeSeparators(folder)));
+            return;
+        }
+        progress.setRange(0, static_cast<int>(files.size()));
+        for (qsizetype i = 0; i < files.size(); ++i) {
+            if (i % 10 == 0) {
+                progress.setLabelText(tr("%1 of %2 pieces: %3").arg(i + 1).arg(files.size()).arg(QFileInfo(files[i]).completeBaseName()));
+                progress.setValue(static_cast<int>(i));   // modal: the window's events processed here
+            }
+            if (progress.wasCanceled()) {
+                stopped = true;
+                break;
+            }
+            QString error;
+            switch (job.add(files[i], error)) {
+            case ScoreFiles::FolderImport::Imported:
+                ++imported;
+                break;
+            case ScoreFiles::FolderImport::AlreadyThere:
+                ++already;
+                break;
+            case ScoreFiles::FolderImport::Unreadable:
+                ++unreadable;
+                break;
+            }
+        }
+        job.finish();
+        progress.close();
+    }
+    QStringList lines;
+    lines << (stopped ? tr("Stopped: %1 pieces imported.") : tr("%1 pieces imported.")).arg(imported);
+    if (already > 0) lines << tr("%1 were already in your pieces.").arg(already);
+    if (unreadable > 0) lines << tr("%1 could not be read (no notes, or not a score), left out.").arg(unreadable);
+    if (imported > 0) lines << tr("Right click on a piece to change its genre.");
+    Dialogs::information(this, tr("Import a folder of pieces"), lines.join(QLatin1Char('\n')));
+    if (imported > 0) showMine(QString());
 }
 
 void ScorePanel::listMenu(const QPoint& pos) {
@@ -441,13 +535,13 @@ void ScorePanel::listMenu(const QPoint& pos) {
     }
     info.genre = chosen->data().toString();
     ScoreFiles::setInfo(path, info);
-    reloadList(m_path);
+    refreshList(m_path);
 }
 
 void ScorePanel::openFreeLibraries() {
     FreeLibraryDialog d(this);
     d.exec();
-    if (d.received() > 0) reloadList(m_path);
+    if (d.received() > 0) refreshList(m_path);
 }
 
 void ScorePanel::removeCurrent() {
@@ -459,7 +553,7 @@ void ScorePanel::removeCurrent() {
     m_path.clear();
     m_staff->setScore(nullptr);
     m_falling->setScore(nullptr);
-    reloadList();
+    refreshList();
     tick();
 }
 

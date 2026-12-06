@@ -28,6 +28,8 @@ public:
     explicit ScorePanel(rt::audio::Engine* engine, QWidget* parent = nullptr);
     void importFiles(const QStringList& paths);   // checked, copied, then the last one is shown
     void askImport();                            // the file dialog
+    void importFolder(const QString& folder);    // every piece in it and its sub-folders, with a progress
+    void askImportFolder();                      // the folder dialog
     void setShowNames(bool on);
     static bool canImport(const QString& path);
     static QString genreName(const QString& key);   // translated, or the key itself
@@ -43,7 +45,9 @@ protected:
 
 private:
     void retranslate();
-    void reloadList(const QString& select = QString());
+    void reloadList(const QString& select = QString());   // the list from m_entries, filtered
+    void refreshList(const QString& select = QString());  // m_entries read again from the disk, then the list
+    void showMine(const QString& select);                 // after an import: the user's pieces shown
     void choose(const QString& path);
     void playOrStop();
     void seek(double beat);
@@ -68,6 +72,9 @@ private:
     void listMenu(const QPoint& pos);
     QListWidget* m_list = nullptr;
     QPushButton* m_import = nullptr;
+    QPushButton* m_importFolder = nullptr;
+    QTimer* m_searchDelay = nullptr;
+    bool m_stale = true;   // m_entries to read again
     QPushButton* m_remove = nullptr;
     QLabel* m_title = nullptr;
     QPushButton* m_play = nullptr;

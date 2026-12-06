@@ -666,6 +666,10 @@
         <translation>&amp;Importar una pieza (MIDI, MusicXML)...</translation>
     </message>
     <message>
+        <source>Import a &amp;folder of pieces...</source>
+        <translation>Importar una &amp;carpeta de piezas...</translation>
+    </message>
+    <message>
         <source>Scores</source>
         <translation>Partituras</translation>
     </message>
@@ -893,6 +897,14 @@
         <translation>Un archivo MIDI (.mid) o MusicXML (.musicxml, .mxl). También puedes soltarlo en la ventana. Se queda en Ritournelle, también tras las actualizaciones.</translation>
     </message>
     <message>
+        <source>Import a &amp;folder...</source>
+        <translation>Importar una &amp;carpeta...</translation>
+    </message>
+    <message>
+        <source>Every piece of a folder and its sub-folders (MIDI, karaoke, MusicXML), filed by genre when the folders are named like one (Rock, Pop, Film...). You can also drop the folder on the window.</source>
+        <translation>Todas las piezas de una carpeta y sus subcarpetas (MIDI, karaoke, MusicXML), clasificadas por género cuando las carpetas llevan su nombre (Rock, Pop, Cine...). También puedes soltar la carpeta en la ventana.</translation>
+    </message>
+    <message>
         <source>Remove</source>
         <translation>Quitar</translation>
     </message>
@@ -1049,6 +1061,42 @@
 %1</source>
         <translation>No importadas:
 %1</translation>
+    </message>
+    <message>
+        <source>Import a folder of pieces</source>
+        <translation>Importar una carpeta de piezas</translation>
+    </message>
+    <message>
+        <source>Looking for pieces in %1...</source>
+        <translation>Buscando piezas en %1...</translation>
+    </message>
+    <message>
+        <source>No piece found in %1 (MIDI .mid, .midi, .kar or MusicXML files).</source>
+        <translation>No se encontró ninguna pieza en %1 (archivos MIDI .mid, .midi, .kar o MusicXML).</translation>
+    </message>
+    <message>
+        <source>%1 of %2 pieces: %3</source>
+        <translation>%1 de %2 piezas: %3</translation>
+    </message>
+    <message>
+        <source>Stopped: %1 pieces imported.</source>
+        <translation>Detenido: %1 piezas importadas.</translation>
+    </message>
+    <message>
+        <source>%1 pieces imported.</source>
+        <translation>%1 piezas importadas.</translation>
+    </message>
+    <message>
+        <source>%1 were already in your pieces.</source>
+        <translation>%1 ya estaban en tus piezas.</translation>
+    </message>
+    <message>
+        <source>%1 could not be read (no notes, or not a score), left out.</source>
+        <translation>%1 ilegibles (sin notas, o no son una partitura), descartadas.</translation>
+    </message>
+    <message>
+        <source>Right click on a piece to change its genre.</source>
+        <translation>Clic derecho en una pieza para cambiar su género.</translation>
     </message>
     <message>
         <source>Genre</source>

@@ -666,6 +666,10 @@
         <translation>&amp;Импорт пьесы (MIDI, MusicXML)...</translation>
     </message>
     <message>
+        <source>Import a &amp;folder of pieces...</source>
+        <translation>Импортировать &amp;папку с пьесами...</translation>
+    </message>
+    <message>
         <source>Scores</source>
         <translation>Ноты</translation>
     </message>
@@ -893,6 +897,14 @@
         <translation>Файл MIDI (.mid) или MusicXML (.musicxml, .mxl). Его можно и перетащить на окно. Он остаётся в Ritournelle, в том числе после обновлений.</translation>
     </message>
     <message>
+        <source>Import a &amp;folder...</source>
+        <translation>Импортировать &amp;папку...</translation>
+    </message>
+    <message>
+        <source>Every piece of a folder and its sub-folders (MIDI, karaoke, MusicXML), filed by genre when the folders are named like one (Rock, Pop, Film...). You can also drop the folder on the window.</source>
+        <translation>Все пьесы папки и её подпапок (MIDI, караоке, MusicXML), разложенные по жанрам, если папки так названы (Rock, Pop, Film...). Папку можно также перетащить на окно.</translation>
+    </message>
+    <message>
         <source>Remove</source>
         <translation>Убрать</translation>
     </message>
@@ -1049,6 +1061,42 @@
 %1</source>
         <translation>Не импортированы:
 %1</translation>
+    </message>
+    <message>
+        <source>Import a folder of pieces</source>
+        <translation>Импорт папки с пьесами</translation>
+    </message>
+    <message>
+        <source>Looking for pieces in %1...</source>
+        <translation>Поиск пьес в %1...</translation>
+    </message>
+    <message>
+        <source>No piece found in %1 (MIDI .mid, .midi, .kar or MusicXML files).</source>
+        <translation>В %1 не найдено ни одной пьесы (файлы MIDI .mid, .midi, .kar или MusicXML).</translation>
+    </message>
+    <message>
+        <source>%1 of %2 pieces: %3</source>
+        <translation>%1 из %2 пьес: %3</translation>
+    </message>
+    <message>
+        <source>Stopped: %1 pieces imported.</source>
+        <translation>Остановлено: импортировано пьес: %1.</translation>
+    </message>
+    <message>
+        <source>%1 pieces imported.</source>
+        <translation>Импортировано пьес: %1.</translation>
+    </message>
+    <message>
+        <source>%1 were already in your pieces.</source>
+        <translation>Уже были в ваших пьесах: %1.</translation>
+    </message>
+    <message>
+        <source>%1 could not be read (no notes, or not a score), left out.</source>
+        <translation>Не читаются (нет нот или это не партитура): %1, пропущены.</translation>
+    </message>
+    <message>
+        <source>Right click on a piece to change its genre.</source>
+        <translation>Щёлкните правой кнопкой по пьесе, чтобы сменить её жанр.</translation>
     </message>
     <message>
         <source>Genre</source>
