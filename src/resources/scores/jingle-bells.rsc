@@ -2,6 +2,7 @@
 title: Jingle Bells
 composer: James Lord Pierpont
 level: 1
+genre: Christmas
 tempo: 120
 time: 4/4
 key: 0

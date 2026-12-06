@@ -2,6 +2,7 @@
 title: Greensleeves
 composer: Traditionnel
 level: 2
+genre: Folk
 tempo: 100
 time: 3/4
 key: 0

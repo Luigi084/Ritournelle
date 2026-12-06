@@ -3,6 +3,7 @@
 title: Canon de Pachelbel (début)
 composer: Johann Pachelbel
 level: 2
+genre: Baroque
 tempo: 60
 time: 4/4
 key: 2

@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.25)
-project(Ritournelle VERSION 0.2.0 LANGUAGES C CXX)
+project(Ritournelle VERSION 0.3.0 LANGUAGES C CXX)
 # Label shown to the user (title, About, installer, file names). Raise both lines for each release.
-set(RITOURNELLE_VERSION_LABEL "beta 0.2")
+set(RITOURNELLE_VERSION_LABEL "beta 0.3")
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -189,7 +189,7 @@ add_library(rt_score STATIC src/score/Score.cpp src/score/Score.h)
 target_link_libraries(rt_score PUBLIC rt_audio_core)
 
 add_library(rt_audio STATIC src/audio/Engine.cpp src/audio/Engine.h src/audio/EngineProject.cpp
-    src/score/ScoreFiles.cpp src/score/ScoreFiles.h)
+    src/score/ScoreFiles.cpp src/score/ScoreFiles.h src/score/Mutopia.cpp src/score/Mutopia.h)
 target_link_libraries(rt_audio PUBLIC rt_audio_core rt_score Qt6::Core ZLIB::ZLIB)
 
 # --- Application ---
@@ -204,6 +204,7 @@ add_executable(ritournelle WIN32 MACOSX_BUNDLE
     src/ui/ScorePanel.cpp src/ui/ScorePanel.h
     src/ui/StaffView.cpp src/ui/StaffView.h
     src/ui/FallingView.cpp src/ui/FallingView.h
+    src/ui/FreeLibraryDialog.cpp src/ui/FreeLibraryDialog.h
     src/ui/VuMeter.cpp src/ui/VuMeter.h
     src/ui/DiagnosticDialog.cpp src/ui/DiagnosticDialog.h
     src/ui/Dialogs.cpp src/ui/Dialogs.h

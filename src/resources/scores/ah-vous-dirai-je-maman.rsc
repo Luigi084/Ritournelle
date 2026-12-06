@@ -3,6 +3,7 @@
 title: Ah ! vous dirai-je, maman
 composer: Traditionnel
 level: 1
+genre: Folk
 tempo: 100
 time: 4/4
 key: 0

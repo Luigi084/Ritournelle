@@ -218,6 +218,61 @@
     </message>
 </context>
 <context>
+    <name>FreeLibraryDialog</name>
+    <message>
+        <source>Free libraries</source>
+        <translation>Biblioteche libere</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;The Mutopia Project&lt;/b&gt; (mutopiaproject.org): hundreds of pieces for piano and harpsichord, free to play, copy and share: in the public domain or under Creative Commons licences. Mostly classical music (Bach, Mozart, Beethoven, Chopin, Satie...), with some folk tunes, hymns, ragtime and dances.&lt;br&gt;&lt;br&gt;They are received into your pieces, sorted by genre, with a guessed level, and credited to their source. About 20 MB; it can be run again later to receive only the new ones.&lt;br&gt;&lt;br&gt;Pop, rock or electro hits are not in free libraries: their melodies belong to their authors. Pieces you have (MIDI, MusicXML) can be imported and filed in those genres.</source>
+        <translation>&lt;b&gt;Il progetto Mutopia&lt;/b&gt; (mutopiaproject.org): centinaia di brani per pianoforte e clavicembalo, liberi da suonare, copiare e condividere: di pubblico dominio o con licenze Creative Commons. Soprattutto musica classica (Bach, Mozart, Beethoven, Chopin, Satie...), con alcune arie popolari, inni, ragtime e danze.&lt;br&gt;&lt;br&gt;Arrivano tra i tuoi brani, ordinati per genere, con un livello stimato e citando la fonte. Circa 20 MB; si può rilanciare più tardi per ricevere solo i nuovi.&lt;br&gt;&lt;br&gt;I successi pop, rock o electro non sono nelle biblioteche libere: le loro melodie appartengono ai loro autori. I brani che hai (MIDI, MusicXML) si possono importare e classificare in quei generi.</translation>
+    </message>
+    <message>
+        <source>Receive the library</source>
+        <translation>Ricevi la biblioteca</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Chiudi</translation>
+    </message>
+    <message>
+        <source>Stopped: %1 pieces received.</source>
+        <translation>Fermato: %1 brani ricevuti.</translation>
+    </message>
+    <message>
+        <source>Stop</source>
+        <translation>Ferma</translation>
+    </message>
+    <message>
+        <source>Reading the list of pieces...</source>
+        <translation>Lettura della lista dei brani...</translation>
+    </message>
+    <message>
+        <source>Everything is already in your pieces.</source>
+        <translation>È già tutto tra i tuoi brani.</translation>
+    </message>
+    <message>
+        <source>The library cannot be reached: %1</source>
+        <translation>La biblioteca non è raggiungibile: %1</translation>
+    </message>
+    <message>
+        <source>%1 of %2 pieces received</source>
+        <translation>%1 di %2 brani ricevuti</translation>
+    </message>
+    <message>
+        <source>%1 not readable, left out</source>
+        <translation>%1 illeggibili, scartati</translation>
+    </message>
+    <message>
+        <source>Done: %1 pieces received into your pieces.</source>
+        <translation>Fatto: %1 brani ricevuti tra i tuoi brani.</translation>
+    </message>
+    <message>
+        <source>%1 not readable, left out.</source>
+        <translation>%1 illeggibili, scartati.</translation>
+    </message>
+</context>
+<context>
     <name>LoopPanel</name>
     <message>
         <source>Loop</source>
@@ -814,6 +869,22 @@
         <translation>I miei brani</translation>
     </message>
     <message>
+        <source>&amp;Genre:</source>
+        <translation>&amp;Genere:</translation>
+    </message>
+    <message>
+        <source>Search a title or a composer</source>
+        <translation>Cerca un titolo o un compositore</translation>
+    </message>
+    <message>
+        <source>Free libraries...</source>
+        <translation>Biblioteche libere...</translation>
+    </message>
+    <message>
+        <source>Receive a whole free library of pieces into your pieces (public domain and Creative Commons)</source>
+        <translation>Ricevi tutta una biblioteca libera di brani tra i tuoi brani (pubblico dominio e Creative Commons)</translation>
+    </message>
+    <message>
         <source>&amp;Import a piece...</source>
         <translation>&amp;Importa un brano...</translation>
     </message>
@@ -854,12 +925,92 @@
         <translation>Note che cadono</translation>
     </message>
     <message>
+        <source>Pop</source>
+        <translation>Pop</translation>
+    </message>
+    <message>
+        <source>Rock</source>
+        <translation>Rock</translation>
+    </message>
+    <message>
+        <source>Electro</source>
+        <translation>Electro</translation>
+    </message>
+    <message>
+        <source>Hip-hop</source>
+        <translation>Hip-hop</translation>
+    </message>
+    <message>
+        <source>Jazz</source>
+        <translation>Jazz</translation>
+    </message>
+    <message>
+        <source>Blues</source>
+        <translation>Blues</translation>
+    </message>
+    <message>
+        <source>Soul</source>
+        <translation>Soul</translation>
+    </message>
+    <message>
+        <source>Film music</source>
+        <translation>Musica da film</translation>
+    </message>
+    <message>
+        <source>Video games</source>
+        <translation>Videogiochi</translation>
+    </message>
+    <message>
+        <source>Classical</source>
+        <translation>Classica</translation>
+    </message>
+    <message>
+        <source>Baroque</source>
+        <translation>Barocca</translation>
+    </message>
+    <message>
+        <source>Romantic</source>
+        <translation>Romantica</translation>
+    </message>
+    <message>
+        <source>Folk and traditional</source>
+        <translation>Popolare e tradizionale</translation>
+    </message>
+    <message>
+        <source>Christmas</source>
+        <translation>Natale</translation>
+    </message>
+    <message>
+        <source>Hymns</source>
+        <translation>Inni</translation>
+    </message>
+    <message>
+        <source>Other</source>
+        <translation>Altro</translation>
+    </message>
+    <message>
+        <source>Every genre</source>
+        <translation>Tutti i generi</translation>
+    </message>
+    <message>
         <source>my piece</source>
         <translation>mio brano</translation>
     </message>
     <message>
         <source>Public domain, arranged for Ritournelle</source>
         <translation>Pubblico dominio, arrangiato per Ritournelle</translation>
+    </message>
+    <message>
+        <source>From %1 (%2)</source>
+        <translation>Da %1 (%2)</translation>
+    </message>
+    <message>
+        <source>licence not given</source>
+        <translation>licenza non indicata</translation>
+    </message>
+    <message>
+        <source>%1 pieces shown</source>
+        <translation>%1 brani mostrati</translation>
     </message>
     <message>
         <source>Scores</source>
@@ -898,6 +1049,14 @@
 %1</source>
         <translation>Non importati:
 %1</translation>
+    </message>
+    <message>
+        <source>Genre</source>
+        <translation>Genere</translation>
+    </message>
+    <message>
+        <source>Remove from my pieces</source>
+        <translation>Rimuovi dai miei brani</translation>
     </message>
     <message>
         <source>Remove "%1" from your pieces?</source>

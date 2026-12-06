@@ -42,13 +42,16 @@ src/
   score/     Les partitions
     Score          notes en temps (noires), deux portées ; texte .rsc des morceaux livrés, lecture d'un fichier
                    MIDI, écriture (orthographe des notes selon l'armure, valeurs, liaisons aux barres) (C++ pur, testé)
-    ScoreFiles     bibliothèque (ressources :/scores + dossier de l'utilisateur), import, MusicXML et .mxl (Qt, zlib)
+    ScoreFiles     bibliothèque (ressources :/scores + dossier de l'utilisateur, index library.json : genre, source,
+                   licence, niveau), import, MusicXML et .mxl (Qt, zlib)
+    Mutopia        liste des pièces du projet Mutopia (pages piano et clavecin), fiche .rdf, compositeur et genre
   core/      Sans interface (Qt Core)
     UpdateInfo     lecture de l'API GitHub « releases/latest », comparaison des versions (repris de VLCAD)
     Languages      langues proposées, choix selon la langue du système
     TsTranslator   lit directement les fichiers .ts (pas d'étape lrelease sur aucune plateforme)
   ui/        Interface (Qt Widgets)
     MainWindow, SoundPanel (sons, kit, niveaux), LoopPanel (boucle), TrackView (pistes), VuMeter, SurfaceView (le MiniLab dessiné en direct), DiagnosticDialog,
+    ScorePanel (partitions : niveau, genre, recherche), FreeLibraryDialog (réception d'une bibliothèque libre, Qt Network),
     Updater, Dialogs, Translation
 third_party/
   labsupport     protocole du MiniLab 3 et des KeyLab (BSD-2-Clause), inchangé

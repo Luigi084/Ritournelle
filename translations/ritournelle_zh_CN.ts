@@ -218,6 +218,61 @@
     </message>
 </context>
 <context>
+    <name>FreeLibraryDialog</name>
+    <message>
+        <source>Free libraries</source>
+        <translation>自由曲库</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;The Mutopia Project&lt;/b&gt; (mutopiaproject.org): hundreds of pieces for piano and harpsichord, free to play, copy and share: in the public domain or under Creative Commons licences. Mostly classical music (Bach, Mozart, Beethoven, Chopin, Satie...), with some folk tunes, hymns, ragtime and dances.&lt;br&gt;&lt;br&gt;They are received into your pieces, sorted by genre, with a guessed level, and credited to their source. About 20 MB; it can be run again later to receive only the new ones.&lt;br&gt;&lt;br&gt;Pop, rock or electro hits are not in free libraries: their melodies belong to their authors. Pieces you have (MIDI, MusicXML) can be imported and filed in those genres.</source>
+        <translation>&lt;b&gt;Mutopia 项目&lt;/b&gt;（mutopiaproject.org）：数百首钢琴和羽管键琴曲目，可自由演奏、复制和分享：属于公有领域或采用知识共享（Creative Commons）许可。以古典音乐为主（巴赫、莫扎特、贝多芬、肖邦、萨蒂……），也有一些民歌、赞美诗、拉格泰姆和舞曲。&lt;br&gt;&lt;br&gt;它们会被加入你的曲子，按风格分类，附带估计的难度并注明来源。约 20 MB；以后可以再次运行，只接收新增的曲子。&lt;br&gt;&lt;br&gt;流行、摇滚或电子热门歌曲不在自由曲库中：它们的旋律属于其作者。你拥有的曲子（MIDI、MusicXML）可以导入并归入这些风格。</translation>
+    </message>
+    <message>
+        <source>Receive the library</source>
+        <translation>接收曲库</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>关闭</translation>
+    </message>
+    <message>
+        <source>Stopped: %1 pieces received.</source>
+        <translation>已停止：已接收 %1 首曲子。</translation>
+    </message>
+    <message>
+        <source>Stop</source>
+        <translation>停止</translation>
+    </message>
+    <message>
+        <source>Reading the list of pieces...</source>
+        <translation>正在读取曲目列表...</translation>
+    </message>
+    <message>
+        <source>Everything is already in your pieces.</source>
+        <translation>全部曲子都已在你的曲子中。</translation>
+    </message>
+    <message>
+        <source>The library cannot be reached: %1</source>
+        <translation>无法连接曲库：%1</translation>
+    </message>
+    <message>
+        <source>%1 of %2 pieces received</source>
+        <translation>已接收 %1 首，共 %2 首</translation>
+    </message>
+    <message>
+        <source>%1 not readable, left out</source>
+        <translation>%1 首无法读取，已跳过</translation>
+    </message>
+    <message>
+        <source>Done: %1 pieces received into your pieces.</source>
+        <translation>完成：已接收 %1 首曲子。</translation>
+    </message>
+    <message>
+        <source>%1 not readable, left out.</source>
+        <translation>%1 首无法读取，已跳过。</translation>
+    </message>
+</context>
+<context>
     <name>LoopPanel</name>
     <message>
         <source>Loop</source>
@@ -814,6 +869,22 @@
         <translation>我的曲子</translation>
     </message>
     <message>
+        <source>&amp;Genre:</source>
+        <translation>风格(&amp;G)：</translation>
+    </message>
+    <message>
+        <source>Search a title or a composer</source>
+        <translation>搜索标题或作曲家</translation>
+    </message>
+    <message>
+        <source>Free libraries...</source>
+        <translation>自由曲库...</translation>
+    </message>
+    <message>
+        <source>Receive a whole free library of pieces into your pieces (public domain and Creative Commons)</source>
+        <translation>将整个自由曲库接收到你的曲子中（公有领域和知识共享）</translation>
+    </message>
+    <message>
         <source>&amp;Import a piece...</source>
         <translation>导入曲子(&amp;I)...</translation>
     </message>
@@ -854,12 +925,92 @@
         <translation>下落音符</translation>
     </message>
     <message>
+        <source>Pop</source>
+        <translation>流行</translation>
+    </message>
+    <message>
+        <source>Rock</source>
+        <translation>摇滚</translation>
+    </message>
+    <message>
+        <source>Electro</source>
+        <translation>电子</translation>
+    </message>
+    <message>
+        <source>Hip-hop</source>
+        <translation>嘻哈</translation>
+    </message>
+    <message>
+        <source>Jazz</source>
+        <translation>爵士</translation>
+    </message>
+    <message>
+        <source>Blues</source>
+        <translation>布鲁斯</translation>
+    </message>
+    <message>
+        <source>Soul</source>
+        <translation>灵魂乐</translation>
+    </message>
+    <message>
+        <source>Film music</source>
+        <translation>电影音乐</translation>
+    </message>
+    <message>
+        <source>Video games</source>
+        <translation>电子游戏</translation>
+    </message>
+    <message>
+        <source>Classical</source>
+        <translation>古典</translation>
+    </message>
+    <message>
+        <source>Baroque</source>
+        <translation>巴洛克</translation>
+    </message>
+    <message>
+        <source>Romantic</source>
+        <translation>浪漫派</translation>
+    </message>
+    <message>
+        <source>Folk and traditional</source>
+        <translation>民歌与传统</translation>
+    </message>
+    <message>
+        <source>Christmas</source>
+        <translation>圣诞</translation>
+    </message>
+    <message>
+        <source>Hymns</source>
+        <translation>赞美诗</translation>
+    </message>
+    <message>
+        <source>Other</source>
+        <translation>其他</translation>
+    </message>
+    <message>
+        <source>Every genre</source>
+        <translation>全部风格</translation>
+    </message>
+    <message>
         <source>my piece</source>
         <translation>我的曲子</translation>
     </message>
     <message>
         <source>Public domain, arranged for Ritournelle</source>
         <translation>公有领域，为 Ritournelle 编配</translation>
+    </message>
+    <message>
+        <source>From %1 (%2)</source>
+        <translation>来自 %1（%2）</translation>
+    </message>
+    <message>
+        <source>licence not given</source>
+        <translation>未注明许可</translation>
+    </message>
+    <message>
+        <source>%1 pieces shown</source>
+        <translation>显示 %1 首曲子</translation>
     </message>
     <message>
         <source>Scores</source>
@@ -898,6 +1049,14 @@
 %1</source>
         <translation>未导入：
 %1</translation>
+    </message>
+    <message>
+        <source>Genre</source>
+        <translation>风格</translation>
+    </message>
+    <message>
+        <source>Remove from my pieces</source>
+        <translation>从我的曲子中移除</translation>
     </message>
     <message>
         <source>Remove "%1" from your pieces?</source>

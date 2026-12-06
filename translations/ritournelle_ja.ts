@@ -218,6 +218,61 @@
     </message>
 </context>
 <context>
+    <name>FreeLibraryDialog</name>
+    <message>
+        <source>Free libraries</source>
+        <translation>フリーライブラリー</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;The Mutopia Project&lt;/b&gt; (mutopiaproject.org): hundreds of pieces for piano and harpsichord, free to play, copy and share: in the public domain or under Creative Commons licences. Mostly classical music (Bach, Mozart, Beethoven, Chopin, Satie...), with some folk tunes, hymns, ragtime and dances.&lt;br&gt;&lt;br&gt;They are received into your pieces, sorted by genre, with a guessed level, and credited to their source. About 20 MB; it can be run again later to receive only the new ones.&lt;br&gt;&lt;br&gt;Pop, rock or electro hits are not in free libraries: their melodies belong to their authors. Pieces you have (MIDI, MusicXML) can be imported and filed in those genres.</source>
+        <translation>&lt;b&gt;Mutopia プロジェクト&lt;/b&gt;（mutopiaproject.org）：ピアノとチェンバロのための数百曲。自由に演奏・コピー・共有でき、パブリックドメインまたはクリエイティブ・コモンズのライセンスです。主にクラシック音楽（バッハ、モーツァルト、ベートーヴェン、ショパン、サティ…）で、民謡、賛美歌、ラグタイム、舞曲も少しあります。&lt;br&gt;&lt;br&gt;曲はジャンル別に分類され、推定レベルと出典の表示付きで自分の曲に加わります。約 20 MB。後でもう一度実行すると新しい曲だけを受け取れます。&lt;br&gt;&lt;br&gt;ポップ、ロック、エレクトロのヒット曲はフリーライブラリーにはありません。メロディーは作者のものだからです。お持ちの曲（MIDI、MusicXML）は読み込んで、これらのジャンルに分類できます。</translation>
+    </message>
+    <message>
+        <source>Receive the library</source>
+        <translation>ライブラリーを受け取る</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>閉じる</translation>
+    </message>
+    <message>
+        <source>Stopped: %1 pieces received.</source>
+        <translation>停止しました：%1 曲を受け取りました。</translation>
+    </message>
+    <message>
+        <source>Stop</source>
+        <translation>停止</translation>
+    </message>
+    <message>
+        <source>Reading the list of pieces...</source>
+        <translation>曲の一覧を読み込み中...</translation>
+    </message>
+    <message>
+        <source>Everything is already in your pieces.</source>
+        <translation>すべて自分の曲にあります。</translation>
+    </message>
+    <message>
+        <source>The library cannot be reached: %1</source>
+        <translation>ライブラリーに接続できません：%1</translation>
+    </message>
+    <message>
+        <source>%1 of %2 pieces received</source>
+        <translation>%2 曲中 %1 曲を受け取りました</translation>
+    </message>
+    <message>
+        <source>%1 not readable, left out</source>
+        <translation>%1 曲は読めないため除外</translation>
+    </message>
+    <message>
+        <source>Done: %1 pieces received into your pieces.</source>
+        <translation>完了：%1 曲を自分の曲に受け取りました。</translation>
+    </message>
+    <message>
+        <source>%1 not readable, left out.</source>
+        <translation>%1 曲は読めないため除外しました。</translation>
+    </message>
+</context>
+<context>
     <name>LoopPanel</name>
     <message>
         <source>Loop</source>
@@ -814,6 +869,22 @@
         <translation>自分の曲</translation>
     </message>
     <message>
+        <source>&amp;Genre:</source>
+        <translation>ジャンル(&amp;G)：</translation>
+    </message>
+    <message>
+        <source>Search a title or a composer</source>
+        <translation>曲名や作曲者を検索</translation>
+    </message>
+    <message>
+        <source>Free libraries...</source>
+        <translation>フリーライブラリー...</translation>
+    </message>
+    <message>
+        <source>Receive a whole free library of pieces into your pieces (public domain and Creative Commons)</source>
+        <translation>フリーライブラリーの曲をまとめて自分の曲に受け取ります（パブリックドメインとクリエイティブ・コモンズ）</translation>
+    </message>
+    <message>
         <source>&amp;Import a piece...</source>
         <translation>曲を読み込む(&amp;I)...</translation>
     </message>
@@ -854,12 +925,92 @@
         <translation>降ってくるノート</translation>
     </message>
     <message>
+        <source>Pop</source>
+        <translation>ポップ</translation>
+    </message>
+    <message>
+        <source>Rock</source>
+        <translation>ロック</translation>
+    </message>
+    <message>
+        <source>Electro</source>
+        <translation>エレクトロ</translation>
+    </message>
+    <message>
+        <source>Hip-hop</source>
+        <translation>ヒップホップ</translation>
+    </message>
+    <message>
+        <source>Jazz</source>
+        <translation>ジャズ</translation>
+    </message>
+    <message>
+        <source>Blues</source>
+        <translation>ブルース</translation>
+    </message>
+    <message>
+        <source>Soul</source>
+        <translation>ソウル</translation>
+    </message>
+    <message>
+        <source>Film music</source>
+        <translation>映画音楽</translation>
+    </message>
+    <message>
+        <source>Video games</source>
+        <translation>ゲーム音楽</translation>
+    </message>
+    <message>
+        <source>Classical</source>
+        <translation>クラシック</translation>
+    </message>
+    <message>
+        <source>Baroque</source>
+        <translation>バロック</translation>
+    </message>
+    <message>
+        <source>Romantic</source>
+        <translation>ロマン派</translation>
+    </message>
+    <message>
+        <source>Folk and traditional</source>
+        <translation>民謡・伝統音楽</translation>
+    </message>
+    <message>
+        <source>Christmas</source>
+        <translation>クリスマス</translation>
+    </message>
+    <message>
+        <source>Hymns</source>
+        <translation>賛美歌</translation>
+    </message>
+    <message>
+        <source>Other</source>
+        <translation>その他</translation>
+    </message>
+    <message>
+        <source>Every genre</source>
+        <translation>すべてのジャンル</translation>
+    </message>
+    <message>
         <source>my piece</source>
         <translation>自分の曲</translation>
     </message>
     <message>
         <source>Public domain, arranged for Ritournelle</source>
         <translation>パブリックドメイン、Ritournelle 用に編曲</translation>
+    </message>
+    <message>
+        <source>From %1 (%2)</source>
+        <translation>出典 %1（%2）</translation>
+    </message>
+    <message>
+        <source>licence not given</source>
+        <translation>ライセンス不明</translation>
+    </message>
+    <message>
+        <source>%1 pieces shown</source>
+        <translation>%1 曲を表示</translation>
     </message>
     <message>
         <source>Scores</source>
@@ -898,6 +1049,14 @@
 %1</source>
         <translation>読み込めなかった曲：
 %1</translation>
+    </message>
+    <message>
+        <source>Genre</source>
+        <translation>ジャンル</translation>
+    </message>
+    <message>
+        <source>Remove from my pieces</source>
+        <translation>自分の曲から削除</translation>
     </message>
     <message>
         <source>Remove "%1" from your pieces?</source>

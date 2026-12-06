@@ -11,7 +11,7 @@ Ritournelle wants to use **100 % of the MiniLab 3**: choose sounds from the keyb
 them, record in high quality (up to 24 bit / 192 kHz, FLAC and Ogg Opus), with the best free sound libraries.
 A kind of GarageBand made for a 25-key keyboard, open to everyone.
 
-## Status: beta 0.2 — scores, drum kits on the keys, cutting layers
+## Status: beta 0.3 — free libraries of scores, sorted by genre
 
 What works today:
 
@@ -39,8 +39,9 @@ What works today:
 - **recording to a file**: Record (Ctrl+R) takes everything played, keys, pads and loop; Export (Ctrl+E) writes it
   as **FLAC** (24 bits / 48 kHz by default, 16 or 24 bits from 44.1 to 192 kHz), **Ogg Opus** or **MP3** 320 kbit/s;
   the loop alone can be exported too, played as many times as wanted (once: a seamless loop);
-- **scores**: public-domain pieces by level, and your own MIDI or MusicXML files (Import, or drop them on the
-  window; kept through updates), played with the sound of the keys or silently, shown as a score or as falling
+- **scores**: public-domain pieces by level and genre, a whole free library received in one click (the Mutopia
+  Project: hundreds of public-domain and Creative Commons pieces), and your own MIDI or MusicXML files (Import,
+  or drop them on the window; kept through updates, filed by genre), played with the sound of the keys or silently, shown as a score or as falling
   notes, the keys to play lit;
 - **drum kits on the keys**: one drum per key; **cut** the start or the end of a layer; note names on the keys;
   same loudness for every key for beginners; the loop exported as a MIDI file;
@@ -106,7 +107,7 @@ Ritournelle veut exploiter **100 % du MiniLab 3** : choisir les sons depuis le c
 boucler, enregistrer en haute qualité (jusqu'à 24 bits / 192 kHz, FLAC et Ogg Opus), avec les meilleures banques
 de sons libres. Une sorte de GarageBand pensé pour un clavier 25 touches, ouvert à tous.
 
-**État : bêta 0.2, partitions, batterie sur les touches, découpe des couches.** Branchez le MiniLab 3 et jouez : 274 sons et 13 kits de
+**État : bêta 0.3, bibliothèques libres de partitions, triées par genre.** Branchez le MiniLab 3 et jouez : 274 sons et 13 kits de
 batterie (la banque libre *GeneralUser GS*, fournie) et **20 sons de synthés des années 80** (*Ritournelle 80s* :
 cuivres analogiques, poly synth, nappes, string machine, leads, basses, piano électrique FM, basse FM,
 cloches…, calculés par Ritournelle elle-même) sur la sortie son par défaut de l'ordinateur. L'encodeur principal change
@@ -131,8 +132,9 @@ et boucle ; Exporter (Ctrl+E) l'écrit en **FLAC** (24 bits / 48 kHz par défaut
 (une fois : boucle sans blanc).
 **Projets** : tout (sons, niveaux, réglages, la boucle et ses blocs, le dernier enregistrement) revient au
 lancement suivant, même après avoir éteint l'ordinateur ; un projet se sauvegarde aussi et se rouvre en fichier
-`.rit` (Ctrl+S, Ctrl+O). **Partitions** : des morceaux du domaine public par niveau et vos fichiers MIDI ou
-MusicXML (Importer, ou les déposer sur la fenêtre ; gardés après les mises à jour), joués avec le son du
+`.rit` (Ctrl+S, Ctrl+O). **Partitions** : des morceaux du domaine public par niveau et par genre, toute une bibliothèque libre
+reçue en un clic (le projet Mutopia : des centaines de morceaux du domaine public et sous Creative Commons), et
+vos fichiers MIDI ou MusicXML (Importer, ou les déposer sur la fenêtre ; gardés après les mises à jour), joués avec le son du
 clavier ou en silence, en partition ou en notes qui tombent, les touches à jouer allumées. **Batterie sur les
 touches** (une percussion par touche), **découpe** du début ou de la fin d'une couche, nom des notes sur les
 touches, même force pour toutes les touches pour les débutants, export de la boucle en MIDI.

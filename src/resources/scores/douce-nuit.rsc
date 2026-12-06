@@ -2,6 +2,7 @@
 title: Douce nuit
 composer: Franz Xaver Gruber
 level: 1
+genre: Christmas
 tempo: 72
 time: 6/8
 key: 0

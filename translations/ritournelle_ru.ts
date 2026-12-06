@@ -218,6 +218,61 @@
     </message>
 </context>
 <context>
+    <name>FreeLibraryDialog</name>
+    <message>
+        <source>Free libraries</source>
+        <translation>Свободные библиотеки</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;The Mutopia Project&lt;/b&gt; (mutopiaproject.org): hundreds of pieces for piano and harpsichord, free to play, copy and share: in the public domain or under Creative Commons licences. Mostly classical music (Bach, Mozart, Beethoven, Chopin, Satie...), with some folk tunes, hymns, ragtime and dances.&lt;br&gt;&lt;br&gt;They are received into your pieces, sorted by genre, with a guessed level, and credited to their source. About 20 MB; it can be run again later to receive only the new ones.&lt;br&gt;&lt;br&gt;Pop, rock or electro hits are not in free libraries: their melodies belong to their authors. Pieces you have (MIDI, MusicXML) can be imported and filed in those genres.</source>
+        <translation>&lt;b&gt;Проект Mutopia&lt;/b&gt; (mutopiaproject.org): сотни пьес для фортепиано и клавесина, которые можно свободно играть, копировать и распространять: общественное достояние или лицензии Creative Commons. В основном классическая музыка (Бах, Моцарт, Бетховен, Шопен, Сати...), а также народные мелодии, гимны, регтаймы и танцы.&lt;br&gt;&lt;br&gt;Они попадают в ваши пьесы, отсортированные по жанру, с оценкой уровня и указанием источника. Около 20 МБ; позже можно запустить снова, чтобы получить только новые.&lt;br&gt;&lt;br&gt;Поп-, рок- или электро-хитов нет в свободных библиотеках: их мелодии принадлежат авторам. Ваши пьесы (MIDI, MusicXML) можно импортировать и отнести к этим жанрам.</translation>
+    </message>
+    <message>
+        <source>Receive the library</source>
+        <translation>Получить библиотеку</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Закрыть</translation>
+    </message>
+    <message>
+        <source>Stopped: %1 pieces received.</source>
+        <translation>Остановлено: получено пьес: %1.</translation>
+    </message>
+    <message>
+        <source>Stop</source>
+        <translation>Стоп</translation>
+    </message>
+    <message>
+        <source>Reading the list of pieces...</source>
+        <translation>Чтение списка пьес...</translation>
+    </message>
+    <message>
+        <source>Everything is already in your pieces.</source>
+        <translation>Всё уже есть в ваших пьесах.</translation>
+    </message>
+    <message>
+        <source>The library cannot be reached: %1</source>
+        <translation>Библиотека недоступна: %1</translation>
+    </message>
+    <message>
+        <source>%1 of %2 pieces received</source>
+        <translation>Получено %1 из %2 пьес</translation>
+    </message>
+    <message>
+        <source>%1 not readable, left out</source>
+        <translation>Не читаются: %1, пропущены</translation>
+    </message>
+    <message>
+        <source>Done: %1 pieces received into your pieces.</source>
+        <translation>Готово: получено пьес: %1.</translation>
+    </message>
+    <message>
+        <source>%1 not readable, left out.</source>
+        <translation>Не читаются: %1, пропущены.</translation>
+    </message>
+</context>
+<context>
     <name>LoopPanel</name>
     <message>
         <source>Loop</source>
@@ -814,6 +869,22 @@
         <translation>Мои пьесы</translation>
     </message>
     <message>
+        <source>&amp;Genre:</source>
+        <translation>&amp;Жанр:</translation>
+    </message>
+    <message>
+        <source>Search a title or a composer</source>
+        <translation>Поиск по названию или композитору</translation>
+    </message>
+    <message>
+        <source>Free libraries...</source>
+        <translation>Свободные библиотеки...</translation>
+    </message>
+    <message>
+        <source>Receive a whole free library of pieces into your pieces (public domain and Creative Commons)</source>
+        <translation>Получить целую свободную библиотеку пьес (общественное достояние и Creative Commons)</translation>
+    </message>
+    <message>
         <source>&amp;Import a piece...</source>
         <translation>&amp;Импорт пьесы...</translation>
     </message>
@@ -854,12 +925,92 @@
         <translation>Падающие ноты</translation>
     </message>
     <message>
+        <source>Pop</source>
+        <translation>Поп</translation>
+    </message>
+    <message>
+        <source>Rock</source>
+        <translation>Рок</translation>
+    </message>
+    <message>
+        <source>Electro</source>
+        <translation>Электро</translation>
+    </message>
+    <message>
+        <source>Hip-hop</source>
+        <translation>Хип-хоп</translation>
+    </message>
+    <message>
+        <source>Jazz</source>
+        <translation>Джаз</translation>
+    </message>
+    <message>
+        <source>Blues</source>
+        <translation>Блюз</translation>
+    </message>
+    <message>
+        <source>Soul</source>
+        <translation>Соул</translation>
+    </message>
+    <message>
+        <source>Film music</source>
+        <translation>Музыка из фильмов</translation>
+    </message>
+    <message>
+        <source>Video games</source>
+        <translation>Видеоигры</translation>
+    </message>
+    <message>
+        <source>Classical</source>
+        <translation>Классика</translation>
+    </message>
+    <message>
+        <source>Baroque</source>
+        <translation>Барокко</translation>
+    </message>
+    <message>
+        <source>Romantic</source>
+        <translation>Романтизм</translation>
+    </message>
+    <message>
+        <source>Folk and traditional</source>
+        <translation>Народная музыка</translation>
+    </message>
+    <message>
+        <source>Christmas</source>
+        <translation>Рождество</translation>
+    </message>
+    <message>
+        <source>Hymns</source>
+        <translation>Гимны</translation>
+    </message>
+    <message>
+        <source>Other</source>
+        <translation>Другое</translation>
+    </message>
+    <message>
+        <source>Every genre</source>
+        <translation>Все жанры</translation>
+    </message>
+    <message>
         <source>my piece</source>
         <translation>моя пьеса</translation>
     </message>
     <message>
         <source>Public domain, arranged for Ritournelle</source>
         <translation>Общественное достояние, аранжировка для Ritournelle</translation>
+    </message>
+    <message>
+        <source>From %1 (%2)</source>
+        <translation>Из %1 (%2)</translation>
+    </message>
+    <message>
+        <source>licence not given</source>
+        <translation>лицензия не указана</translation>
+    </message>
+    <message>
+        <source>%1 pieces shown</source>
+        <translation>Показано пьес: %1</translation>
     </message>
     <message>
         <source>Scores</source>
@@ -898,6 +1049,14 @@
 %1</source>
         <translation>Не импортированы:
 %1</translation>
+    </message>
+    <message>
+        <source>Genre</source>
+        <translation>Жанр</translation>
+    </message>
+    <message>
+        <source>Remove from my pieces</source>
+        <translation>Убрать из моих пьес</translation>
     </message>
     <message>
         <source>Remove "%1" from your pieces?</source>

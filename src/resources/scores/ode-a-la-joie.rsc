@@ -3,6 +3,7 @@
 title: Ode à la joie
 composer: Ludwig van Beethoven
 level: 1
+genre: Classical
 tempo: 108
 time: 4/4
 key: 0

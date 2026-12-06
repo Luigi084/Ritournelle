@@ -11,7 +11,9 @@
 #include <QFileInfo>
 #include <QHBoxLayout>
 #include <QLabel>
+#include <QLineEdit>
 #include <QListWidget>
+#include <QMenu>
 #include <QMimeData>
 #include <QPushButton>
 #include <QSettings>
@@ -25,6 +27,7 @@
 #include <cmath>
 
 #include "Dialogs.h"
+#include "FreeLibraryDialog.h"
 #include "FallingView.h"
 #include "StaffView.h"
 
@@ -54,8 +57,23 @@ ScorePanel::ScorePanel(rt::audio::Engine* engine, QWidget* parent) : QWidget(par
     filterRow->addWidget(m_levelLabel);
     filterRow->addWidget(m_level, 1);
     ll->addLayout(filterRow);
+    auto* genreRow = new QHBoxLayout;
+    m_genreLabel = new QLabel;
+    m_genre = new QComboBox;
+    m_genreLabel->setBuddy(m_genre);
+    genreRow->addWidget(m_genreLabel);
+    genreRow->addWidget(m_genre, 1);
+    ll->addLayout(genreRow);
+    m_search = new QLineEdit;
+    m_search->setClearButtonEnabled(true);
+    ll->addWidget(m_search);
     m_list = new QListWidget;
+    m_list->setContextMenuPolicy(Qt::CustomContextMenu);
+    m_list->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);   // long names shortened, not scrolled
+    m_list->setTextElideMode(Qt::ElideRight);
     ll->addWidget(m_list, 1);
+    m_libraries = new QPushButton;
+    ll->addWidget(m_libraries);
     auto* importRow = new QHBoxLayout;
     m_import = new QPushButton;
     m_remove = new QPushButton;
@@ -119,12 +137,15 @@ ScorePanel::ScorePanel(rt::audio::Engine* engine, QWidget* parent) : QWidget(par
     const int view = s.value(QStringLiteral("view"), 0).toInt();
     const int filter = s.value(QStringLiteral("filter"), All).toInt();
     const QString last = s.value(QStringLiteral("piece")).toString();
+    const QString lastGenre = s.value(QStringLiteral("genre")).toString();
     s.endGroup();
 
     retranslate();
     m_view->setCurrentIndex(std::clamp(view, 0, 1));
     m_stack->setCurrentIndex(m_view->currentIndex());
     m_level->setCurrentIndex(std::clamp(filter, 0, static_cast<int>(Mine)));
+    m_genre->addItem(QString(), lastGenre);   // chosen again once the list is read
+    m_genre->setCurrentIndex(0);
 
     connect(m_level, &QComboBox::currentIndexChanged, this, [this] {
         if (m_updating) return;
@@ -135,6 +156,14 @@ ScorePanel::ScorePanel(rt::audio::Engine* engine, QWidget* parent) : QWidget(par
         if (m_updating || !item) return;
         choose(item->data(Qt::UserRole).toString());
     });
+    connect(m_genre, &QComboBox::currentIndexChanged, this, [this] {
+        if (m_updating) return;
+        reloadList(m_path);
+        saveSettings();
+    });
+    connect(m_search, &QLineEdit::textChanged, this, [this] { reloadList(m_path); });
+    connect(m_list, &QListWidget::customContextMenuRequested, this, &ScorePanel::listMenu);
+    connect(m_libraries, &QPushButton::clicked, this, &ScorePanel::openFreeLibraries);
     connect(m_import, &QPushButton::clicked, this, &ScorePanel::askImport);
     connect(m_remove, &QPushButton::clicked, this, &ScorePanel::removeCurrent);
     connect(m_play, &QPushButton::clicked, this, &ScorePanel::playOrStop);
@@ -183,6 +212,10 @@ void ScorePanel::retranslate() {
     m_level->clear();
     m_level->addItems({tr("Every piece"), tr("Beginner"), tr("Intermediate"), tr("Advanced"), tr("My pieces")});
     m_level->setCurrentIndex(std::max(0, filter));
+    m_genreLabel->setText(tr("&Genre:"));
+    m_search->setPlaceholderText(tr("Search a title or a composer"));
+    m_libraries->setText(tr("Free libraries..."));
+    m_libraries->setToolTip(tr("Receive a whole free library of pieces into your pieces (public domain and Creative Commons)"));
     m_import->setText(tr("&Import a piece..."));
     m_import->setToolTip(tr("A MIDI (.mid) or MusicXML (.musicxml, .mxl) file. You can also drop it on the window. "
                             "It stays in Ritournelle, updates included."));
@@ -208,7 +241,23 @@ void ScorePanel::saveSettings() {
     s.setValue(QStringLiteral("tempo"), m_tempo->value());
     s.setValue(QStringLiteral("view"), m_view->currentIndex());
     s.setValue(QStringLiteral("filter"), m_level->currentIndex());
+    s.setValue(QStringLiteral("genre"), m_genre->currentData().toString());
     s.setValue(QStringLiteral("piece"), m_path);
+}
+
+QString ScorePanel::genreName(const QString& key) {
+    static const struct {
+        const char* key;
+        const char* name;
+    } names[] = {{"Pop", QT_TR_NOOP("Pop")},         {"Rock", QT_TR_NOOP("Rock")},          {"Electro", QT_TR_NOOP("Electro")},
+                 {"Hip-hop", QT_TR_NOOP("Hip-hop")}, {"Jazz", QT_TR_NOOP("Jazz")},          {"Blues", QT_TR_NOOP("Blues")},
+                 {"Soul", QT_TR_NOOP("Soul")},       {"Film", QT_TR_NOOP("Film music")},    {"Video games", QT_TR_NOOP("Video games")},
+                 {"Classical", QT_TR_NOOP("Classical")}, {"Baroque", QT_TR_NOOP("Baroque")}, {"Romantic", QT_TR_NOOP("Romantic")},
+                 {"Folk", QT_TR_NOOP("Folk and traditional")}, {"Christmas", QT_TR_NOOP("Christmas")}, {"Hymn", QT_TR_NOOP("Hymns")},
+                 {"Other", QT_TR_NOOP("Other")}};
+    for (const auto& n : names)
+        if (key == QLatin1String(n.key)) return tr(n.name);
+    return key;
 }
 
 void ScorePanel::reloadList(const QString& select) {
@@ -216,20 +265,40 @@ void ScorePanel::reloadList(const QString& select) {
     m_entries = ScoreFiles::library();
     m_list->clear();
     const int filter = m_level->currentIndex();
+    // The genres there are, every time (a library received adds some).
+    const QString genreWanted = m_genre->currentData().toString();
+    QStringList genres;
+    for (const auto& e : m_entries)
+        if (!e.genre.isEmpty() && !genres.contains(e.genre)) genres << e.genre;
+    std::sort(genres.begin(), genres.end(), [](const QString& a, const QString& b) { return QString::localeAwareCompare(genreName(a), genreName(b)) < 0; });
+    m_genre->clear();
+    m_genre->addItem(tr("Every genre"), QString());
+    for (const QString& g : genres) m_genre->addItem(genreName(g), g);
+    const int gi = m_genre->findData(genreWanted);
+    m_genre->setCurrentIndex(gi < 0 ? 0 : gi);
+    const QString genre = m_genre->currentData().toString();
+    const QString search = m_search->text().trimmed();
     static const char* levelNames[4] = {"", QT_TR_NOOP("Beginner"), QT_TR_NOOP("Intermediate"), QT_TR_NOOP("Advanced")};
     QListWidgetItem* chosen = nullptr;
+    int shown = 0;
     for (const auto& e : m_entries) {
-        const bool show = filter == All || (filter == Mine && !e.builtIn) || (filter >= Beginner && filter <= Advanced && e.builtIn && e.level == filter);
-        if (!show) continue;
-        QString text = e.title;
-        if (!e.composer.isEmpty()) text += QStringLiteral("\n") + e.composer;
-        if (e.builtIn && e.level >= 1 && e.level <= 3) text += QStringLiteral(" • ") + tr(levelNames[e.level]);
-        else if (!e.builtIn) text += (e.composer.isEmpty() ? QStringLiteral("\n") : QStringLiteral(" • ")) + tr("my piece");
-        auto* item = new QListWidgetItem(text, m_list);
+        const bool levelOk = filter == All || (filter == Mine && !e.builtIn) || (filter >= Beginner && filter <= Advanced && e.level == filter);
+        if (!levelOk || (!genre.isEmpty() && e.genre != genre)) continue;
+        if (!search.isEmpty() && !e.title.contains(search, Qt::CaseInsensitive) && !e.composer.contains(search, Qt::CaseInsensitive)) continue;
+        QStringList details;
+        if (!e.composer.isEmpty()) details << e.composer;
+        if (!e.genre.isEmpty()) details << genreName(e.genre);
+        if (e.level >= 1 && e.level <= 3) details << tr(levelNames[e.level]);
+        if (!e.builtIn && e.source.isEmpty()) details << tr("my piece");
+        auto* item = new QListWidgetItem(e.title + QStringLiteral("\n") + details.join(QStringLiteral(" \u2022 ")), m_list);
         item->setData(Qt::UserRole, e.path);
-        item->setToolTip(e.builtIn ? tr("Public domain, arranged for Ritournelle") : QFileInfo(e.path).fileName());
+        QString tip = e.builtIn ? tr("Public domain, arranged for Ritournelle") : QFileInfo(e.path).fileName();
+        if (!e.source.isEmpty()) tip = tr("From %1 (%2)").arg(e.source, e.licence.isEmpty() ? tr("licence not given") : e.licence);
+        item->setToolTip(tip);
         if (e.path == select) chosen = item;
+        ++shown;
     }
+    m_search->setToolTip(tr("%1 pieces shown").arg(shown));
     if (chosen) m_list->setCurrentItem(chosen);
     m_updating = false;
     if (chosen && select != m_path) choose(select);
@@ -336,6 +405,49 @@ void ScorePanel::importFiles(const QStringList& paths) {
     m_updating = false;
     reloadList(last);
     choose(last);
+}
+
+void ScorePanel::listMenu(const QPoint& pos) {
+    QListWidgetItem* item = m_list->itemAt(pos);
+    if (!item) return;
+    const QString path = item->data(Qt::UserRole).toString();
+    if (path.startsWith(QStringLiteral(":/"))) return;   // shipped: nothing to change
+    ScoreFiles::Entry info = ScoreFiles::info(path);
+    QMenu menu(this);
+    QMenu* genres = menu.addMenu(tr("Genre"));
+    for (const QString& g : ScoreFiles::genreKeys()) {
+        QAction* a = genres->addAction(genreName(g));
+        a->setCheckable(true);
+        a->setChecked(info.genre == g);
+        a->setData(g);
+    }
+    QAction* remove = menu.addAction(tr("Remove from my pieces"));
+    QAction* chosen = menu.exec(m_list->viewport()->mapToGlobal(pos));
+    if (!chosen) return;
+    if (chosen == remove) {
+        m_list->setCurrentItem(item);
+        choose(path);
+        removeCurrent();
+        return;
+    }
+    if (info.title.isEmpty()) {   // not known yet: read once
+        Score s;
+        QString error;
+        if (ScoreFiles::load(path, s, error)) {
+            info.title = QString::fromStdString(s.title);
+            info.composer = QString::fromStdString(s.composer);
+            info.level = s.level ? s.level : rt::score::estimateLevel(s);
+        }
+    }
+    info.genre = chosen->data().toString();
+    ScoreFiles::setInfo(path, info);
+    reloadList(m_path);
+}
+
+void ScorePanel::openFreeLibraries() {
+    FreeLibraryDialog d(this);
+    d.exec();
+    if (d.received() > 0) reloadList(m_path);
 }
 
 void ScorePanel::removeCurrent() {

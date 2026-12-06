@@ -2,6 +2,7 @@
 title: Au clair de la lune
 composer: Traditionnel
 level: 1
+genre: Folk
 tempo: 100
 time: 4/4
 key: 0

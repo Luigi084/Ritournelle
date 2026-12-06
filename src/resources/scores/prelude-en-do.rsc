@@ -3,6 +3,7 @@
 title: Prélude en do (début)
 composer: Johann Sebastian Bach
 level: 2
+genre: Baroque
 tempo: 66
 time: 4/4
 key: 0

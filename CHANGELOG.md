@@ -3,6 +3,19 @@
 Each section `## <label> — <date>` becomes the text of the GitHub release and of the "Update available"
 window. / Chaque section devient le texte de la version sur GitHub et de la fenêtre « Mise à jour disponible ».
 
+## beta 0.3 — 2026-12-06
+
+- Free libraries: Scores > Free libraries... receives a whole free library into your pieces: the Mutopia Project
+  (hundreds of piano and harpsichord pieces in the public domain or under Creative Commons: Bach, Mozart,
+  Beethoven, Chopin, Satie, folk tunes, hymns, ragtime...), credited to its source. Run it again later: only the
+  new pieces come. / Bibliothèques libres : Partitions > Bibliothèques libres... reçoit toute une bibliothèque
+  libre dans vos morceaux : le projet Mutopia (des centaines de morceaux pour piano et clavecin du domaine public
+  ou sous Creative Commons), crédités à leur source. Relancé plus tard, seuls les nouveaux arrivent.
+- Pieces sorted by genre (pop, rock, electro, jazz, classical, baroque, folk, Christmas...): a Genre filter, a
+  search box, a level guessed for every piece that does not say it; right click on one of your pieces to file it
+  in a genre. / Morceaux triés par genre : filtre Genre, recherche, niveau estimé pour chaque morceau qui ne le
+  dit pas ; clic droit sur un de vos morceaux pour le ranger dans un genre.
+
 ## beta 0.2 — 2026-12-06
 
 - Scores tab: 10 public-domain pieces arranged for Ritournelle, by level (Au clair de la lune, Frère Jacques, Ah !

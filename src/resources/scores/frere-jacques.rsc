@@ -2,6 +2,7 @@
 title: Frère Jacques
 composer: Traditionnel
 level: 1
+genre: Folk
 tempo: 110
 time: 4/4
 key: 0

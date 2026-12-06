@@ -13,6 +13,7 @@
 #include <zlib.h>
 
 #include "score/Score.h"
+#include "score/Mutopia.h"
 #include "score/ScoreFiles.h"
 
 using namespace rt::score;
@@ -244,6 +245,100 @@ int main(int argc, char** argv) {
         j.write("hello");
         j.close();
         CHECK(!ScoreFiles::import(junk, stored, error));
+        QDir(ScoreFiles::userFolder()).removeRecursively();
+    }
+    // --- Mutopia: links of a list page, the RDF of a piece, composer names, genres.
+    {
+        using namespace rt::score::mutopia;
+        const QByteArray html = R"(<table><tr><td><a href="../ftp/BachJS/BWV846/bwv-846/bwv-846.mid">.mid file</a></td>
+            <td><a href='https://www.mutopiaproject.org/ftp/AbtF/swallows/swallows.mid'>.mid</a></td>
+            <td><a href="../ftp/BachJS/BWV846/bwv-846/bwv-846.mid">again</a> <a href="../ftp/x/y.pdf">pdf</a>
+            <a href="http://elsewhere.example/notftp/z.mid">not ftp</a></td></tr></table>)";
+        const QList<QUrl> links = midiLinks(html, QUrl(QStringLiteral("https://www.mutopiaproject.org/cgibin/make-table.cgi?Instrument=Piano")));
+        CHECK(links.size() == 2);
+        if (links.size() == 2) {
+            CHECK(links[0].toString() == QStringLiteral("https://www.mutopiaproject.org/ftp/BachJS/BWV846/bwv-846/bwv-846.mid"));
+            CHECK(rdfFor(links[1]).toString() == QStringLiteral("https://www.mutopiaproject.org/ftp/AbtF/swallows/swallows.rdf"));
+        }
+        const QByteArray rdf = R"(<?xml version="1.0" encoding="utf-8"?>
+<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:mp="http://www.mutopiaproject.org/piece-data/0.1/">
+  <rdf:Description rdf:about=".">
+    <mp:title>When the Swallows Homeward Fly (Agathe)</mp:title>
+    <mp:composer>AbtF</mp:composer>
+    <mp:for>Voice and Piano</mp:for>
+    <mp:style>Song</mp:style>
+    <mp:licence>Public Domain</mp:licence>
+    <mp:id>Mutopia-2014/11/13-439</mp:id>
+  </rdf:Description>
+</rdf:RDF>)";
+        Piece p;
+        CHECK(parseRdf(rdf, p));
+        CHECK(p.title == QStringLiteral("When the Swallows Homeward Fly (Agathe)") && p.composer == QStringLiteral("AbtF"));
+        CHECK(p.licence == QStringLiteral("Public Domain") && p.style == QStringLiteral("Song"));
+        CHECK(!parseRdf("<html>nope</html>", p));
+        CHECK(composerName(QStringLiteral("BachJS")) == QStringLiteral("J. S. Bach"));
+        CHECK(composerName(QStringLiteral("BeethovenLv")) == QStringLiteral("L. v. Beethoven"));
+        CHECK(composerName(QStringLiteral("AbtF")) == QStringLiteral("F. Abt"));
+        CHECK(composerName(QStringLiteral("Traditional")) == QStringLiteral("Traditional"));
+        CHECK(genreFor(QStringLiteral("Baroque")) == QStringLiteral("Baroque"));
+        CHECK(genreFor(QStringLiteral("Popular / Dance")) == QStringLiteral("Pop"));
+        CHECK(genreFor(QStringLiteral("Jazz")) == QStringLiteral("Jazz"));
+        CHECK(ScoreFiles::genreKeys().contains(genreFor(QStringLiteral("Whatever"))));
+    }
+    // --- Levels guessed: a nursery song is for beginners, Bach's prelude is not.
+    if (argc > 1) {
+        const QDir dir(QString::fromLocal8Bit(argv[1]));
+        Score easy, harder;
+        QString error;
+        CHECK(ScoreFiles::load(dir.filePath(QStringLiteral("au-clair-de-la-lune.rsc")), easy, error));
+        CHECK(ScoreFiles::load(dir.filePath(QStringLiteral("prelude-en-do.rsc")), harder, error));
+        std::printf("levels guessed: %d and %d\n", estimateLevel(easy), estimateLevel(harder));
+        CHECK(estimateLevel(easy) == 1);
+        CHECK(estimateLevel(harder) >= 2);
+        CHECK(easy.genre == "Folk");
+    }
+    // --- The index: genres of the user's pieces, pieces received from a library (in a sub-folder).
+    {
+        QTemporaryDir tmp;
+        const QString src = tmp.filePath(QStringLiteral("song.musicxml"));
+        QFile f(src);
+        CHECK(f.open(QIODevice::WriteOnly));
+        f.write(kXml);
+        f.close();
+        QString stored, error;
+        CHECK(ScoreFiles::import(src, stored, error, QStringLiteral("Rock")));
+        CHECK(ScoreFiles::info(stored).genre == QStringLiteral("Rock"));
+        CHECK(ScoreFiles::info(stored).level >= 1);
+        ScoreFiles::Entry e = ScoreFiles::info(stored);
+        e.genre = QStringLiteral("Pop");
+        CHECK(ScoreFiles::setInfo(stored, e));
+        // From a library: stored with its credit.
+        rt::audio::MidiFileData d;
+        rt::audio::MidiTrack t;
+        t.messages = {{0, 0x90, 60, 90}, {480, 0x80, 60, 0}};
+        d.tracks = {t};
+        const std::vector<uint8_t> bytes = rt::audio::MidiFile::build(d);
+        ScoreFiles::Entry m;
+        m.title = QStringLiteral("Prélude");
+        m.composer = QStringLiteral("J. S. Bach");
+        m.genre = QStringLiteral("Baroque");
+        m.source = QStringLiteral("Mutopia");
+        m.licence = QStringLiteral("Public Domain");
+        m.url = QStringLiteral("https://www.mutopiaproject.org/ftp/BachJS/x/x.mid");
+        QString fromLib;
+        CHECK(!ScoreFiles::hasSource(m.url));
+        CHECK(ScoreFiles::store(QByteArray(reinterpret_cast<const char*>(bytes.data()), static_cast<qsizetype>(bytes.size())),
+                                QStringLiteral("mutopia/BachJS"), QStringLiteral("x?.mid"), m, fromLib, error));
+        CHECK(fromLib.endsWith(QStringLiteral("x_.mid")));
+        CHECK(ScoreFiles::hasSource(m.url));
+        bool sawPop = false, sawLib = false;
+        for (const ScoreFiles::Entry& x : ScoreFiles::library()) {
+            sawPop = sawPop || (x.path == stored && x.genre == QStringLiteral("Pop"));
+            sawLib = sawLib || (x.path == fromLib && x.source == QStringLiteral("Mutopia") && x.title == QStringLiteral("Prélude"));
+        }
+        CHECK(sawPop && sawLib);
+        CHECK(ScoreFiles::remove(fromLib));
+        CHECK(!ScoreFiles::hasSource(m.url));
         QDir(ScoreFiles::userFolder()).removeRecursively();
     }
     std::printf("%d checks, %d failures\n", g_checks, g_failures);

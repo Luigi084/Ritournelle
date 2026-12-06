@@ -3,6 +3,7 @@
 title: Lettre à Élise (début)
 composer: Ludwig van Beethoven
 level: 2
+genre: Classical
 tempo: 66
 time: 3/8
 key: 0

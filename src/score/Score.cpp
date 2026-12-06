@@ -171,6 +171,7 @@ bool parseText(const std::string& text, Score& out, std::string& error) {
         try {
             if (key == "title") out.title = value;
             else if (key == "composer") out.composer = value;
+            else if (key == "genre") out.genre = value;
             else if (key == "level") out.level = std::clamp(std::stoi(value), 0, 3);
             else if (key == "tempo") out.bpm = std::clamp(std::stod(value), 20.0, 300.0);
             else if (key == "key") out.keyFifths = std::clamp(std::stoi(value), -7, 7);
@@ -365,6 +366,32 @@ Notation layout(const Score& score) {
         }
     }
     return out;
+}
+
+int estimateLevel(const Score& score) {
+    if (score.notes.empty()) return 0;
+    const double seconds = std::max(1.0, score.endBeat() * 60.0 / std::max(20.0, score.bpm));
+    // Onsets a second (chords counted once), the largest chord, the largest jump of the right hand.
+    std::vector<double> onsets;
+    std::map<double, int> chord;
+    for (const Note& n : score.notes) {
+        const double t = std::round(n.start * 48) / 48;
+        if (++chord[t] == 1) onsets.push_back(t);
+    }
+    int maxChord = 0;
+    for (const auto& [t, c] : chord) maxChord = std::max(maxChord, c);
+    const double rate = onsets.size() / seconds;
+    int jump = 0, prev = -1;
+    for (const Note& n : score.notes) {
+        if (n.staff != 0) continue;
+        if (prev >= 0) jump = std::max(jump, std::abs(n.key - prev));
+        prev = n.key;
+    }
+    int points = 0;
+    points += rate > 6 ? 2 : rate > 3 ? 1 : 0;
+    points += maxChord >= 5 ? 2 : maxChord >= 3 ? 1 : 0;
+    points += jump > 14 ? 1 : 0;
+    return points <= 1 ? 1 : points <= 3 ? 2 : 3;
 }
 
 } // namespace rt::score

@@ -21,6 +21,7 @@ struct Score {
     std::string title;
     std::string composer;
     int level = 0;         // 1 beginner, 2 intermediate, 3 advanced; 0: not known (an imported piece)
+    std::string genre;     // "Classical", "Baroque", "Folk", "Christmas"... (English key, see ScoreFiles)
     double bpm = 100;      // quarter notes a minute
     int beatsPerBar = 4;
     int beatUnit = 4;
@@ -34,7 +35,7 @@ struct Score {
 };
 
 // Ritournelle's own text for the pieces it ships (.rsc), one line per field:
-//   title: Au clair de la lune        composer: ...        level: 1        tempo: 100
+//   title: Au clair de la lune        composer: ...        level: 1        tempo: 100        genre: Folk
 //   time: 4/4                          key: 0  (sharps > 0, flats < 0)
 //   right: c5/4 c5 c5 d5 | e5/2 d5 |   (several "right:" lines follow each other; also "left:")
 // A note: letter, then # or b, then octave (c4 = middle C); r: a rest; notes joined by +: a chord. /4: a quarter
@@ -71,5 +72,9 @@ struct Notation {
     int bars = 0;
 };
 Notation layout(const Score& score);
+
+// How hard a piece looks (1 beginner, 2 intermediate, 3 advanced), from the notes a second at its tempo, the
+// chords and the jumps: a guess for the pieces that do not say it.
+int estimateLevel(const Score& score);
 
 } // namespace rt::score

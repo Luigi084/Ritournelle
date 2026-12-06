@@ -11,6 +11,7 @@ class FallingView;
 class QCheckBox;
 class QComboBox;
 class QLabel;
+class QLineEdit;
 class QListWidget;
 class QPushButton;
 class QSpinBox;
@@ -29,6 +30,8 @@ public:
     void askImport();                            // the file dialog
     void setShowNames(bool on);
     static bool canImport(const QString& path);
+    static QString genreName(const QString& key);   // translated, or the key itself
+    void openFreeLibraries();
 
 signals:
     void guideChanged(const QSet<int>& keys);    // the keys to play now (for the MiniLab drawn)
@@ -58,6 +61,11 @@ private:
 
     QLabel* m_levelLabel = nullptr;
     QComboBox* m_level = nullptr;
+    QLabel* m_genreLabel = nullptr;
+    QComboBox* m_genre = nullptr;
+    QLineEdit* m_search = nullptr;
+    QPushButton* m_libraries = nullptr;
+    void listMenu(const QPoint& pos);
     QListWidget* m_list = nullptr;
     QPushButton* m_import = nullptr;
     QPushButton* m_remove = nullptr;

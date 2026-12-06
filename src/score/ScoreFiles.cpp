@@ -5,6 +5,9 @@
 #include <QDirIterator>
 #include <QFile>
 #include <QFileInfo>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QSaveFile>
 #include <QStandardPaths>
 #include <QXmlStreamReader>
 #include <algorithm>
@@ -53,7 +56,104 @@ bool unzipEntry(const QByteArray& zip, uint32_t localOffset, uint32_t method, ui
 
 double numberIn(QXmlStreamReader& x) { return x.readElementText().trimmed().toDouble(); }
 
+// library.json: what is known of each user's piece, by its path inside the user's folder.
+QString indexFile() { return QDir(ScoreFiles::userFolder()).filePath(QStringLiteral("library.json")); }
+
+QJsonObject readIndex() {
+    QFile f(indexFile());
+    if (!f.open(QIODevice::ReadOnly)) return {};
+    return QJsonDocument::fromJson(f.readAll()).object();
+}
+
+bool writeIndex(const QJsonObject& o) {
+    QDir().mkpath(ScoreFiles::userFolder());
+    QSaveFile f(indexFile());
+    if (!f.open(QIODevice::WriteOnly)) return false;
+    f.write(QJsonDocument(o).toJson(QJsonDocument::Indented));
+    return f.commit();
+}
+
+QString relative(const QString& path) { return QDir(ScoreFiles::userFolder()).relativeFilePath(QFileInfo(path).absoluteFilePath()); }
+
+QJsonObject entryJson(const ScoreFiles::Entry& e) {
+    QJsonObject j;
+    j.insert(QStringLiteral("title"), e.title);
+    if (!e.composer.isEmpty()) j.insert(QStringLiteral("composer"), e.composer);
+    if (!e.genre.isEmpty()) j.insert(QStringLiteral("genre"), e.genre);
+    if (!e.source.isEmpty()) j.insert(QStringLiteral("source"), e.source);
+    if (!e.licence.isEmpty()) j.insert(QStringLiteral("licence"), e.licence);
+    if (!e.url.isEmpty()) j.insert(QStringLiteral("url"), e.url);
+    if (e.level) j.insert(QStringLiteral("level"), e.level);
+    return j;
+}
+
+ScoreFiles::Entry entryFrom(const QJsonObject& j, const QString& path) {
+    ScoreFiles::Entry e;
+    e.path = path;
+    e.title = j.value(QStringLiteral("title")).toString();
+    e.composer = j.value(QStringLiteral("composer")).toString();
+    e.genre = j.value(QStringLiteral("genre")).toString();
+    e.source = j.value(QStringLiteral("source")).toString();
+    e.licence = j.value(QStringLiteral("licence")).toString();
+    e.url = j.value(QStringLiteral("url")).toString();
+    e.level = j.value(QStringLiteral("level")).toInt();
+    return e;
+}
+
 } // namespace
+
+QStringList ScoreFiles::genreKeys() {
+    return {QStringLiteral("Pop"),       QStringLiteral("Rock"),     QStringLiteral("Electro"),  QStringLiteral("Hip-hop"),
+            QStringLiteral("Jazz"),      QStringLiteral("Blues"),    QStringLiteral("Soul"),     QStringLiteral("Film"),
+            QStringLiteral("Video games"), QStringLiteral("Classical"), QStringLiteral("Baroque"), QStringLiteral("Romantic"),
+            QStringLiteral("Folk"),      QStringLiteral("Christmas"), QStringLiteral("Hymn"),    QStringLiteral("Other")};
+}
+
+ScoreFiles::Entry ScoreFiles::info(const QString& path) {
+    const QJsonObject idx = readIndex();
+    return entryFrom(idx.value(relative(path)).toObject(), path);
+}
+
+bool ScoreFiles::setInfo(const QString& path, const Entry& e) {
+    QJsonObject idx = readIndex();
+    idx.insert(relative(path), entryJson(e));
+    return writeIndex(idx);
+}
+
+bool ScoreFiles::hasSource(const QString& url) {
+    const QJsonObject idx = readIndex();
+    for (auto it = idx.begin(); it != idx.end(); ++it)
+        if (it.value().toObject().value(QStringLiteral("url")).toString() == url && QFileInfo::exists(QDir(userFolder()).filePath(it.key())))
+            return true;
+    return false;
+}
+
+bool ScoreFiles::store(const QByteArray& data, const QString& sub, const QString& name, const Entry& info, QString& storedPath,
+                       QString& error) {
+    const QString folder = QDir(userFolder()).filePath(sub);
+    if (!QDir().mkpath(folder)) {
+        error = QStringLiteral("cannot create %1").arg(QDir::toNativeSeparators(folder));
+        return false;
+    }
+    // Letters, digits, spaces, - and _ only in the name.
+    QString clean;
+    for (const QChar c : name) clean += (c.isLetterOrNumber() || c == QLatin1Char('-') || c == QLatin1Char('_') || c == QLatin1Char('.') || c == QLatin1Char(' ')) ? c : QLatin1Char('_');
+    const QString target = QDir(folder).filePath(clean);
+    QSaveFile f(target);
+    if (!f.open(QIODevice::WriteOnly)) {
+        error = f.errorString();
+        return false;
+    }
+    f.write(data);
+    if (!f.commit()) {
+        error = f.errorString();
+        return false;
+    }
+    storedPath = target;
+    Entry e = info;
+    e.path = target;
+    return setInfo(target, e);
+}
 
 QStringList ScoreFiles::extensions() {
     return {QStringLiteral("mid"), QStringLiteral("midi"), QStringLiteral("musicxml"), QStringLiteral("xml"), QStringLiteral("mxl"),
@@ -81,16 +181,38 @@ QList<ScoreFiles::Entry> ScoreFiles::library() {
         e.path = path;
         e.title = QString::fromStdString(s.title);
         e.composer = QString::fromStdString(s.composer);
-        e.level = s.level;
+        e.level = s.level ? s.level : estimateLevel(s);
+        e.genre = QString::fromStdString(s.genre);
         e.builtIn = builtIn;
         list.push_back(e);
     };
     QDirIterator it(QStringLiteral(":/scores"), {QStringLiteral("*.rsc")}, QDir::Files);
     while (it.hasNext()) add(shipped, it.next(), true);
-    QDir dir(userFolder());
+    // The user's pieces: what library.json knows, without reading the files again; the others read once and
+    // added to it.
     QStringList patterns;
     for (const QString& e : extensions()) patterns << QStringLiteral("*.") + e;
-    for (const QFileInfo& fi : dir.entryInfoList(patterns, QDir::Files)) add(mine, fi.absoluteFilePath(), false);
+    QJsonObject idx = readIndex();
+    bool changed = false;
+    QDirIterator files(userFolder(), patterns, QDir::Files, QDirIterator::Subdirectories);
+    while (files.hasNext()) {
+        const QString path = files.next();
+        const QString key = relative(path);
+        if (idx.contains(key)) {
+            Entry e = entryFrom(idx.value(key).toObject(), path);
+            if (!e.title.isEmpty()) {
+                mine.push_back(e);
+                continue;
+            }
+        }
+        const qsizetype before = mine.size();
+        add(mine, path, false);
+        if (mine.size() > before) {
+            idx.insert(key, entryJson(mine.back()));
+            changed = true;
+        }
+    }
+    if (changed) writeIndex(idx);
     const auto byTitle = [](const Entry& a, const Entry& b) {
         if (a.level != b.level) return a.level < b.level;
         return QString::localeAwareCompare(a.title, b.title) < 0;
@@ -138,7 +260,7 @@ bool ScoreFiles::load(const QString& path, Score& out, QString& error) {
     return true;
 }
 
-bool ScoreFiles::import(const QString& source, QString& storedPath, QString& error) {
+bool ScoreFiles::import(const QString& source, QString& storedPath, QString& error, const QString& genre) {
     Score s;
     if (!load(source, s, error)) return false;
     const QString folder = userFolder();
@@ -156,11 +278,23 @@ bool ScoreFiles::import(const QString& source, QString& storedPath, QString& err
     }
     QFile::setPermissions(target, QFile::ReadOwner | QFile::WriteOwner | QFile::ReadUser | QFile::WriteUser);
     storedPath = target;
+    Entry e;
+    e.path = target;
+    e.title = QString::fromStdString(s.title);
+    e.composer = QString::fromStdString(s.composer);
+    e.genre = genre;
+    e.level = s.level ? s.level : estimateLevel(s);
+    setInfo(target, e);
     return true;
 }
 
 bool ScoreFiles::remove(const QString& path) {
     if (!QFileInfo(path).absoluteFilePath().startsWith(QDir(userFolder()).absolutePath())) return false;
+    QJsonObject idx = readIndex();
+    if (idx.contains(relative(path))) {
+        idx.remove(relative(path));
+        writeIndex(idx);
+    }
     return QFile::remove(path);
 }
 
