@@ -54,7 +54,8 @@ private:
     bool m_setup = false;
     uint64_t m_startFrame = 0;
     Performance m_perf;
-    std::array<PerfEvent, kRing> m_ring{};
+    // On the heap (1.3 MB): a recorder may live on a thread's stack (1 MB on Windows).
+    std::vector<PerfEvent> m_ring = std::vector<PerfEvent>(kRing);
     std::atomic<size_t> m_head{0};   // written by the audio thread
     std::atomic<size_t> m_tail{0};   // read by the GUI
     std::atomic<bool> m_lost{false};
