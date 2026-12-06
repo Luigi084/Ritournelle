@@ -24,6 +24,7 @@
 #include <QTimer>
 #include <QUrl>
 #include <QVBoxLayout>
+#include <algorithm>
 #include <atomic>
 #include <memory>
 #include <thread>
@@ -275,25 +276,36 @@ void ExportDialog::run(QWidget* parent, Engine* engine, Source source) {
         job->done.store(true, std::memory_order_release);
     });
 
-    QProgressDialog progress(tr("Writing %1...").arg(fromPath(o.path.filename())), tr("Cancel"), 0, 1000, parent);
-    progress.setWindowTitle(title);
-    progress.setWindowModality(Qt::WindowModal);
-    progress.setMinimumDuration(300);
-    QEventLoop wait;
-    QTimer poll;
-    poll.setInterval(50);
-    QObject::connect(&poll, &QTimer::timeout, &wait, [&] {
-        if (progress.wasCanceled()) job->cancel.store(true);
-        progress.setValue(static_cast<int>(job->progress.load() * 999));
-        if (job->done.load(std::memory_order_acquire)) wait.quit();
-    });
-    poll.start();
-    wait.exec();
-    worker.join();
-    progress.reset();
+    {
+        // The progress window lives only while the file is written: it is gone (and its timer stopped) before
+        // the next window opens. (In 0.07 the timer went on and kept showing it again: the app hung.)
+        QProgressDialog progress(tr("Writing %1...").arg(fromPath(o.path.filename())), tr("Cancel"), 0, 1000, parent);
+        progress.setWindowTitle(title);
+        progress.setWindowModality(Qt::WindowModal);
+        progress.setMinimumDuration(300);
+        progress.setAutoReset(false);
+        progress.setAutoClose(false);
+        QEventLoop wait;
+        QTimer poll;
+        poll.setInterval(50);
+        QObject::connect(&poll, &QTimer::timeout, &wait, [&] {
+            if (job->done.load(std::memory_order_acquire)) {
+                poll.stop();
+                wait.quit();
+                return;
+            }
+            if (progress.wasCanceled()) job->cancel.store(true);
+            progress.setValue(std::min(999, static_cast<int>(job->progress.load() * 1000)));
+        });
+        poll.start();
+        wait.exec();
+        poll.stop();
+        worker.join();
+        progress.hide();
+    }
 
     const QString file = fromPath(o.path);
-    if (job->cancel.load()) {
+    if (!job->ok && job->cancel.load()) {
         QFile::remove(file);
         return;
     }

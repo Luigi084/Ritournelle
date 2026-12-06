@@ -11,7 +11,7 @@ Ritournelle wants to use **100 % of the MiniLab 3**: choose sounds from the keyb
 them, record in high quality (up to 24 bit / 192 kHz, FLAC and Ogg Opus), with the best free sound libraries.
 A kind of GarageBand made for a 25-key keyboard, open to everyone.
 
-## Status: alpha 0.08 — blocks along the loop, volume per layer
+## Status: alpha 0.09 — blocks along the loop, volume per layer
 
 What works today:
 
@@ -95,7 +95,7 @@ Ritournelle veut exploiter **100 % du MiniLab 3** : choisir les sons depuis le c
 boucler, enregistrer en haute qualité (jusqu'à 24 bits / 192 kHz, FLAC et Ogg Opus), avec les meilleures banques
 de sons libres. Une sorte de GarageBand pensé pour un clavier 25 touches, ouvert à tous.
 
-**État : alpha 0.08, blocs dans la boucle, volume par couche.** Branchez le MiniLab 3 et jouez : 274 sons et 13 kits de batterie (la
+**État : alpha 0.09, blocs dans la boucle, volume par couche.** Branchez le MiniLab 3 et jouez : 274 sons et 13 kits de batterie (la
 banque libre *GeneralUser GS*, fournie) sur la sortie son par défaut de l'ordinateur. L'encodeur principal change
 de son (tourner) ou de famille (appuyer), le nom s'affiche sur l'écran du MiniLab et la fenêtre liste tous les sons
 par famille. Les pads de la banque A jouent la batterie ; ceux de la banque B (Shift + Pad 2) portent les couches

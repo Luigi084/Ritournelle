@@ -3,6 +3,13 @@
 Each section `## <label> — <date>` becomes the text of the GitHub release and of the "Update available"
 window. / Chaque section devient le texte de la version sur GitHub et de la fenêtre « Mise à jour disponible ».
 
+## alpha 0.09 — 2026-12-06
+
+- Export: the progress window no longer comes back after the file is written (it stayed at 99 % over the
+  "Saved" window, and Cancel brought it back: Ritournelle had to be closed by force). / Export : la fenêtre de
+  progression ne revient plus une fois le fichier écrit (elle restait à 99 % par-dessus la fenêtre
+  « Enregistré », et Annuler la faisait revenir : il fallait fermer Ritournelle de force).
+
 ## alpha 0.08 — 2026-12-06
 
 - Each layer keeps the volume and pan of the keys (knobs 1 and 2) it was recorded with, instead of playing at
