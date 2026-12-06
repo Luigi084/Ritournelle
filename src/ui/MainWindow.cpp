@@ -4,6 +4,7 @@
 #include <QAction>
 #include <QActionGroup>
 #include <QApplication>
+#include <QDateTime>
 #include <QDesktopServices>
 #include <QElapsedTimer>
 #include <QEvent>
@@ -22,6 +23,7 @@
 
 #include "DiagnosticDialog.h"
 #include "LoopPanel.h"
+#include "TrackView.h"
 #include "SoundPanel.h"
 #include "SurfaceView.h"
 #include "Translation.h"
@@ -39,7 +41,8 @@ using rt::device::MiniLabDevice;
 
 namespace {
 
-// Pad lights: bank A in the colours of the logo (orange to red), bank B in blues.
+// Pad lights: bank A (drums) in the colours of the logo (orange to red). Bank B shows the loop
+// (MainWindow::loopPadColor); its blues are only the colours before the window takes over.
 QColor padColor(int pad) {
     const bool bankB = pad >= 8;
     const qreal t = (pad % 8) / 7.0;
@@ -132,8 +135,33 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     connect(m_device, &MiniLabDevice::wrongModeChanged, this, &MainWindow::refreshStatus);
     connect(m_device, &MiniLabDevice::problem, this, &MainWindow::showProblem);
     connect(m_device, &MiniLabDevice::padChanged, this, [this](int pad, int velocity) {
-        m_engine->pad(pad, velocity);
         m_surface->setPad(pad, velocity);
+        if (pad >= 8 && pad < 16) {
+            // Bank B: one pad per layer of the loop.
+            const int slot = pad - 8;
+            using PA = rt::audio::Looper::PadAction;
+            PA a;
+            if (velocity) {
+                m_loopPadDown[slot] = QDateTime::currentMSecsSinceEpoch();
+                a = m_engine->loopPadPress(slot);
+            } else {
+                a = m_engine->loopPadRelease(slot, static_cast<int>(QDateTime::currentMSecsSinceEpoch() - m_loopPadDown[slot]));
+            }
+            QString line;
+            switch (a) {
+            case PA::Muted: line = oled(QT_TR_NOOP("Layer %1 muted")).arg(slot + 1); break;
+            case PA::Unmuted: line = oled(QT_TR_NOOP("Layer %1 heard")).arg(slot + 1); break;
+            case PA::Removed: line = oled(QT_TR_NOOP("Layer %1 removed")).arg(slot + 1); break;
+            default: break;
+            }
+            if (!line.isEmpty()) {
+                sendDisplay(oled(QT_TR_NOOP("Loop")), line);
+                showBriefly();
+            }
+            updateLoopPads();
+            return;
+        }
+        m_engine->pad(pad, velocity);
         m_device->setPadColor(pad, velocity ? QColor(Qt::white) : padColor(pad));
         if (velocity) {
             sendDisplay(SoundPanel::drumName(rt::audio::padDrumNote(pad), true), oled(QT_TR_NOOP("Pad %1, velocity %2")).arg(pad + 1).arg(velocity));
@@ -226,6 +254,15 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     connect(m_engine, &Engine::soundChanged, this, [this] { showHome(); });
     connect(m_engine, &Engine::stateChanged, this, [this] { showHome(); });
     connect(m_engine, &Engine::loopChanged, this, &MainWindow::showLoop);
+    connect(m_engine, &Engine::loopChanged, this, &MainWindow::updateLoopPads);
+    // Pads of a layer being recorded (or of the count-in) blink.
+    m_blinkTimer = new QTimer(this);
+    m_blinkTimer->setInterval(300);
+    connect(m_blinkTimer, &QTimer::timeout, this, [this] {
+        m_blink = !m_blink;
+        updateLoopPads();
+    });
+    m_blinkTimer->start();
     connect(m_device, &MiniLabDevice::midiLogged, this, [this](bool in, const QByteArray& bytes, const QString& meaning) {
         if (m_diagnostic) m_diagnostic->log(in, bytes, meaning);
     });
@@ -323,9 +360,10 @@ void MainWindow::retranslate() {
     m_title->setText(QStringLiteral("Ritournelle"));
     m_reconnect->setText(tr("Reconnect"));
     m_reconnect->setToolTip(tr("Closes the connection to the keyboard and searches for it again."));
-    m_hint->setText(tr("Main encoder: turn to change the sound, press for the next family. Pads: drums. "
+    m_hint->setText(tr("Main encoder: turn to change the sound, press for the next family. Pads of bank A: drums. "
                        "Faders: volume, reverb, chorus, drums. Knobs 1 and 2: volume and pan of the keys. "
-                       "Loop: Shift + Pad 7 records, Shift + Pad 6 plays or stops, Shift + Pad 4 undoes. "
+                       "Loop: Shift + Pad 7 records, Shift + Pad 6 plays or stops, Shift + Pad 4 undoes; "
+                       "pads of bank B (Shift + Pad 2): one pad per layer, press to record, mute or hear, hold to remove. "
                        "Notes repeating by themselves? The MiniLab's arpeggiator is on: Shift + Pad 1 turns it off."));
     m_fileMenu->setTitle(tr("&File"));
     m_quit->setText(tr("&Quit"));
@@ -428,9 +466,38 @@ void MainWindow::showValue(bool fader, int value, const QString& line1) {
 void MainWindow::showBriefly() { m_home->start(); }
 
 void MainWindow::lightPads() {
-    for (int i = 0; i < 16; ++i) {
+    for (int i = 0; i < 8; ++i) {
         m_device->setPadColor(i, padColor(i));
         m_surface->setPadColor(i, padColor(i));
+    }
+    for (QColor& c : m_loopPadSent) c = QColor();   // the keyboard was (re)connected: send them all again
+    updateLoopPads();
+}
+
+QColor MainWindow::loopPadColor(int slot) const {
+    const auto& lp = m_engine->looper();
+    using State = rt::audio::Looper::State;
+    const int channel = slot + 1;
+    const int idx = lp.layerOnChannel(channel);
+    // Recording here, or waiting for the first note of a loop started from this pad: blinking.
+    if ((idx >= 0 && idx == lp.recordingLayer()) || lp.armedChannel() == channel) {
+        if (lp.countingIn()) return m_blink ? QColor(255, 140, 0) : QColor(40, 20, 0);
+        return m_blink ? QColor(255, 0, 0) : QColor(40, 0, 0);
+    }
+    if (idx < 0) return QColor(18, 18, 18);   // free: barely lit
+    QColor c = TrackView::layerColor(channel);
+    if (lp.layers()[idx].muted || lp.state() == State::Stopped)
+        c = QColor(c.red() / 8, c.green() / 8, c.blue() / 8);
+    return c;
+}
+
+void MainWindow::updateLoopPads() {
+    for (int slot = 0; slot < 8; ++slot) {
+        const QColor c = loopPadColor(slot);
+        m_surface->setPadColor(8 + slot, c);
+        if (c == m_loopPadSent[slot]) continue;
+        m_loopPadSent[slot] = c;
+        m_device->setPadColor(8 + slot, c);
     }
 }
 

@@ -11,7 +11,7 @@ Ritournelle wants to use **100 % of the MiniLab 3**: choose sounds from the keyb
 them, record in high quality (up to 24 bit / 192 kHz, FLAC and Ogg Opus), with the best free sound libraries.
 A kind of GarageBand made for a 25-key keyboard, open to everyone.
 
-## Status: alpha 0.05 — the loop, free or in bars
+## Status: alpha 0.06 — the loop, free or in bars, on the pads
 
 What works today:
 
@@ -19,7 +19,9 @@ What works today:
   through the computer's default sound output;
 - **main encoder**: turn it to change the sound, press it to jump to the next family (pianos, organs,
   guitars...); the name is shown on the MiniLab's display, and the window lists every sound by family;
-- **pads**: drums (bank A: kick, snare, hi-hats, clap, toms, crash; bank B: more percussion);
+- **pads, bank A**: drums (kick, snare, hi-hats, clap, toms, crash);
+- **pads, bank B** (Shift + Pad 2): one pad per layer of the loop, in the colour of its track: press an empty pad
+  to record, press again to keep, short press to mute or hear, hold 1.5 s to remove;
 - **faders**: volume, reverb, chorus, drums; **knobs 1 and 2**: volume and pan of the keys; touch strips (pitch
   and vibrato) and the sustain pedal play too;
 - **loop**: Shift + Pad 7 (Rec) arms it, the first note starts it, Rec again closes it; then each Rec records a
@@ -89,10 +91,12 @@ Ritournelle veut exploiter **100 % du MiniLab 3** : choisir les sons depuis le c
 boucler, enregistrer en haute qualité (jusqu'à 24 bits / 192 kHz, FLAC et Ogg Opus), avec les meilleures banques
 de sons libres. Une sorte de GarageBand pensé pour un clavier 25 touches, ouvert à tous.
 
-**État : alpha 0.05, la boucle libre ou en mesures.** Branchez le MiniLab 3 et jouez : 274 sons et 13 kits de batterie (la
+**État : alpha 0.06, la boucle libre ou en mesures, sur les pads.** Branchez le MiniLab 3 et jouez : 274 sons et 13 kits de batterie (la
 banque libre *GeneralUser GS*, fournie) sur la sortie son par défaut de l'ordinateur. L'encodeur principal change
 de son (tourner) ou de famille (appuyer), le nom s'affiche sur l'écran du MiniLab et la fenêtre liste tous les sons
-par famille. Les pads jouent la batterie, les faders règlent volume, réverbération, chorus et batterie, les
+par famille. Les pads de la banque A jouent la batterie ; ceux de la banque B (Shift + Pad 2) portent les couches
+de la boucle, un pad par couche dans la couleur de sa piste (appuyer pour enregistrer, couper ou entendre,
+maintenir pour effacer) ; les faders règlent volume, réverbération, chorus et batterie, les
 encodeurs 1 et 2 le volume et le panoramique du clavier ; bandes tactiles et pédale de sustain fonctionnent.
 **Boucle** : Shift + Pad 7 (Rec) l'arme, la première note la démarre, Rec la referme ; chaque Rec suivant enregistre
 une nouvelle couche par-dessus avec le son du moment (batterie, basse, accords…) ; Shift + Pad 6 lit ou arrête,

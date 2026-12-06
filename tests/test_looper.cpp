@@ -318,6 +318,46 @@ int main() {
     CHECK(l.remove(0));                              // the last one: the loop is empty again
     CHECK(l.state() == Looper::State::Empty);
 
+    // --- Pads 9 to 16: one pad per layer, the pad's slot is the layer's channel (and colour).
+    l.clear();
+    grid.bars = false;
+    l.setGrid(grid);
+    run(l, r, 500);
+    using PA = Looper::PadAction;
+    CHECK(l.padPress(2, sound(0, "Piano")) == PA::Armed);           // pad 11: the loop is ready
+    l.input(0x90, 60, 100);
+    CHECK(l.layers().size() == 1 && l.layers()[0].channel == 3);   // on the pad's channel
+    run(l, r, 20000);
+    l.input(0x80, 60, 0);
+    CHECK(l.padPress(2, sound(0, "Piano")) == PA::Closed);          // the same pad closes the free loop
+    CHECK(l.padRelease(2, 100) == PA::None);
+    CHECK(l.state() == Looper::State::Playing);
+    CHECK(l.padPress(5, sound(33, "Bass")) == PA::Recording);       // an empty pad: a new layer there
+    CHECK(l.overdubbing() && l.layers()[l.recordingLayer()].channel == 6);
+    run(l, r, 1000);
+    l.input(0x90, 40, 100);
+    CHECK(l.padPress(5, sound(33, "Bass")) == PA::Kept);            // pressed again: kept
+    CHECK(!l.overdubbing());
+    CHECK(l.padPress(2, sound(0, "Piano")) == PA::None);            // a layer: decided on release
+    CHECK(l.padRelease(2, 200) == PA::Muted);
+    CHECK(l.layers()[l.layerOnChannel(3)].muted);
+    l.padPress(2, sound(0, "Piano"));
+    CHECK(l.padRelease(2, 200) == PA::Unmuted);
+    CHECK(l.padPress(7, sound(48, "Strings")) == PA::Recording);    // recording on pad 16...
+    CHECK(l.padPress(4, sound(10, "Bells")) == PA::Recording);      // ...another empty pad: the first stops
+    CHECK(l.layerOnChannel(8) < 0);                                  // nothing was played on it: no layer
+    CHECK(l.layers()[l.recordingLayer()].channel == 5);
+    l.padPress(4, sound(10, "Bells"));
+    l.padPress(5, sound(33, "Bass"));
+    CHECK(l.padRelease(5, 1600) == PA::Removed);                    // held: removed
+    CHECK(l.layerOnChannel(6) < 0);
+    l.stop();
+    l.padPress(2, sound(0, "Piano"));
+    CHECK(l.padRelease(2, 100) == PA::Started);                     // stopped: a layer's pad plays again
+    CHECK(l.state() == Looper::State::Playing);
+    CHECK(l.record(sound(1, "x"), 3) >= 0);                          // a taken channel: another one
+    CHECK(l.layers()[l.recordingLayer()].channel != 3);
+
     std::printf("%d checks, %d failures\n", g_checks, g_failures);
     return g_failures == 0 ? 0 : 1;
 }

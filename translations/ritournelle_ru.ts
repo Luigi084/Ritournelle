@@ -229,6 +229,22 @@
 <context>
     <name>MainWindow</name>
     <message>
+        <source>Layer %1 muted</source>
+        <translation>Слой %1 выключен</translation>
+    </message>
+    <message>
+        <source>Layer %1 heard</source>
+        <translation>Слой %1 включён</translation>
+    </message>
+    <message>
+        <source>Layer %1 removed</source>
+        <translation>Слой %1 удалён</translation>
+    </message>
+    <message>
+        <source>Loop</source>
+        <translation>Петля</translation>
+    </message>
+    <message>
         <source>Pad %1, velocity %2</source>
         <translation>Пэд %1, скорость %2</translation>
     </message>
@@ -269,8 +285,8 @@
         <translation>Закрывает соединение с клавиатурой и ищет её заново.</translation>
     </message>
     <message>
-        <source>Main encoder: turn to change the sound, press for the next family. Pads: drums. Faders: volume, reverb, chorus, drums. Knobs 1 and 2: volume and pan of the keys. Loop: Shift + Pad 7 records, Shift + Pad 6 plays or stops, Shift + Pad 4 undoes. Notes repeating by themselves? The MiniLab's arpeggiator is on: Shift + Pad 1 turns it off.</source>
-        <translation>Главный энкодер: поверните, чтобы сменить звук, нажмите — следующее семейство. Пэды: ударные. Фейдеры: громкость, реверберация, хорус, ударные. Ручки 1 и 2: громкость и панорама клавиш. Луп: Shift + пэд 7 — запись, Shift + пэд 6 — воспроизведение/стоп, Shift + пэд 4 — отмена. Ноты повторяются сами? Включён арпеджиатор MiniLab: Shift + пэд 1 выключает его.</translation>
+        <source>Main encoder: turn to change the sound, press for the next family. Pads of bank A: drums. Faders: volume, reverb, chorus, drums. Knobs 1 and 2: volume and pan of the keys. Loop: Shift + Pad 7 records, Shift + Pad 6 plays or stops, Shift + Pad 4 undoes; pads of bank B (Shift + Pad 2): one pad per layer, press to record, mute or hear, hold to remove. Notes repeating by themselves? The MiniLab's arpeggiator is on: Shift + Pad 1 turns it off.</source>
+        <translation>Главный энкодер: поверните, чтобы сменить звук, нажмите — следующее семейство. Пэды банка A: ударные. Фейдеры: громкость, реверберация, хорус, ударные. Ручки 1 и 2: громкость и панорама клавиш. Луп: Shift + пэд 7 — запись, Shift + пэд 6 — воспроизведение/стоп, Shift + пэд 4 — отмена; пэды банка B (Shift + пэд 2): один пэд на слой, нажмите для записи, выключения или включения, удерживайте для удаления. Ноты повторяются сами? Включён арпеджиатор MiniLab: Shift + пэд 1 выключает его.</translation>
     </message>
     <message>
         <source>&amp;File</source>
@@ -391,10 +407,6 @@
     <message>
         <source>No sound output</source>
         <translation>Нет звукового выхода</translation>
-    </message>
-    <message>
-        <source>Loop</source>
-        <translation>Петля</translation>
     </message>
     <message>
         <source>Play</source>

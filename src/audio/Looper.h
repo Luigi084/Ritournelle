@@ -93,12 +93,24 @@ public:
 
     // The Rec button. keysSound: the sound of the keys, kept by the new layer. Returns the channel of a
     // new layer whose sound the caller must set on the synthesizer, or -1.
-    int record(const Sound& keysSound);
+    // channel: the layer's channel (1..8) when a pad chose it, or -1 for the first free one.
+    int record(const Sound& keysSound, int channel = -1);
     void togglePlay();
     void play();
     void stop();
     bool undo();                                             // false: nothing to undo
     bool remove(int layer);                                  // one layer, whichever
+    int layerOnChannel(int channel) const;                   // index in layers(), or -1
+    int armedChannel() const { return m_state == State::Armed ? m_armedChannel : -1; }   // chosen by a pad, or -1
+
+    // Pads 9 to 16 of the MiniLab (bank B): one pad per layer, slot 0..7 = channel 1..8 (the layer's colour).
+    //   empty slot: records a layer there (starting the loop when there is none);
+    //   the slot being recorded: stops recording (closes a free loop);
+    //   a slot with a layer: decided on release: short = mute / unmute (or play when stopped), long = remove.
+    enum class PadAction { None, Armed, Cancelled, Recording, Closed, Kept, Muted, Unmuted, Started, Removed };
+    static constexpr int kHoldToRemoveMs = 1500;
+    PadAction padPress(int slot, const Sound& keysSound);
+    PadAction padRelease(int slot, int heldMs);
     void clear();
     void setMuted(int layer, bool muted);
 
@@ -127,7 +139,7 @@ private:
     uint32_t loopOffset() const;       // where in the loop the user is now (Playing)
     int freeChannel() const;
     void closeFirstLoop();
-    int startGridLoop(const Sound& keysSound);
+    int startGridLoop(const Sound& keysSound, int channel);
     double beatFrames() const;
     void finishOverdub();
     void releaseHeld(uint32_t frame);  // note-offs for the notes still held in the layer being recorded
@@ -140,6 +152,8 @@ private:
     uint32_t m_length = 0;
     int m_recLayer = -1;
     Sound m_armedSound;
+    int m_armedChannel = -1;
+    std::array<bool, kMaxLayers> m_padPending{};   // pressed on a layer: decided on release
     bool m_armedSustain = false;
     LoopGrid m_grid;                   // for the next loop
     LoopGrid m_loopGrid;               // of the current loop

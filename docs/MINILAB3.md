@@ -45,7 +45,8 @@ user to switch (labsupport `cs_other_mode`).
 - **Main encoder**: CC 28, relative around 64 (65/66 one way, 61/62 the other), 2 to 3 messages per detent; its
   click CC 118.
 - **Shift**: CC 27 in the DAW program, **CC 9 in the User program**. Shift + Pads 4-8: CC 105-109 (Loop, Stop,
-  Play, Rec, Tap); Ritournelle uses them for its loop (Pad 4 undo, 5 stop, 6 play / stop, 7 record).
+  Play, Rec, Tap); Ritournelle uses them for its loop (Pad 4 undo, 5 stop, 6 play / stop, 7 record, 8 tap tempo).
+  In Ritournelle, the pads of bank B (notes 44-51) are the layers of the loop, lit with the pad-colour SysEx.
 - **Arpeggiator** (Shift + Pad 1, four dots on the display when on): the keyboard sends the notes it plays, so a
   held note repeats and a chord comes note by note. Nothing tells the computer it is on.
 - **State messages the keyboard sends by itself** (`src/device/DeviceState.cpp`):

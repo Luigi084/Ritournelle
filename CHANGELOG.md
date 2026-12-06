@@ -3,6 +3,17 @@
 Each section `## <label> — <date>` becomes the text of the GitHub release and of the "Update available"
 window. / Chaque section devient le texte de la version sur GitHub et de la fenêtre « Mise à jour disponible ».
 
+## alpha 0.06 — 2026-12-06
+
+- Pads of bank B (Shift + Pad 2): one pad per layer of the loop, lit in the colour of its track. An empty pad
+  records a layer (and starts the loop when there is none), pressed again it keeps it; a short press on a layer
+  mutes or brings it back (or plays when stopped), held 1.5 s it removes it. Recording pads blink red (orange
+  during the count-in). / Pads de la banque B (Shift + Pad 2) : un pad par couche de la boucle, éclairé de la
+  couleur de sa piste. Un pad vide enregistre une couche (et démarre la boucle s'il n'y en a pas), appuyé à
+  nouveau il la garde ; un appui court sur une couche la coupe ou la rétablit (ou relance la lecture à l'arrêt),
+  maintenu 1,5 s il l'efface. Les pads en enregistrement clignotent en rouge (orange pendant le décompte).
+- Bank A stays the drums. / La banque A reste la batterie.
+
 ## alpha 0.05 — 2026-12-06
 
 - Loops free or in bars: choose the tempo (or tap it: Shift + Pad 8) and 1, 2, 4 or 8 bars; Rec gives a bar of

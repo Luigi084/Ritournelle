@@ -244,6 +244,21 @@ void Engine::takePeaks(float& left, float& right) {
     right = m_peakR.exchange(0.0f, std::memory_order_relaxed);
 }
 
+Looper::PadAction Engine::loopPadPress(int slot) {
+    const auto& list = sounds();
+    const Sound keys = m_sound >= 0 && m_sound < static_cast<int>(list.size()) ? list[m_sound] : Sound();
+    const Looper::PadAction a = m_looper.padPress(slot, keys);
+    applyLayers();
+    emit loopChanged();
+    return a;
+}
+
+Looper::PadAction Engine::loopPadRelease(int slot, int heldMs) {
+    const Looper::PadAction a = m_looper.padRelease(slot, heldMs);
+    if (a != Looper::PadAction::None) emit loopChanged();
+    return a;
+}
+
 void Engine::loopRemove(int layer) {
     m_looper.remove(layer);
     emit loopChanged();

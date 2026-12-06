@@ -85,6 +85,9 @@ public:
     void loopClear();
     void loopMute(int layer, bool muted);
     void loopRemove(int layer);
+    // Pads 9 to 16 (bank B): one pad per layer (see Looper::padPress).
+    Looper::PadAction loopPadPress(int slot);
+    Looper::PadAction loopPadRelease(int slot, int heldMs);
     // Free loops or bars (tempo, bars), and the metronome; kept between sessions (QSettings, group "loop").
     void setLoopGrid(const LoopGrid& grid);
     void setMetronome(bool on);

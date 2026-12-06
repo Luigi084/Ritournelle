@@ -229,6 +229,22 @@
 <context>
     <name>MainWindow</name>
     <message>
+        <source>Layer %1 muted</source>
+        <translation>Livello %1 muto</translation>
+    </message>
+    <message>
+        <source>Layer %1 heard</source>
+        <translation>Livello %1 udibile</translation>
+    </message>
+    <message>
+        <source>Layer %1 removed</source>
+        <translation>Livello %1 cancellato</translation>
+    </message>
+    <message>
+        <source>Loop</source>
+        <translation>Loop</translation>
+    </message>
+    <message>
         <source>Pad %1, velocity %2</source>
         <translation>Pad %1, velocity %2</translation>
     </message>
@@ -269,8 +285,8 @@
         <translation>Chiude la connessione alla tastiera e la cerca di nuovo.</translation>
     </message>
     <message>
-        <source>Main encoder: turn to change the sound, press for the next family. Pads: drums. Faders: volume, reverb, chorus, drums. Knobs 1 and 2: volume and pan of the keys. Loop: Shift + Pad 7 records, Shift + Pad 6 plays or stops, Shift + Pad 4 undoes. Notes repeating by themselves? The MiniLab's arpeggiator is on: Shift + Pad 1 turns it off.</source>
-        <translation>Encoder principale: ruotalo per cambiare suono, premilo per la famiglia successiva. Pad: batteria. Fader: volume, riverbero, chorus, batteria. Manopole 1 e 2: volume e pan della tastiera. Loop: Shift + Pad 7 registra, Shift + Pad 6 riproduce o ferma, Shift + Pad 4 annulla. Le note si ripetono da sole? L'arpeggiatore del MiniLab è attivo: Shift + Pad 1 lo spegne.</translation>
+        <source>Main encoder: turn to change the sound, press for the next family. Pads of bank A: drums. Faders: volume, reverb, chorus, drums. Knobs 1 and 2: volume and pan of the keys. Loop: Shift + Pad 7 records, Shift + Pad 6 plays or stops, Shift + Pad 4 undoes; pads of bank B (Shift + Pad 2): one pad per layer, press to record, mute or hear, hold to remove. Notes repeating by themselves? The MiniLab's arpeggiator is on: Shift + Pad 1 turns it off.</source>
+        <translation>Encoder principale: ruotalo per cambiare suono, premilo per la famiglia successiva. Pad del banco A: batteria. Fader: volume, riverbero, chorus, batteria. Manopole 1 e 2: volume e pan della tastiera. Loop: Shift + Pad 7 registra, Shift + Pad 6 riproduce o ferma, Shift + Pad 4 annulla; pad del banco B (Shift + Pad 2): un pad per livello, premi per registrare, silenziare o ascoltare, tieni premuto per cancellare. Le note si ripetono da sole? L'arpeggiatore del MiniLab è attivo: Shift + Pad 1 lo spegne.</translation>
     </message>
     <message>
         <source>&amp;File</source>
@@ -391,10 +407,6 @@
     <message>
         <source>No sound output</source>
         <translation>Nessuna uscita audio</translation>
-    </message>
-    <message>
-        <source>Loop</source>
-        <translation>Loop</translation>
     </message>
     <message>
         <source>Play</source>

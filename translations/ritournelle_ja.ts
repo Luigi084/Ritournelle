@@ -229,6 +229,22 @@
 <context>
     <name>MainWindow</name>
     <message>
+        <source>Layer %1 muted</source>
+        <translation>レイヤー %1 ミュート</translation>
+    </message>
+    <message>
+        <source>Layer %1 heard</source>
+        <translation>レイヤー %1 オン</translation>
+    </message>
+    <message>
+        <source>Layer %1 removed</source>
+        <translation>レイヤー %1 消去</translation>
+    </message>
+    <message>
+        <source>Loop</source>
+        <translation>ループ</translation>
+    </message>
+    <message>
         <source>Pad %1, velocity %2</source>
         <translation>パッド %1、ベロシティ %2</translation>
     </message>
@@ -269,8 +285,8 @@
         <translation>キーボードとの接続を閉じて、もう一度探します。</translation>
     </message>
     <message>
-        <source>Main encoder: turn to change the sound, press for the next family. Pads: drums. Faders: volume, reverb, chorus, drums. Knobs 1 and 2: volume and pan of the keys. Loop: Shift + Pad 7 records, Shift + Pad 6 plays or stops, Shift + Pad 4 undoes. Notes repeating by themselves? The MiniLab's arpeggiator is on: Shift + Pad 1 turns it off.</source>
-        <translation>メインエンコーダー：回すと音色を切り替え、押すと次のカテゴリーへ。パッド：ドラム。フェーダー：音量、リバーブ、コーラス、ドラム。ノブ 1 と 2：鍵盤の音量とパン。ループ：Shift + パッド 7 で録音、Shift + パッド 6 で再生／停止、Shift + パッド 4 で元に戻す。音が勝手に繰り返す？MiniLab のアルペジエーターがオンです：Shift + パッド 1 でオフにします。</translation>
+        <source>Main encoder: turn to change the sound, press for the next family. Pads of bank A: drums. Faders: volume, reverb, chorus, drums. Knobs 1 and 2: volume and pan of the keys. Loop: Shift + Pad 7 records, Shift + Pad 6 plays or stops, Shift + Pad 4 undoes; pads of bank B (Shift + Pad 2): one pad per layer, press to record, mute or hear, hold to remove. Notes repeating by themselves? The MiniLab's arpeggiator is on: Shift + Pad 1 turns it off.</source>
+        <translation>メインエンコーダー：回すと音色を切り替え、押すと次のカテゴリーへ。バンク A のパッド：ドラム。フェーダー：音量、リバーブ、コーラス、ドラム。ノブ 1 と 2：鍵盤の音量とパン。ループ：Shift + パッド 7 で録音、Shift + パッド 6 で再生／停止、Shift + パッド 4 で元に戻す。バンク B のパッド（Shift + パッド 2）：1 パッドに 1 レイヤー、押すと録音・ミュート・オン、長押しで消去。音が勝手に繰り返す？MiniLab のアルペジエーターがオンです：Shift + パッド 1 でオフにします。</translation>
     </message>
     <message>
         <source>&amp;File</source>
@@ -391,10 +407,6 @@
     <message>
         <source>No sound output</source>
         <translation>音声出力がありません</translation>
-    </message>
-    <message>
-        <source>Loop</source>
-        <translation>ループ</translation>
     </message>
     <message>
         <source>Play</source>

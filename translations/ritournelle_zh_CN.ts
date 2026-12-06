@@ -229,6 +229,22 @@
 <context>
     <name>MainWindow</name>
     <message>
+        <source>Layer %1 muted</source>
+        <translation>第 %1 层已静音</translation>
+    </message>
+    <message>
+        <source>Layer %1 heard</source>
+        <translation>第 %1 层已开启</translation>
+    </message>
+    <message>
+        <source>Layer %1 removed</source>
+        <translation>第 %1 层已删除</translation>
+    </message>
+    <message>
+        <source>Loop</source>
+        <translation>循环</translation>
+    </message>
+    <message>
         <source>Pad %1, velocity %2</source>
         <translation>打击垫 %1，力度 %2</translation>
     </message>
@@ -269,8 +285,8 @@
         <translation>关闭与键盘的连接并重新搜索。</translation>
     </message>
     <message>
-        <source>Main encoder: turn to change the sound, press for the next family. Pads: drums. Faders: volume, reverb, chorus, drums. Knobs 1 and 2: volume and pan of the keys. Loop: Shift + Pad 7 records, Shift + Pad 6 plays or stops, Shift + Pad 4 undoes. Notes repeating by themselves? The MiniLab's arpeggiator is on: Shift + Pad 1 turns it off.</source>
-        <translation>主编码器：旋转切换音色，按下跳到下一个类别。打击垫：鼓。推子：音量、混响、合唱、鼓。旋钮 1 和 2：键盘的音量和声像。循环：Shift + 打击垫 7 录制，Shift + 打击垫 6 播放或停止，Shift + 打击垫 4 撤销。音符自己重复？MiniLab 的琶音器已开启：Shift + 打击垫 1 可将其关闭。</translation>
+        <source>Main encoder: turn to change the sound, press for the next family. Pads of bank A: drums. Faders: volume, reverb, chorus, drums. Knobs 1 and 2: volume and pan of the keys. Loop: Shift + Pad 7 records, Shift + Pad 6 plays or stops, Shift + Pad 4 undoes; pads of bank B (Shift + Pad 2): one pad per layer, press to record, mute or hear, hold to remove. Notes repeating by themselves? The MiniLab's arpeggiator is on: Shift + Pad 1 turns it off.</source>
+        <translation>主编码器：旋转切换音色，按下跳到下一个类别。A 组打击垫：鼓。推子：音量、混响、合唱、鼓。旋钮 1 和 2：键盘的音量和声像。循环：Shift + 打击垫 7 录制，Shift + 打击垫 6 播放或停止，Shift + 打击垫 4 撤销；B 组打击垫（Shift + 打击垫 2）：每个打击垫一层，按下录制、静音或开启，按住删除。音符自己重复？MiniLab 的琶音器已开启：Shift + 打击垫 1 可将其关闭。</translation>
     </message>
     <message>
         <source>&amp;File</source>
@@ -391,10 +407,6 @@
     <message>
         <source>No sound output</source>
         <translation>没有声音输出</translation>
-    </message>
-    <message>
-        <source>Loop</source>
-        <translation>循环</translation>
     </message>
     <message>
         <source>Play</source>

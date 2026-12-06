@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #pragma once
+#include <QColor>
 #include <QMainWindow>
 #include <QPointer>
 #include <QString>
@@ -51,12 +52,18 @@ private:
     void showLoop();              // the state of the loop on the display, for a moment   // a level bar, then home again
     void showBriefly();           // the text just shown stays 2.5 s, then the display goes back home
     void lightPads();
+    QColor loopPadColor(int slot) const;   // pads 9-16: the layer's colour, dim if muted, blinking if recording
+    void updateLoopPads();                 // sends only what changed
     QString transportName(int button) const;
 
     rt::device::MiniLabDevice* m_device = nullptr;
     rt::audio::Engine* m_engine = nullptr;
     SoundPanel* m_sounds = nullptr;
     LoopPanel* m_loop = nullptr;
+    QTimer* m_blinkTimer = nullptr;
+    bool m_blink = false;
+    QColor m_loopPadSent[8];
+    qint64 m_loopPadDown[8] = {};          // when each pad 9-16 was pressed (ms)
     SurfaceView* m_surface = nullptr;
     Updater* m_updater = nullptr;
     QPointer<DiagnosticDialog> m_diagnostic;

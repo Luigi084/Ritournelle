@@ -43,12 +43,12 @@ void Looper::setGrid(const LoopGrid& grid) {
 
 double Looper::beatFrames() const { return m_rate * 60.0 / m_loopGrid.bpm; }
 
-int Looper::startGridLoop(const Sound& keysSound) {
+int Looper::startGridLoop(const Sound& keysSound, int channel) {
     m_loopGrid = m_grid;
     m_loopHasGrid = true;
     m_length = static_cast<uint32_t>(std::llround(beatFrames() * m_loopGrid.beatsPerBar * m_loopGrid.barCount));
     LoopLayer layer;
-    layer.channel = freeChannel();
+    layer.channel = channel > 0 ? channel : freeChannel();
     layer.sound = keysSound;
     m_layers.assign(1, layer);
     m_recLayer = 0;
@@ -86,6 +86,56 @@ bool Looper::remove(int layer) {
     }
     publish();
     return true;
+}
+
+Looper::PadAction Looper::padPress(int slot, const Sound& keysSound) {
+    if (slot < 0 || slot >= kMaxLayers) return PadAction::None;
+    const int channel = slot + 1;
+    const int idx = layerOnChannel(channel);
+    switch (m_state) {
+    case State::Empty:
+        record(keysSound, channel);
+        return m_state == State::Armed ? PadAction::Armed : PadAction::Recording;
+    case State::Armed:
+        record(keysSound, channel);   // a second press: not now
+        return PadAction::Cancelled;
+    case State::RecordingFirst:
+        closeFirstLoop();
+        return m_state == State::Playing ? PadAction::Closed : PadAction::None;
+    case State::Playing:
+    case State::Stopped:
+        break;
+    }
+    if (idx >= 0 && idx == m_recLayer) {
+        finishOverdub();
+        return layerOnChannel(channel) >= 0 ? PadAction::Kept : PadAction::Cancelled;
+    }
+    if (idx >= 0) {
+        m_padPending[slot] = true;   // mute, play or remove: on release
+        return PadAction::None;
+    }
+    if (m_recLayer >= 0) finishOverdub();   // one layer recorded at a time
+    record(keysSound, channel);
+    return layerOnChannel(channel) >= 0 ? PadAction::Recording : PadAction::None;
+}
+
+Looper::PadAction Looper::padRelease(int slot, int heldMs) {
+    if (slot < 0 || slot >= kMaxLayers || !m_padPending[slot]) return PadAction::None;
+    m_padPending[slot] = false;
+    const int idx = layerOnChannel(slot + 1);
+    if (idx < 0 || idx == m_recLayer) return PadAction::None;
+    if (heldMs >= kHoldToRemoveMs) {
+        remove(idx);
+        return PadAction::Removed;
+    }
+    if (m_state == State::Stopped) {
+        setMuted(idx, false);
+        play();
+        return PadAction::Started;
+    }
+    const bool mute = !m_layers[idx].muted;
+    setMuted(idx, mute);
+    return mute ? PadAction::Muted : PadAction::Unmuted;
 }
 
 double Looper::lengthSeconds() const { return m_rate ? static_cast<double>(m_length) / m_rate : 0.0; }
@@ -152,11 +202,19 @@ void Looper::publish() {
     m_hasPending.store(true, std::memory_order_release);
 }
 
-int Looper::record(const Sound& keysSound) {
+int Looper::layerOnChannel(int channel) const {
+    for (size_t i = 0; i < m_layers.size(); ++i)
+        if (m_layers[i].channel == channel) return static_cast<int>(i);
+    return -1;
+}
+
+int Looper::record(const Sound& keysSound, int channel) {
+    if (channel > 0 && (channel > kMaxLayers || layerOnChannel(channel) >= 0)) channel = -1;   // taken: any free one
     switch (m_state) {
     case State::Empty:
-        if (m_grid.bars) return startGridLoop(keysSound);
+        if (m_grid.bars) return startGridLoop(keysSound, channel);
         m_armedSound = keysSound;
+        m_armedChannel = channel;
         m_armedSustain = false;
         m_state = State::Armed;
         return -1;
@@ -180,7 +238,7 @@ int Looper::record(const Sound& keysSound) {
     }
     if (full()) return -1;
     LoopLayer layer;
-    layer.channel = freeChannel();
+    layer.channel = channel > 0 ? channel : freeChannel();
     layer.sound = keysSound;
     m_layers.push_back(layer);
     m_recLayer = static_cast<int>(m_layers.size()) - 1;
@@ -302,6 +360,7 @@ bool Looper::undo() {
 }
 
 void Looper::clear() {
+    m_padPending.fill(false);
     m_layers.clear();
     m_length = 0;
     m_loopHasGrid = false;
@@ -334,7 +393,7 @@ bool Looper::input(uint8_t status, uint8_t d1, uint8_t d2) {
         // The first note starts the first recording: the loop begins on it.
         m_firstStart = audibleFrame();
         LoopLayer layer;
-        layer.channel = freeChannel();
+        layer.channel = m_armedChannel > 0 ? m_armedChannel : freeChannel();
         layer.sound = m_armedSound;
         m_layers.assign(1, layer);
         m_recLayer = 0;
