@@ -293,6 +293,10 @@
         <translation>Procurar &amp;atualizações...</translation>
     </message>
     <message>
+        <source>Ritournelle &amp;website (downloads)</source>
+        <translation>&amp;Site do Ritournelle (downloads)</translation>
+    </message>
+    <message>
         <source>Check for updates at start-up</source>
         <translation>Procurar atualizações ao iniciar</translation>
     </message>
@@ -367,6 +371,10 @@
     <message>
         <source>About Ritournelle</source>
         <translation>Sobre o Ritournelle</translation>
+    </message>
+    <message>
+        <source>&lt;p&gt;By %1. Download page: %2&lt;/p&gt;</source>
+        <translation>&lt;p&gt;Por %1. Página de download: %2&lt;/p&gt;</translation>
     </message>
     <message>
         <source>&lt;p&gt;Free software for the Arturia MiniLab 3: sounds, looper and recording.&lt;/p&gt;&lt;p&gt;Licence: GNU GPL version 3 or later. Source code and downloads: %1&lt;/p&gt;&lt;p&gt;Uses Qt (LGPL), FluidSynth (LGPL), labsupport by Simon Peter (BSD-2-Clause), RtMidi by Gary P. Scavone (MIT-like licence), miniaudio by David Reid (public domain), and the GeneralUser GS sounds by S. Christian Collins. MiniLab is a trademark of Arturia; Ritournelle is not affiliated with Arturia.&lt;/p&gt;</source>

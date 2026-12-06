@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.25)
-project(Ritournelle VERSION 0.0.3 LANGUAGES C CXX)
+project(Ritournelle VERSION 0.0.4 LANGUAGES C CXX)
 # Label shown to the user (title, About, installer, file names). Raise both lines for each release.
-set(RITOURNELLE_VERSION_LABEL "alpha 0.03")
+set(RITOURNELLE_VERSION_LABEL "alpha 0.04")
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -182,7 +182,7 @@ if(APPLE)
         MACOSX_BUNDLE_SHORT_VERSION_STRING ${PROJECT_VERSION}
         MACOSX_BUNDLE_BUNDLE_VERSION ${PROJECT_VERSION}
         MACOSX_BUNDLE_INFO_STRING "Ritournelle ${RITOURNELLE_VERSION_LABEL}"
-        MACOSX_BUNDLE_COPYRIGHT "GPL-3.0-or-later - Luigi Laplace and contributors")
+        MACOSX_BUNDLE_COPYRIGHT "Copyright (c) 2026 Luigi LAPLACE and contributors - GPL-3.0-or-later")
 endif()
 target_link_libraries(ritournelle PRIVATE rt_core rt_device rt_audio Qt6::Widgets Qt6::Network)
 

@@ -86,6 +86,7 @@ private:
     QAction* m_checkUpdates = nullptr;
     QAction* m_autoUpdates = nullptr;
     QAction* m_translate = nullptr;
+    QAction* m_site = nullptr;
     QAction* m_report = nullptr;
     QAction* m_about = nullptr;
 };

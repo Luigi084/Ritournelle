@@ -3,6 +3,13 @@
 Each section `## <label> — <date>` becomes the text of the GitHub release and of the "Update available"
 window. / Chaque section devient le texte de la version sur GitHub et de la fenêtre « Mise à jour disponible ».
 
+## alpha 0.04 — 2026-12-06
+
+- Download page for everyone: https://ritournelle.arden-hifi.fr/ (README, Help menu, About, installer).
+  / Page de téléchargement pour tous : https://ritournelle.arden-hifi.fr/ (README, menu Aide, À propos, installateur).
+- Author credited: Luigi LAPLACE (About, Windows file properties, installer, macOS application).
+  / Auteur crédité : Luigi LAPLACE (À propos, propriétés du fichier Windows, installateur, application macOS).
+
 ## alpha 0.03 — 2026-12-06
 
 The loop. / La boucle.

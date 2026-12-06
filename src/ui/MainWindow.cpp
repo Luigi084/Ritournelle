@@ -49,6 +49,7 @@ QColor padColor(int pad) {
 }
 
 const char* kIssues = "https://github.com/Luigi084/Ritournelle/issues";
+const char* kSite = "https://ritournelle.arden-hifi.fr/";   // the download page for everyone
 const char* kTranslating = "https://github.com/Luigi084/Ritournelle/blob/main/docs/TRANSLATING.md";
 
 } // namespace
@@ -294,6 +295,7 @@ void MainWindow::buildMenus() {
     m_autoUpdates->setChecked(Updater::autoCheckEnabled());
     connect(m_autoUpdates, &QAction::toggled, this, [](bool on) { Updater::setAutoCheckEnabled(on); });
     m_helpMenu->addSeparator();
+    m_site = m_helpMenu->addAction(QString(), this, [] { QDesktopServices::openUrl(QUrl(QString::fromLatin1(kSite))); });
     m_report = m_helpMenu->addAction(QString(), this, [] { QDesktopServices::openUrl(QUrl(QString::fromLatin1(kIssues))); });
     m_about = m_helpMenu->addAction(QString(), this, &MainWindow::about);
     m_about->setMenuRole(QAction::AboutRole);
@@ -328,6 +330,7 @@ void MainWindow::retranslate() {
     m_translate->setText(tr("Help translate Ritournelle..."));
     m_helpMenu->setTitle(tr("&Help"));
     m_checkUpdates->setText(tr("Check for &updates..."));
+    m_site->setText(tr("Ritournelle &website (downloads)"));
     m_autoUpdates->setText(tr("Check for updates at start-up"));
     m_report->setText(tr("&Report a problem..."));
     m_about->setText(tr("&About Ritournelle"));
@@ -452,6 +455,8 @@ void MainWindow::about() {
     box.setIconPixmap(QIcon(QStringLiteral(":/images/ritournelle.png")).pixmap(96, 96));
     box.setTextFormat(Qt::RichText);
     box.setText(QStringLiteral("<h3>Ritournelle %1</h3>").arg(QStringLiteral(RITOURNELLE_VERSION_LABEL)) +
+                tr("<p>By %1. Download page: %2</p>")
+                    .arg(QStringLiteral("Luigi LAPLACE"), QStringLiteral("<a href=\"%1\">%1</a>").arg(QString::fromLatin1(kSite))) +
                 tr("<p>Free software for the Arturia MiniLab 3: sounds, looper and recording.</p>"
                    "<p>Licence: GNU GPL version 3 or later. Source code and downloads: %1</p>"
                    "<p>Uses Qt (LGPL), FluidSynth (LGPL), labsupport by Simon Peter (BSD-2-Clause), RtMidi by Gary P. Scavone "

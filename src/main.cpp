@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Ritournelle: free software for the Arturia MiniLab 3. Copyright (c) 2026 Luigi Laplace and contributors.
+// Ritournelle: free software for the Arturia MiniLab 3. Copyright (c) 2026 Luigi LAPLACE and contributors.
 #include <QApplication>
 #include <QDir>
 #include <QElapsedTimer>

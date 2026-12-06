@@ -5,6 +5,8 @@
 **Free software for the Arturia MiniLab 3: play, loop and record — on Windows, Linux and macOS.**
 *[Version française plus bas](#français).*
 
+**Download for Windows, Linux and macOS: <https://ritournelle.arden-hifi.fr/>** — by **Luigi LAPLACE**.
+
 Ritournelle wants to use **100 % of the MiniLab 3**: choose sounds from the keyboard itself, play them, loop
 them, record in high quality (up to 24 bit / 192 kHz, FLAC and Ogg Opus), with the best free sound libraries.
 A kind of GarageBand made for a 25-key keyboard, open to everyone.
@@ -36,7 +38,8 @@ Ritournelle tells you when the keyboard is in another mode.
 
 ## Download
 
-[Latest release](https://github.com/Luigi084/Ritournelle/releases/latest):
+The simplest: **<https://ritournelle.arden-hifi.fr/>**. Or the
+[latest release on GitHub](https://github.com/Luigi084/Ritournelle/releases/latest):
 
 - **Windows 10/11 (64-bit)**: `Ritournelle-Setup-….exe`
 - **Linux** (distributions of 2024 and later, x86_64): `Ritournelle-…-x86_64.AppImage` — make it executable, then run it
@@ -76,6 +79,8 @@ MiniLab and Arturia are trademarks of Arturia; Ritournelle is not affiliated wit
 
 **Logiciel libre pour l'Arturia MiniLab 3 : jouer, boucler, enregistrer — sous Windows, Linux et macOS.**
 
+**Téléchargement pour Windows, Linux et macOS : <https://ritournelle.arden-hifi.fr/>** — par **Luigi LAPLACE**.
+
 Ritournelle veut exploiter **100 % du MiniLab 3** : choisir les sons depuis le clavier lui-même, les jouer, les
 boucler, enregistrer en haute qualité (jusqu'à 24 bits / 192 kHz, FLAC et Ogg Opus), avec les meilleures banques
 de sons libres. Une sorte de GarageBand pensé pour un clavier 25 touches, ouvert à tous.
@@ -96,7 +101,8 @@ sortie son et de la latence, banques SFZ.
 **Le MiniLab 3 doit être en mode DAW** : appuyez sur **Shift + Pad 3** jusqu'à ce que l'écran affiche **DAW**
 (l'ordinateur ne peut pas changer le mode lui-même). Ritournelle vous prévient si ce n'est pas le cas.
 
-**Téléchargement** : [dernière version](https://github.com/Luigi084/Ritournelle/releases/latest) — installateur
+**Téléchargement** : <https://ritournelle.arden-hifi.fr/>, ou la
+[dernière version sur GitHub](https://github.com/Luigi084/Ritournelle/releases/latest) — installateur
 Windows, AppImage Linux, image disque macOS universelle (non notarisée : première ouverture par *Réglages Système >
 Confidentialité et sécurité > Ouvrir quand même*).
 
