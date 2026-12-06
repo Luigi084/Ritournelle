@@ -50,8 +50,8 @@ no programming needed.
 
 ## Build from source
 
-- **Linux (Fedora)**: `sudo dnf install cmake ninja-build gcc-c++ qt6-qtbase-devel alsa-lib-devel pulseaudio-libs-devel fluidsynth-devel pkgconf python3` then `./build_linux.sh`
-- **Linux (Ubuntu/Debian)**: `sudo apt install cmake ninja-build g++ qt6-base-dev libasound2-dev libpulse-dev libfluidsynth-dev pkg-config python3` then `./build_linux.sh`
+- **Linux (Fedora)**: `sudo dnf install cmake ninja-build gcc-c++ qt6-qtbase-devel alsa-lib-devel fluidsynth-devel pkgconf python3` then `./build_linux.sh`
+- **Linux (Ubuntu/Debian)**: `sudo apt install cmake ninja-build g++ qt6-base-dev libasound2-dev libfluidsynth-dev pkg-config python3` then `./build_linux.sh`
 - **macOS**: vcpkg, then `VCPKG_ROOT=~/vcpkg ./build_macos.sh`
 - **Windows**: Visual Studio 2022 and vcpkg, then `build_windows.bat`
 

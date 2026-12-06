@@ -222,8 +222,8 @@
         <translation>О программе Ritournelle</translation>
     </message>
     <message>
-        <source>&lt;p&gt;Free software for the Arturia MiniLab 3: sounds, looper and recording.&lt;/p&gt;&lt;p&gt;Licence: GNU GPL version 3 or later. Source code and downloads: %1&lt;/p&gt;&lt;p&gt;Uses Qt (LGPL), FluidSynth (LGPL), labsupport by Simon Peter (BSD-2-Clause), RtMidi and RtAudio by Gary P. Scavone (MIT-like licence), and the GeneralUser GS sounds by S. Christian Collins. MiniLab is a trademark of Arturia; Ritournelle is not affiliated with Arturia.&lt;/p&gt;</source>
-        <translation>&lt;p&gt;Свободная программа для Arturia MiniLab 3: звуки, лупер и запись.&lt;/p&gt;&lt;p&gt;Лицензия: GNU GPL версии 3 или более поздней. Исходный код и загрузки: %1&lt;/p&gt;&lt;p&gt;Использует Qt (LGPL), FluidSynth (LGPL), labsupport Саймона Питера (BSD-2-Clause), RtMidi и RtAudio Гэри П. Скавоне (лицензия типа MIT), а также звуки GeneralUser GS С. Кристиана Коллинза. MiniLab — товарный знак Arturia; Ritournelle не связан с Arturia.&lt;/p&gt;</translation>
+        <source>&lt;p&gt;Free software for the Arturia MiniLab 3: sounds, looper and recording.&lt;/p&gt;&lt;p&gt;Licence: GNU GPL version 3 or later. Source code and downloads: %1&lt;/p&gt;&lt;p&gt;Uses Qt (LGPL), FluidSynth (LGPL), labsupport by Simon Peter (BSD-2-Clause), RtMidi by Gary P. Scavone (MIT-like licence), miniaudio by David Reid (public domain), and the GeneralUser GS sounds by S. Christian Collins. MiniLab is a trademark of Arturia; Ritournelle is not affiliated with Arturia.&lt;/p&gt;</source>
+        <translation>&lt;p&gt;Свободная программа для Arturia MiniLab 3: звуки, лупер и запись.&lt;/p&gt;&lt;p&gt;Лицензия: GNU GPL версии 3 или более поздней. Исходный код и загрузки: %1&lt;/p&gt;&lt;p&gt;Использует Qt (LGPL), FluidSynth (LGPL), labsupport Саймона Питера (BSD-2-Clause), RtMidi Гэри П. Скавоне (лицензия типа MIT), miniaudio Дэвида Рида (общественное достояние), а также звуки GeneralUser GS С. Кристиана Коллинза. MiniLab — товарный знак Arturia; Ritournelle не связан с Arturia.&lt;/p&gt;</translation>
     </message>
     <message>
         <source>Close</source>

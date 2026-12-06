@@ -222,8 +222,8 @@
         <translation>关于 Ritournelle</translation>
     </message>
     <message>
-        <source>&lt;p&gt;Free software for the Arturia MiniLab 3: sounds, looper and recording.&lt;/p&gt;&lt;p&gt;Licence: GNU GPL version 3 or later. Source code and downloads: %1&lt;/p&gt;&lt;p&gt;Uses Qt (LGPL), FluidSynth (LGPL), labsupport by Simon Peter (BSD-2-Clause), RtMidi and RtAudio by Gary P. Scavone (MIT-like licence), and the GeneralUser GS sounds by S. Christian Collins. MiniLab is a trademark of Arturia; Ritournelle is not affiliated with Arturia.&lt;/p&gt;</source>
-        <translation>&lt;p&gt;适用于 Arturia MiniLab 3 的自由软件：音色、循环器和录音。&lt;/p&gt;&lt;p&gt;许可证：GNU GPL 第 3 版或更高版本。源代码和下载：%1&lt;/p&gt;&lt;p&gt;使用 Qt（LGPL）、FluidSynth（LGPL）、Simon Peter 的 labsupport（BSD-2-Clause）、Gary P. Scavone 的 RtMidi 和 RtAudio（类 MIT 许可证），以及 S. Christian Collins 的 GeneralUser GS 音色。MiniLab 是 Arturia 的商标；Ritournelle 与 Arturia 无关联。&lt;/p&gt;</translation>
+        <source>&lt;p&gt;Free software for the Arturia MiniLab 3: sounds, looper and recording.&lt;/p&gt;&lt;p&gt;Licence: GNU GPL version 3 or later. Source code and downloads: %1&lt;/p&gt;&lt;p&gt;Uses Qt (LGPL), FluidSynth (LGPL), labsupport by Simon Peter (BSD-2-Clause), RtMidi by Gary P. Scavone (MIT-like licence), miniaudio by David Reid (public domain), and the GeneralUser GS sounds by S. Christian Collins. MiniLab is a trademark of Arturia; Ritournelle is not affiliated with Arturia.&lt;/p&gt;</source>
+        <translation>&lt;p&gt;适用于 Arturia MiniLab 3 的自由软件：音色、循环器和录音。&lt;/p&gt;&lt;p&gt;许可证：GNU GPL 第 3 版或更高版本。源代码和下载：%1&lt;/p&gt;&lt;p&gt;使用 Qt（LGPL）、FluidSynth（LGPL）、Simon Peter 的 labsupport（BSD-2-Clause）、Gary P. Scavone 的 RtMidi（类 MIT 许可证）、David Reid 的 miniaudio（公有领域），以及 S. Christian Collins 的 GeneralUser GS 音色。MiniLab 是 Arturia 的商标；Ritournelle 与 Arturia 无关联。&lt;/p&gt;</translation>
     </message>
     <message>
         <source>Close</source>

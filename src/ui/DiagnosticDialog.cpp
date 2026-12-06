@@ -15,6 +15,7 @@
 #include <QPushButton>
 #include <QStandardPaths>
 #include <QSysInfo>
+#include <QTimer>
 #include <QVBoxLayout>
 
 #include "Dialogs.h"
@@ -63,7 +64,23 @@ DiagnosticDialog::DiagnosticDialog(rt::device::MiniLabDevice* device, QWidget* p
         connect(m_device, &rt::device::MiniLabDevice::identityReceived, this, &DiagnosticDialog::refreshHeader);
         connect(m_device, &rt::device::MiniLabDevice::wrongModeChanged, this, &DiagnosticDialog::refreshHeader);
     }
+    auto* audio = new QTimer(this);
+    audio->setInterval(1000);
+    connect(audio, &QTimer::timeout, this, [this] {
+        if (!m_audioInfo) return;
+        m_audioLine = m_audioInfo();
+        refreshHeader();
+        // Also in the list, once a second, to be read next to the notes played.
+        if (!m_pause->isChecked()) note(m_audioLine);
+    });
+    audio->start();
     retranslate();
+}
+
+void DiagnosticDialog::setAudioInfo(std::function<QString()> info) {
+    m_audioInfo = std::move(info);
+    if (m_audioInfo) m_audioLine = m_audioInfo();
+    refreshHeader();
 }
 
 void DiagnosticDialog::changeEvent(QEvent* e) {
@@ -90,6 +107,7 @@ QString DiagnosticDialog::header() const {
              .arg(QStringLiteral(RITOURNELLE_VERSION_LABEL), QStringLiteral(RITOURNELLE_VERSION_STRING),
                   QSysInfo::prettyProductName(), QSysInfo::currentCpuArchitecture());
     h += QStringLiteral("MIDI: %1\n").arg(rt::device::MiniLabDevice::compiledBackends().join(QStringLiteral(", ")));
+    if (!m_audioLine.isEmpty()) h += m_audioLine + QLatin1Char('\n');
     if (m_device && m_device->isConnected()) {
         h += QStringLiteral("Device: %1, in \"%2\", out \"%3\"%4\n")
                  .arg(m_device->modelName(), m_device->inputPortName(),

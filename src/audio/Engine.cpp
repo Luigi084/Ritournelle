@@ -96,6 +96,21 @@ QString Engine::apiName() const { return m_output ? QString::fromStdString(m_out
 unsigned Engine::sampleRate() const { return m_output && m_output->isOpen() ? m_output->sampleRate() : 0; }
 double Engine::latencyMs() const { return m_output ? m_output->latencyMs() : 0.0; }
 
+QString Engine::audioReport() {
+    if (!m_output || !m_output->isOpen()) return QStringLiteral("Audio: not running (%1)").arg(m_detail.isEmpty() ? QStringLiteral("-") : m_detail);
+    const AudioOutput::Stats st = m_output->stats();
+    m_output->resetStats();
+    return QStringLiteral("Audio: %1, \"%2\", %3 Hz, latency %4 ms; %5 buffers (last %6 frames), longest render %7 ms, "
+                          "longest gap %8 ms")
+        .arg(apiName(), deviceName())
+        .arg(m_output->sampleRate())
+        .arg(m_output->latencyMs(), 0, 'f', 1)
+        .arg(st.buffers)
+        .arg(st.lastFrames)
+        .arg(st.maxRenderMs, 0, 'f', 2)
+        .arg(st.maxGapMs, 0, 'f', 1);
+}
+
 void Engine::setState(State s, const QString& detail) {
     if (s == m_state && detail == m_detail) return;   // the same failure again at each retry: said once
     m_detail = detail;

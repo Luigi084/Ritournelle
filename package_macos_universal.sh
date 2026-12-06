@@ -73,7 +73,14 @@ hdiutil create -volname "Ritournelle $VERSION" -srcfolder "$STAGE" -ov -format U
 info "Autotest depuis l'image montée"
 MNT="$W/mnt"
 mkdir -p "$MNT"
-hdiutil attach "$DMG" -nobrowse -readonly -mountpoint "$MNT" >/dev/null || err "Image disque illisible."
+# hdiutil échoue parfois sur les machines de GitHub (« Resource temporarily unavailable ») : jusqu'à 5 essais.
+attached=0
+for i in 1 2 3 4 5; do
+    if hdiutil attach "$DMG" -nobrowse -readonly -mountpoint "$MNT" >/dev/null; then attached=1; break; fi
+    info "hdiutil attach : essai $i échoué, nouvel essai dans 10 s"
+    sleep 10
+done
+[[ $attached -eq 1 ]] || err "Image disque illisible."
 set +e
 selftest "" "$MNT/Ritournelle.app" "$W/selftest-dmg.txt"
 code=$?

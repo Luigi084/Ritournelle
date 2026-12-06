@@ -1,4 +1,0 @@
-RtAudio 6.0.1 by Gary P. Scavone (MIT-like licence, see LICENSE)
-https://github.com/thestk/rtaudio
-Tag 6.0.1, commit b4f04903312e0e0efffbe77655172e0f060dc085
-Files copied unchanged: RtAudio.cpp, RtAudio.h, LICENSE.

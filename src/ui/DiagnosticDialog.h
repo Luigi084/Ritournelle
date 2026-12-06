@@ -2,6 +2,7 @@
 #pragma once
 #include <QByteArray>
 #include <QDialog>
+#include <functional>
 
 class QLabel;
 class QPlainTextEdit;
@@ -18,6 +19,8 @@ public:
 
     void log(bool incoming, const QByteArray& bytes, const QString& meaning);
     void note(const QString& text);   // a line of its own (connection, problem...)
+    // A line about the sound output, asked again every second and shown in the header.
+    void setAudioInfo(std::function<QString()> info);
 
 protected:
     void changeEvent(QEvent* e) override;
@@ -29,6 +32,8 @@ private:
     QString header() const;
 
     rt::device::MiniLabDevice* m_device;
+    std::function<QString()> m_audioInfo;
+    QString m_audioLine;
     QLabel* m_info = nullptr;
     QPlainTextEdit* m_text = nullptr;
     QPushButton* m_pause = nullptr;

@@ -18,6 +18,8 @@ First sounds. / Premiers sons.
 - Sound panel in the window: every sound by family, drum kit, levels, state of the sound output; the choices
   are kept for the next session. / Panneau des sons : tous les sons par famille, kit de batterie, niveaux, état
   de la sortie son ; les choix sont gardés pour la prochaine fois.
+- MIDI diagnostic window: a line per second on the sound output (system, latency, rendering times).
+  / Diagnostic MIDI : une ligne par seconde sur la sortie son (système, latence, temps de calcul).
 - The keyboard: pad bank (A/B) and User program recognised, firmware version in the right order (1.1.1.78).
   / Le clavier : banque de pads (A/B) et programme User reconnus, version du firmware dans le bon ordre.
 

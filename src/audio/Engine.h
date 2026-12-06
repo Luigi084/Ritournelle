@@ -47,6 +47,9 @@ public:
     QString apiName() const;
     unsigned sampleRate() const;
     double latencyMs() const;
+    // One line on the running output for the diagnostic (English): system, device, rate, buffers, and what
+    // the audio thread measured since the last call (longest render, longest gap between two buffers).
+    QString audioReport();
 
     // Where Ritournelle looks for its sound bank, in order (environment RITOURNELLE_SOUNDS first).
     static QStringList bankCandidates();

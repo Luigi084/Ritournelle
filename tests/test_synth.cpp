@@ -97,7 +97,8 @@ static void rendering(const char* bank) {
 
     std::vector<float> buf(4800 * 2);
     synth.render(buf.data(), 4800);
-    CHECK(peak(buf) == 0.0);                       // nothing played yet: silence
+    CHECK(peak(buf) < 1e-4);                       // nothing played yet: silence (FluidSynth 2.3's reverb adds
+                                                   // a tiny offset against denormals, far below hearing)
 
     synth.select(0, synth.sounds().front());
     synth.noteOn(0, 60, 100);

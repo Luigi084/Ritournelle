@@ -5,6 +5,7 @@
 #include <QActionGroup>
 #include <QApplication>
 #include <QDesktopServices>
+#include <QElapsedTimer>
 #include <QEvent>
 #include <QFrame>
 #include <QHBoxLayout>
@@ -179,7 +180,12 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     });
     connect(m_device, &MiniLabDevice::noteChanged, this, [this](int note, int velocity, int channel) {
         if (channel == 10) return;   // pads outside the 16 known (decoded as padChanged)
+        QElapsedTimer t;
+        t.start();
         m_engine->keyNote(note, velocity);
+        // A note handed to the synthesizer takes microseconds: more is worth a line in the diagnostic.
+        if (m_diagnostic && t.nsecsElapsed() > 2000000)
+            m_diagnostic->note(QStringLiteral("Synthesizer slow to take note %1: %2 ms").arg(note).arg(t.nsecsElapsed() / 1e6, 0, 'f', 1));
         m_surface->setNote(note, velocity);
     });
     connect(m_device, &MiniLabDevice::pitchBendChanged, this, [this](int value) {
@@ -390,6 +396,7 @@ void MainWindow::openDiagnostic() {
     if (!m_diagnostic) {
         m_diagnostic = new DiagnosticDialog(m_device, this);
         m_diagnostic->setAttribute(Qt::WA_DeleteOnClose);
+        m_diagnostic->setAudioInfo([this] { return m_engine ? m_engine->audioReport() : QString(); });
     }
     m_diagnostic->show();
     m_diagnostic->raise();
@@ -404,8 +411,9 @@ void MainWindow::about() {
     box.setText(QStringLiteral("<h3>Ritournelle %1</h3>").arg(QStringLiteral(RITOURNELLE_VERSION_LABEL)) +
                 tr("<p>Free software for the Arturia MiniLab 3: sounds, looper and recording.</p>"
                    "<p>Licence: GNU GPL version 3 or later. Source code and downloads: %1</p>"
-                   "<p>Uses Qt (LGPL), FluidSynth (LGPL), labsupport by Simon Peter (BSD-2-Clause), RtMidi and RtAudio by "
-                   "Gary P. Scavone (MIT-like licence), and the GeneralUser GS sounds by S. Christian Collins. "
+                   "<p>Uses Qt (LGPL), FluidSynth (LGPL), labsupport by Simon Peter (BSD-2-Clause), RtMidi by Gary P. Scavone "
+                   "(MIT-like licence), miniaudio by David Reid (public domain), and the GeneralUser GS sounds by "
+                   "S. Christian Collins. "
                    "MiniLab is a trademark of Arturia; Ritournelle is not affiliated with Arturia.</p>")
                     .arg(QStringLiteral("<a href=\"%1\">%1</a>").arg(QString::fromLatin1(rt::core::kWebsite))));
     QPushButton* close = box.addButton(tr("Close"), QMessageBox::AcceptRole);

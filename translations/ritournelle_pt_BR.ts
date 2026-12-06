@@ -222,8 +222,8 @@
         <translation>Sobre o Ritournelle</translation>
     </message>
     <message>
-        <source>&lt;p&gt;Free software for the Arturia MiniLab 3: sounds, looper and recording.&lt;/p&gt;&lt;p&gt;Licence: GNU GPL version 3 or later. Source code and downloads: %1&lt;/p&gt;&lt;p&gt;Uses Qt (LGPL), FluidSynth (LGPL), labsupport by Simon Peter (BSD-2-Clause), RtMidi and RtAudio by Gary P. Scavone (MIT-like licence), and the GeneralUser GS sounds by S. Christian Collins. MiniLab is a trademark of Arturia; Ritournelle is not affiliated with Arturia.&lt;/p&gt;</source>
-        <translation>&lt;p&gt;Software livre para o Arturia MiniLab 3: sons, looper e gravação.&lt;/p&gt;&lt;p&gt;Licença: GNU GPL versão 3 ou posterior. Código-fonte e downloads: %1&lt;/p&gt;&lt;p&gt;Usa Qt (LGPL), FluidSynth (LGPL), labsupport de Simon Peter (BSD-2-Clause), RtMidi e RtAudio de Gary P. Scavone (licença do tipo MIT) e os sons GeneralUser GS de S. Christian Collins. MiniLab é uma marca da Arturia; o Ritournelle não é afiliado à Arturia.&lt;/p&gt;</translation>
+        <source>&lt;p&gt;Free software for the Arturia MiniLab 3: sounds, looper and recording.&lt;/p&gt;&lt;p&gt;Licence: GNU GPL version 3 or later. Source code and downloads: %1&lt;/p&gt;&lt;p&gt;Uses Qt (LGPL), FluidSynth (LGPL), labsupport by Simon Peter (BSD-2-Clause), RtMidi by Gary P. Scavone (MIT-like licence), miniaudio by David Reid (public domain), and the GeneralUser GS sounds by S. Christian Collins. MiniLab is a trademark of Arturia; Ritournelle is not affiliated with Arturia.&lt;/p&gt;</source>
+        <translation>&lt;p&gt;Software livre para o Arturia MiniLab 3: sons, looper e gravação.&lt;/p&gt;&lt;p&gt;Licença: GNU GPL versão 3 ou posterior. Código-fonte e downloads: %1&lt;/p&gt;&lt;p&gt;Usa Qt (LGPL), FluidSynth (LGPL), labsupport de Simon Peter (BSD-2-Clause), RtMidi de Gary P. Scavone (licença do tipo MIT), miniaudio de David Reid (domínio público) e os sons GeneralUser GS de S. Christian Collins. MiniLab é uma marca da Arturia; o Ritournelle não é afiliado à Arturia.&lt;/p&gt;</translation>
     </message>
     <message>
         <source>Close</source>

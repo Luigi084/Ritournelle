@@ -14,11 +14,11 @@ info() { echo "[INFO] $*"; }
 
 suggest_packages() {
     if command -v dnf >/dev/null 2>&1; then
-        echo "  sudo dnf install cmake ninja-build gcc-c++ qt6-qtbase-devel alsa-lib-devel pulseaudio-libs-devel fluidsynth-devel pkgconf python3"
+        echo "  sudo dnf install cmake ninja-build gcc-c++ qt6-qtbase-devel alsa-lib-devel fluidsynth-devel pkgconf python3"
     elif command -v apt-get >/dev/null 2>&1; then
-        echo "  sudo apt install cmake ninja-build g++ qt6-base-dev libasound2-dev libpulse-dev libfluidsynth-dev pkg-config libxkbcommon-dev libgl1-mesa-dev python3"
+        echo "  sudo apt install cmake ninja-build g++ qt6-base-dev libasound2-dev libfluidsynth-dev pkg-config libxkbcommon-dev libgl1-mesa-dev python3"
     else
-        echo "  Install CMake, Ninja, a C++20 compiler, Qt 6 (Widgets, Network), ALSA, PulseAudio and FluidSynth (development packages)."
+        echo "  Install CMake, Ninja, a C++20 compiler, Qt 6 (Widgets, Network), ALSA and FluidSynth (development packages)."
     fi
 }
 
@@ -29,7 +29,7 @@ if command -v ninja >/dev/null 2>&1; then GENERATOR=(-G Ninja); fi
 
 info "Configuration ($BUILD_TYPE) in $BUILD_DIR"
 if ! cmake -S . -B "$BUILD_DIR" "${GENERATOR[@]}" -DCMAKE_BUILD_TYPE="$BUILD_TYPE"; then
-    echo "[ERROR] Configuration failed: Qt 6, ALSA, PulseAudio or FluidSynth missing? Packages to install:"
+    echo "[ERROR] Configuration failed: Qt 6, ALSA or FluidSynth missing? Packages to install:"
     suggest_packages
     exit 1
 fi

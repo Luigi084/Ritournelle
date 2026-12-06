@@ -28,7 +28,8 @@ src/
   audio/     Le son
     Sounds         liste des sons d'une banque, familles General MIDI, notes de batterie des pads (C++ pur, testé)
     Synth          FluidSynth : charge une banque .sf2, joue, rend des échantillons (C++ pur, testé sans carte son)
-    AudioOutput    RtAudio : sortie par défaut du système, flux stéréo flottant (C++ pur)
+    AudioOutput    miniaudio : sortie par défaut du système (la suit si elle change), flux stéréo flottant,
+                   mesures du fil audio pour le diagnostic (C++ pur)
     Engine         QObject : l'instrument (son du clavier, kit des pads, niveaux, reprise si la sortie disparaît)
   core/      Sans interface (Qt Core)
     UpdateInfo     lecture de l'API GitHub « releases/latest », comparaison des versions (repris de VLCAD)
@@ -40,17 +41,22 @@ src/
 third_party/
   labsupport     protocole du MiniLab 3 et des KeyLab (BSD-2-Clause), inchangé
   rtmidi         RtMidi 6.0.0 (ALSA, CoreMIDI, Windows MM), inchangé
-  rtaudio        RtAudio 6.0.1 (WASAPI, Core Audio, PulseAudio / PipeWire, ALSA), inchangé
+  miniaudio      miniaudio 0.11.26 (WASAPI, DirectSound, Core Audio, PulseAudio / PipeWire, ALSA), inchangé
   generaluser-gs licence de la banque GeneralUser GS (la banque est téléchargée par CMake, SHA-256 vérifié)
 ```
 
 **Fils d'exécution.** RtMidi livre les messages sur son propre fil ; `MiniLabDevice::onMidi` les copie et les
 passe au fil de l'interface (`QMetaObject::invokeMethod`, connexion différée). Tout le reste se passe sur le fil
-de l'interface. Le son a son propre fil temps réel (RtAudio) qui ne fait que `Synth::render` : les événements
+de l'interface. Le son a son propre fil temps réel (miniaudio) qui ne fait que `Synth::render` : les événements
 (notes, contrôleurs, choix de son) partent du fil de l'interface vers FluidSynth, dont l'API est protégée pour
 être appelée de plusieurs fils (`synth.threadsafe-api`). Le fil audio ne voit le synthétiseur que par un pointeur
 atomique, mis à nul avant chaque ouverture de la sortie : le synthétiseur peut être refait (autre fréquence
 d'échantillonnage) sans risque.
+
+**Pourquoi miniaudio et pas RtAudio** : le premier essai sous Windows avec RtAudio 6.0.1 (WASAPI) donnait un son
+haché (notes reprises toutes les ~0,5 s, accords égrenés) alors que le synthétiseur seul, testé en temps réel,
+était correct. miniaudio a une couche WASAPI éprouvée, suit le changement de sortie par défaut, et sous Linux
+charge PulseAudio / ALSA à l'exécution (aucun paquet de développement, AppImage plus simple).
 
 **Pourquoi RtMidi et labsupport dans le dépôt** (et pas via vcpkg / paquets) : mêmes versions partout, aucune
 différence de noms de ports entre distributions, compilation universelle macOS sans souci, et labsupport n'est
@@ -60,7 +66,7 @@ pas empaqueté.
 
 1. **alpha 0.01 — fondations** (fait) : détection, vue en direct, écran et pads, diagnostic MIDI, 9 langues,
    CI 3 plateformes, mises à jour.
-2. **alpha 0.02 — premiers sons** (fait) : RtAudio sur la sortie par défaut, FluidSynth + GeneralUser GS,
+2. **alpha 0.02 — premiers sons** (fait) : miniaudio sur la sortie par défaut, FluidSynth + GeneralUser GS,
    choix du son avec l'encodeur principal et affichage sur l'écran du MiniLab, pads = batterie, faders = niveaux.
    **Suite du son** : choix de la sortie et de la latence (menu), lecteur SFZ avec
    [sfizz](https://github.com/sfztools/sfizz) (BSD-2).

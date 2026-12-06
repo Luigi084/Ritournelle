@@ -19,7 +19,7 @@ endif()
 
 # For a build without any MIDI or audio system (continuous integration of the layers below the interface only).
 option(RITOURNELLE_DUMMY_MIDI "Build RtMidi without any MIDI system (tests only)" OFF)
-option(RITOURNELLE_DUMMY_AUDIO "Build RtAudio without any audio system (tests only)" OFF)
+option(RITOURNELLE_DUMMY_AUDIO "Add miniaudio's silent \"null\" output (tests only)" OFF)
 # The sound bank GeneralUser GS is downloaded when the project is configured (see below).
 option(RITOURNELLE_DOWNLOAD_SOUNDS "Download the GeneralUser GS sound bank (32 MB) when configuring" ON)
 
@@ -52,33 +52,20 @@ else()
     target_link_libraries(rtmidi PUBLIC ALSA::ALSA Threads::Threads)
 endif()
 
-# RtAudio 6.0.1 (MIT-like): the sound output on Windows (WASAPI), macOS (Core Audio) and Linux (PulseAudio,
-# which PipeWire provides too, and ALSA).
-add_library(rtaudio STATIC third_party/rtaudio/RtAudio.cpp third_party/rtaudio/RtAudio.h)
-target_include_directories(rtaudio PUBLIC third_party/rtaudio)
-target_link_libraries(rtaudio PUBLIC Threads::Threads)
+# miniaudio 0.11.26 (public domain / MIT-0): the sound output. WASAPI then DirectSound on Windows, Core Audio on
+# macOS, PulseAudio (PipeWire too) then ALSA on Linux, those libraries being loaded at run time.
+add_library(miniaudio STATIC third_party/miniaudio/miniaudio.c third_party/miniaudio/miniaudio.h)
+target_include_directories(miniaudio PUBLIC third_party/miniaudio)
+set_target_properties(miniaudio PROPERTIES C_STANDARD 99 POSITION_INDEPENDENT_CODE ON)
 if(RITOURNELLE_DUMMY_AUDIO)
-    # No audio system defined: RtAudio builds its "dummy" one by itself.
-elseif(WIN32)
-    target_compile_definitions(rtaudio PUBLIC __WINDOWS_WASAPI__)
-    target_link_libraries(rtaudio PUBLIC ksuser mfplat mfuuid wmcodecdspuuid ole32 winmm)
-elseif(APPLE)
-    target_compile_definitions(rtaudio PUBLIC __MACOSX_CORE__)
-    target_link_libraries(rtaudio PUBLIC "-framework CoreAudio" "-framework CoreFoundation")
-else()
-    find_package(ALSA REQUIRED)
-    target_compile_definitions(rtaudio PUBLIC __LINUX_ALSA__)
-    target_link_libraries(rtaudio PUBLIC ALSA::ALSA)
-    find_package(PkgConfig QUIET)
-    if(PkgConfig_FOUND)
-        pkg_check_modules(PULSE_SIMPLE IMPORTED_TARGET libpulse libpulse-simple)
-    endif()
-    if(PULSE_SIMPLE_FOUND)
-        target_compile_definitions(rtaudio PUBLIC __LINUX_PULSE__)
-        target_link_libraries(rtaudio PUBLIC PkgConfig::PULSE_SIMPLE)
-    else()
-        message(WARNING "libpulse-simple not found: sound through ALSA only (install pulseaudio-libs-devel or libpulse-dev)")
-    endif()
+    target_compile_definitions(miniaudio PRIVATE MA_ENABLE_NULL)
+endif()
+if(APPLE)
+    # Frameworks linked here rather than loaded at run time (the application bundle is then complete).
+    target_compile_definitions(miniaudio PRIVATE MA_NO_RUNTIME_LINKING)
+    target_link_libraries(miniaudio PUBLIC "-framework CoreFoundation" "-framework CoreAudio" "-framework AudioToolbox")
+elseif(UNIX)
+    target_link_libraries(miniaudio PUBLIC Threads::Threads ${CMAKE_DL_LIBS} m)
 endif()
 
 # FluidSynth (LGPL-2.1-or-later): the synthesizer. Windows and macOS: the CMake package of vcpkg. Linux: pkg-config
@@ -156,7 +143,7 @@ add_library(rt_audio_core STATIC
     src/audio/Sounds.cpp src/audio/Sounds.h
     src/audio/AudioOutput.cpp src/audio/AudioOutput.h)
 target_include_directories(rt_audio_core PUBLIC src)
-target_link_libraries(rt_audio_core PUBLIC rtaudio ${RITOURNELLE_FLUIDSYNTH})
+target_link_libraries(rt_audio_core PUBLIC miniaudio ${RITOURNELLE_FLUIDSYNTH})
 
 # --- The instrument seen by the application (Qt Core) ---
 add_library(rt_audio STATIC src/audio/Engine.cpp src/audio/Engine.h)
