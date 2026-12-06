@@ -4,6 +4,7 @@
 #include <string>
 #include <vector>
 
+#include "audio/MidiTarget.h"
 #include "audio/Sounds.h"
 
 struct _fluid_hashtable_t;
@@ -16,11 +17,11 @@ namespace rt::audio {
 //
 // Every method may be called from any thread: FluidSynth serialises the calls itself (its
 // "synth.threadsafe-api" setting, on by default). render() is meant for the audio thread.
-class Synth {
+class Synth : public MidiTarget {
 public:
     // Sample rate of the sound card the synth will feed.
     explicit Synth(double sampleRate);
-    ~Synth();
+    ~Synth() override;
     Synth(const Synth&) = delete;
     Synth& operator=(const Synth&) = delete;
 
@@ -43,11 +44,14 @@ public:
     void channelPressure(int channel, int value);
     void allNotesOff();                             // every channel: notes released, sustain lifted
     void allSoundsOff();                            // every channel: silence at once
+    // MidiTarget, for the looper (audio thread): a channel message, and one channel's notes released.
+    void send(uint8_t status, uint8_t d1, uint8_t d2) override;
+    void channelOff(int channel) override;
     void setGain(float gain);                       // master volume, 0..1, applied smoothly in render()
 
     // Interleaved stereo float, frames * 2 values, never past full scale (softLimit). Silence until a bank
     // is loaded.
-    void render(float* interleaved, unsigned frames);
+    void render(float* interleaved, unsigned frames) override;
     // Leaves samples up to 0.8 untouched and bends louder ones smoothly towards 1.0 instead of clipping.
     static void softLimit(float* samples, size_t count);
 

@@ -62,6 +62,129 @@
         <source>OK</source>
         <translation>OK</translation>
     </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Annuler</translation>
+    </message>
+</context>
+<context>
+    <name>LoopPanel</name>
+    <message>
+        <source>Loop</source>
+        <translation>Boucle</translation>
+    </message>
+    <message>
+        <source>Rec</source>
+        <translation>Rec</translation>
+    </message>
+    <message>
+        <source>Record a loop, then a new layer over it (R; on the MiniLab: Shift + Pad 7)</source>
+        <translation>Enregistrer une boucle, puis une nouvelle couche par-dessus (R ; sur le MiniLab : Shift + Pad 7)</translation>
+    </message>
+    <message>
+        <source>Play or stop the loop (Space; on the MiniLab: Shift + Pad 6)</source>
+        <translation>Lire ou arrêter la boucle (Espace ; sur le MiniLab : Shift + Pad 6)</translation>
+    </message>
+    <message>
+        <source>Undo</source>
+        <translation>Annuler</translation>
+    </message>
+    <message>
+        <source>Remove the layer being recorded, or the last one (Ctrl+Z; on the MiniLab: Shift + Pad 4)</source>
+        <translation>Retirer la couche en cours d'enregistrement, ou la dernière (Ctrl+Z ; sur le MiniLab : Shift + Pad 4)</translation>
+    </message>
+    <message>
+        <source>Clear...</source>
+        <translation>Effacer...</translation>
+    </message>
+    <message>
+        <source>Remove the whole loop</source>
+        <translation>Effacer toute la boucle</translation>
+    </message>
+    <message>
+        <source>Layers heard:</source>
+        <translation>Couches entendues :</translation>
+    </message>
+    <message>
+        <source>Place in the loop</source>
+        <translation>Position dans la boucle</translation>
+    </message>
+    <message>
+        <source>Drums</source>
+        <translation>Batterie</translation>
+    </message>
+    <message>
+        <source>%1 + drums</source>
+        <translation>%1 + batterie</translation>
+    </message>
+    <message>
+        <source>(empty)</source>
+        <translation>(vide)</translation>
+    </message>
+    <message>
+        <source>No loop</source>
+        <translation>Pas de boucle</translation>
+    </message>
+    <message>
+        <source>Play to record</source>
+        <translation>Jouez pour enregistrer</translation>
+    </message>
+    <message>
+        <source>Recording</source>
+        <translation>Enregistrement</translation>
+    </message>
+    <message>
+        <source>Recording layer %1</source>
+        <translation>Enregistre couche %1</translation>
+    </message>
+    <message>
+        <source>Playing, layers: %1</source>
+        <translation>Lecture, couches : %1</translation>
+    </message>
+    <message>
+        <source>Stopped, layers: %1</source>
+        <translation>Arrêt, couches : %1</translation>
+    </message>
+    <message>
+        <source>Remove the whole loop and all its layers?</source>
+        <translation>Effacer toute la boucle et toutes ses couches ?</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Effacer</translation>
+    </message>
+    <message>
+        <source>Stop</source>
+        <translation>Arrêter</translation>
+    </message>
+    <message>
+        <source>Play</source>
+        <translation>Lire</translation>
+    </message>
+    <message>
+        <source>Press Rec (Shift + Pad 7 on the MiniLab) to record a loop.</source>
+        <translation>Appuyez sur Rec (Shift + Pad 7 sur le MiniLab) pour enregistrer une boucle.</translation>
+    </message>
+    <message>
+        <source>Ready: the recording starts with the first note you play.</source>
+        <translation>Prêt : l'enregistrement démarre avec la première note jouée.</translation>
+    </message>
+    <message>
+        <source>Recording the loop: %1 s. Press Rec or Play at the end of the phrase to close the loop.</source>
+        <translation>Enregistrement de la boucle : %1 s. Appuyez sur Rec ou Lire à la fin de la phrase pour fermer la boucle.</translation>
+    </message>
+    <message>
+        <source>Recording layer %1 over the loop (%2 s). Press Rec to keep it, Undo to drop it.</source>
+        <translation>Enregistrement de la couche %1 sur la boucle (%2 s). Rec pour la garder, Annuler pour l'abandonner.</translation>
+    </message>
+    <message>
+        <source>Playing: loop of %1 s, layers: %2. Press Rec to add a layer.</source>
+        <translation>Lecture : boucle de %1 s, couches : %2. Rec pour ajouter une couche.</translation>
+    </message>
+    <message>
+        <source>Stopped: loop of %1 s, layers: %2. Press Play to hear it again.</source>
+        <translation>Arrêt : boucle de %1 s, couches : %2. Lire pour la réentendre.</translation>
+    </message>
 </context>
 <context>
     <name>MainWindow</name>
@@ -102,8 +225,8 @@
         <translation>Ferme la connexion au clavier et le recherche à nouveau.</translation>
     </message>
     <message>
-        <source>Main encoder: turn to change the sound, press for the next family. Pads: drums. Faders: volume, reverb, chorus, drums. Knobs 1 and 2: volume and pan of the keys. Looper and recording come in the next versions.</source>
-        <translation>Encodeur principal : tourner pour changer de son, appuyer pour la famille suivante. Pads : batterie. Faders : volume, réverbération, chorus, batterie. Encodeurs 1 et 2 : volume et panoramique du clavier. Le looper et l'enregistrement arrivent dans les prochaines versions.</translation>
+        <source>Main encoder: turn to change the sound, press for the next family. Pads: drums. Faders: volume, reverb, chorus, drums. Knobs 1 and 2: volume and pan of the keys. Loop: Shift + Pad 7 records, Shift + Pad 6 plays or stops, Shift + Pad 4 undoes. Notes repeating by themselves? The MiniLab's arpeggiator is on: Shift + Pad 1 turns it off.</source>
+        <translation>Encodeur principal : tourner pour changer de son, appuyer pour la famille suivante. Pads : batterie. Faders : volume, réverbération, chorus, batterie. Encodeurs 1 et 2 : volume et panoramique du clavier. Boucle : Shift + Pad 7 enregistre, Shift + Pad 6 lit ou arrête, Shift + Pad 4 annule. Des notes se répètent toutes seules ? L'arpégiateur du MiniLab est allumé : Shift + Pad 1 l'éteint.</translation>
     </message>
     <message>
         <source>&amp;File</source>
@@ -124,6 +247,30 @@
     <message>
         <source>MIDI &amp;diagnostic...</source>
         <translation>&amp;Diagnostic MIDI...</translation>
+    </message>
+    <message>
+        <source>L&amp;oop</source>
+        <translation>B&amp;oucle</translation>
+    </message>
+    <message>
+        <source>&amp;Record (loop, then a new layer)</source>
+        <translation>&amp;Enregistrer (boucle, puis nouvelle couche)</translation>
+    </message>
+    <message>
+        <source>&amp;Undo the last layer</source>
+        <translation>&amp;Annuler la dernière couche</translation>
+    </message>
+    <message>
+        <source>&amp;Clear the loop...</source>
+        <translation>E&amp;ffacer la boucle...</translation>
+    </message>
+    <message>
+        <source>&amp;Stop the loop</source>
+        <translation>&amp;Arrêter la boucle</translation>
+    </message>
+    <message>
+        <source>&amp;Play the loop</source>
+        <translation>&amp;Lire la boucle</translation>
     </message>
     <message>
         <source>&amp;Language</source>
@@ -198,6 +345,10 @@
         <translation>Pas de sortie son</translation>
     </message>
     <message>
+        <source>Loop</source>
+        <translation>Boucle</translation>
+    </message>
+    <message>
         <source>Play</source>
         <translation>Lecture</translation>
     </message>
@@ -208,10 +359,6 @@
     <message>
         <source>Record</source>
         <translation>Enregistrer</translation>
-    </message>
-    <message>
-        <source>Loop</source>
-        <translation>Boucle</translation>
     </message>
     <message>
         <source>Tap tempo</source>

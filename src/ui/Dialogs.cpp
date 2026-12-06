@@ -22,3 +22,14 @@ void Dialogs::information(QWidget* parent, const QString& title, const QString& 
 void Dialogs::warning(QWidget* parent, const QString& title, const QString& text) {
     show(parent, QMessageBox::Warning, title, text, tr("OK"));
 }
+
+bool Dialogs::confirm(QWidget* parent, const QString& title, const QString& text, const QString& yes) {
+    QMessageBox box(QMessageBox::Question, title, text, QMessageBox::NoButton, parent);
+    box.setTextFormat(Qt::PlainText);
+    QPushButton* y = box.addButton(yes, QMessageBox::AcceptRole);
+    QPushButton* n = box.addButton(tr("Cancel"), QMessageBox::RejectRole);
+    box.setDefaultButton(n);
+    box.setEscapeButton(n);
+    box.exec();
+    return box.clickedButton() == y;
+}

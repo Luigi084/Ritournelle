@@ -62,6 +62,129 @@
         <source>OK</source>
         <translation>OK</translation>
     </message>
+    <message>
+        <source>Cancel</source>
+        <translation>キャンセル</translation>
+    </message>
+</context>
+<context>
+    <name>LoopPanel</name>
+    <message>
+        <source>Loop</source>
+        <translation>ループ</translation>
+    </message>
+    <message>
+        <source>Rec</source>
+        <translation>録音</translation>
+    </message>
+    <message>
+        <source>Record a loop, then a new layer over it (R; on the MiniLab: Shift + Pad 7)</source>
+        <translation>ループを録音し、その上に新しいレイヤーを重ねる（R、MiniLab では Shift + パッド 7）</translation>
+    </message>
+    <message>
+        <source>Play or stop the loop (Space; on the MiniLab: Shift + Pad 6)</source>
+        <translation>ループを再生または停止（スペース、MiniLab では Shift + パッド 6）</translation>
+    </message>
+    <message>
+        <source>Undo</source>
+        <translation>元に戻す</translation>
+    </message>
+    <message>
+        <source>Remove the layer being recorded, or the last one (Ctrl+Z; on the MiniLab: Shift + Pad 4)</source>
+        <translation>録音中のレイヤー、または最後のレイヤーを削除（Ctrl+Z、MiniLab では Shift + パッド 4）</translation>
+    </message>
+    <message>
+        <source>Clear...</source>
+        <translation>消去...</translation>
+    </message>
+    <message>
+        <source>Remove the whole loop</source>
+        <translation>ループ全体を消去</translation>
+    </message>
+    <message>
+        <source>Layers heard:</source>
+        <translation>再生するレイヤー：</translation>
+    </message>
+    <message>
+        <source>Place in the loop</source>
+        <translation>ループ内の位置</translation>
+    </message>
+    <message>
+        <source>Drums</source>
+        <translation>ドラム</translation>
+    </message>
+    <message>
+        <source>%1 + drums</source>
+        <translation>%1 + ドラム</translation>
+    </message>
+    <message>
+        <source>(empty)</source>
+        <translation>（空）</translation>
+    </message>
+    <message>
+        <source>No loop</source>
+        <translation>ループなし</translation>
+    </message>
+    <message>
+        <source>Play to record</source>
+        <translation>演奏で録音開始</translation>
+    </message>
+    <message>
+        <source>Recording</source>
+        <translation>録音中</translation>
+    </message>
+    <message>
+        <source>Recording layer %1</source>
+        <translation>レイヤー %1 を録音中</translation>
+    </message>
+    <message>
+        <source>Playing, layers: %1</source>
+        <translation>再生中、レイヤー：%1</translation>
+    </message>
+    <message>
+        <source>Stopped, layers: %1</source>
+        <translation>停止中、レイヤー：%1</translation>
+    </message>
+    <message>
+        <source>Remove the whole loop and all its layers?</source>
+        <translation>ループ全体とすべてのレイヤーを消去しますか？</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>消去</translation>
+    </message>
+    <message>
+        <source>Stop</source>
+        <translation>停止</translation>
+    </message>
+    <message>
+        <source>Play</source>
+        <translation>再生</translation>
+    </message>
+    <message>
+        <source>Press Rec (Shift + Pad 7 on the MiniLab) to record a loop.</source>
+        <translation>録音（MiniLab では Shift + パッド 7）を押してループを録音します。</translation>
+    </message>
+    <message>
+        <source>Ready: the recording starts with the first note you play.</source>
+        <translation>準備完了：最初の音を弾くと録音が始まります。</translation>
+    </message>
+    <message>
+        <source>Recording the loop: %1 s. Press Rec or Play at the end of the phrase to close the loop.</source>
+        <translation>ループを録音中：%1 秒。フレーズの終わりで録音または再生を押すとループが閉じます。</translation>
+    </message>
+    <message>
+        <source>Recording layer %1 over the loop (%2 s). Press Rec to keep it, Undo to drop it.</source>
+        <translation>ループの上にレイヤー %1 を録音中（%2 秒）。録音で確定、元に戻すで破棄します。</translation>
+    </message>
+    <message>
+        <source>Playing: loop of %1 s, layers: %2. Press Rec to add a layer.</source>
+        <translation>再生中：ループ %1 秒、レイヤー：%2。録音を押すとレイヤーを追加します。</translation>
+    </message>
+    <message>
+        <source>Stopped: loop of %1 s, layers: %2. Press Play to hear it again.</source>
+        <translation>停止中：ループ %1 秒、レイヤー：%2。再生を押すともう一度聴けます。</translation>
+    </message>
 </context>
 <context>
     <name>MainWindow</name>
@@ -102,8 +225,8 @@
         <translation>キーボードとの接続を閉じて、もう一度探します。</translation>
     </message>
     <message>
-        <source>Main encoder: turn to change the sound, press for the next family. Pads: drums. Faders: volume, reverb, chorus, drums. Knobs 1 and 2: volume and pan of the keys. Looper and recording come in the next versions.</source>
-        <translation>メインエンコーダー：回すと音色を切り替え、押すと次のカテゴリーへ。パッド：ドラム。フェーダー：音量、リバーブ、コーラス、ドラム。ノブ 1 と 2：鍵盤の音量とパン。ルーパーと録音は今後のバージョンで追加されます。</translation>
+        <source>Main encoder: turn to change the sound, press for the next family. Pads: drums. Faders: volume, reverb, chorus, drums. Knobs 1 and 2: volume and pan of the keys. Loop: Shift + Pad 7 records, Shift + Pad 6 plays or stops, Shift + Pad 4 undoes. Notes repeating by themselves? The MiniLab's arpeggiator is on: Shift + Pad 1 turns it off.</source>
+        <translation>メインエンコーダー：回すと音色を切り替え、押すと次のカテゴリーへ。パッド：ドラム。フェーダー：音量、リバーブ、コーラス、ドラム。ノブ 1 と 2：鍵盤の音量とパン。ループ：Shift + パッド 7 で録音、Shift + パッド 6 で再生／停止、Shift + パッド 4 で元に戻す。音が勝手に繰り返す？MiniLab のアルペジエーターがオンです：Shift + パッド 1 でオフにします。</translation>
     </message>
     <message>
         <source>&amp;File</source>
@@ -124,6 +247,30 @@
     <message>
         <source>MIDI &amp;diagnostic...</source>
         <translation>MIDI 診断(&amp;D)...</translation>
+    </message>
+    <message>
+        <source>L&amp;oop</source>
+        <translation>ループ(&amp;O)</translation>
+    </message>
+    <message>
+        <source>&amp;Record (loop, then a new layer)</source>
+        <translation>録音(&amp;R)（ループ、次に新しいレイヤー）</translation>
+    </message>
+    <message>
+        <source>&amp;Undo the last layer</source>
+        <translation>最後のレイヤーを元に戻す(&amp;U)</translation>
+    </message>
+    <message>
+        <source>&amp;Clear the loop...</source>
+        <translation>ループを消去(&amp;C)...</translation>
+    </message>
+    <message>
+        <source>&amp;Stop the loop</source>
+        <translation>ループを停止(&amp;S)</translation>
+    </message>
+    <message>
+        <source>&amp;Play the loop</source>
+        <translation>ループを再生(&amp;P)</translation>
     </message>
     <message>
         <source>&amp;Language</source>
@@ -198,6 +345,10 @@
         <translation>音声出力がありません</translation>
     </message>
     <message>
+        <source>Loop</source>
+        <translation>ループ</translation>
+    </message>
+    <message>
         <source>Play</source>
         <translation>再生</translation>
     </message>
@@ -208,10 +359,6 @@
     <message>
         <source>Record</source>
         <translation>録音</translation>
-    </message>
-    <message>
-        <source>Loop</source>
-        <translation>ループ</translation>
     </message>
     <message>
         <source>Tap tempo</source>

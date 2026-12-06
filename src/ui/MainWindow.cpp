@@ -20,6 +20,7 @@
 #include <QVBoxLayout>
 
 #include "DiagnosticDialog.h"
+#include "LoopPanel.h"
 #include "SoundPanel.h"
 #include "SurfaceView.h"
 #include "Translation.h"
@@ -92,6 +93,8 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
 
     m_sounds = new SoundPanel(m_engine);
     lay->addWidget(m_sounds, 0);
+    m_loop = new LoopPanel(m_engine);
+    lay->addWidget(m_loop, 0);
 
     m_surface = new SurfaceView;
     lay->addWidget(m_surface, 1);
@@ -171,12 +174,20 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
         m_surface->setEncoderPressed(down);
         if (down) m_engine->nextCategory();
     });
+    // Shift + Pads 4 to 8: Loop (undo), Stop, Play, Rec, Tap.
     connect(m_device, &MiniLabDevice::buttonChanged, this, [this](int button, bool down) {
         if (!down) return;
-        const QString name = transportName(button);
-        m_surface->setTransport(name);
-        sendDisplay(QStringLiteral("Ritournelle"), name);
-        showBriefly();
+        m_surface->setTransport(transportName(button));
+        switch (button) {
+        case CS_BTN_RECORD: m_engine->loopRecord(); break;
+        case CS_BTN_PLAY: m_engine->loopTogglePlay(); break;
+        case CS_BTN_STOP: m_engine->loopStop(); break;
+        case CS_BTN_LOOP: m_engine->loopUndo(); break;
+        default:
+            sendDisplay(QStringLiteral("Ritournelle"), transportName(button));
+            showBriefly();
+            break;
+        }
     });
     connect(m_device, &MiniLabDevice::noteChanged, this, [this](int note, int velocity, int channel) {
         if (channel == 10) return;   // pads outside the 16 known (decoded as padChanged)
@@ -201,6 +212,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     // Sounds -> display of the MiniLab: the sound chosen stays shown (it is the home screen).
     connect(m_engine, &Engine::soundChanged, this, [this] { showHome(); });
     connect(m_engine, &Engine::stateChanged, this, [this] { showHome(); });
+    connect(m_engine, &Engine::loopChanged, this, &MainWindow::showLoop);
     connect(m_device, &MiniLabDevice::midiLogged, this, [this](bool in, const QByteArray& bytes, const QString& meaning) {
         if (m_diagnostic) m_diagnostic->log(in, bytes, meaning);
     });
@@ -217,6 +229,8 @@ MainWindow::~MainWindow() {
     // Then the sound stops before the widgets that show it go.
     m_engine->disconnect(this);
     m_engine->disconnect(m_sounds);
+    delete m_loop;          // its timer reads the loop
+    m_loop = nullptr;
     delete m_engine;
     m_engine = nullptr;
 }
@@ -239,6 +253,17 @@ void MainWindow::buildMenus() {
     m_reconnectAction = m_keyboardMenu->addAction(QString(), m_device, &MiniLabDevice::rescan);
     m_diagnosticAction = m_keyboardMenu->addAction(QString(), this, &MainWindow::openDiagnostic);
     m_diagnosticAction->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_D));
+
+    // Loop: the same as its panel and the MiniLab's Shift + Pads, with keys of the computer.
+    m_loopMenu = menuBar()->addMenu(QString());
+    m_loopRecord = m_loopMenu->addAction(QString(), m_engine, &Engine::loopRecord);
+    m_loopRecord->setShortcut(QKeySequence(Qt::Key_R));
+    m_loopPlay = m_loopMenu->addAction(QString(), m_engine, &Engine::loopTogglePlay);
+    m_loopPlay->setShortcut(QKeySequence(Qt::Key_Space));
+    m_loopUndo = m_loopMenu->addAction(QString(), m_engine, &Engine::loopUndo);
+    m_loopUndo->setShortcut(QKeySequence::Undo);
+    m_loopMenu->addSeparator();
+    m_loopClear = m_loopMenu->addAction(QString(), this, [this] { m_loop->askClear(); });
 
     // Language: "Automatic" (the system's) then every language in its own name.
     m_languageMenu = menuBar()->addMenu(QString());
@@ -286,12 +311,18 @@ void MainWindow::retranslate() {
     m_reconnect->setToolTip(tr("Closes the connection to the keyboard and searches for it again."));
     m_hint->setText(tr("Main encoder: turn to change the sound, press for the next family. Pads: drums. "
                        "Faders: volume, reverb, chorus, drums. Knobs 1 and 2: volume and pan of the keys. "
-                       "Looper and recording come in the next versions."));
+                       "Loop: Shift + Pad 7 records, Shift + Pad 6 plays or stops, Shift + Pad 4 undoes. "
+                       "Notes repeating by themselves? The MiniLab's arpeggiator is on: Shift + Pad 1 turns it off."));
     m_fileMenu->setTitle(tr("&File"));
     m_quit->setText(tr("&Quit"));
     m_keyboardMenu->setTitle(tr("&Keyboard"));
     m_reconnectAction->setText(tr("&Reconnect"));
     m_diagnosticAction->setText(tr("MIDI &diagnostic..."));
+    m_loopMenu->setTitle(tr("L&oop"));
+    m_loopRecord->setText(tr("&Record (loop, then a new layer)"));
+    m_loopUndo->setText(tr("&Undo the last layer"));
+    m_loopClear->setText(tr("&Clear the loop..."));
+    m_loopPlay->setText(m_engine->looper().state() == rt::audio::Looper::State::Playing ? tr("&Stop the loop") : tr("&Play the loop"));
     m_languageMenu->setTitle(tr("&Language"));
     m_systemLanguage->setText(tr("Automatic (language of the system)"));
     m_translate->setText(tr("Help translate Ritournelle..."));
@@ -359,6 +390,18 @@ void MainWindow::showHome() {
     sendDisplay(QStringLiteral("Ritournelle"), m_engine->state() == Engine::State::Ready || m_engine->state() == Engine::State::Off
                                                    ? oled(QT_TR_NOOP("Ready to play"))
                                                    : oled(QT_TR_NOOP("No sound output")));
+}
+
+void MainWindow::showLoop() {
+    const auto& lp = m_engine->looper();
+    using State = rt::audio::Looper::State;
+    // While recording, the state stays on the display; otherwise it is shown for a moment.
+    const bool recording = lp.state() == State::Armed || lp.state() == State::RecordingFirst || lp.overdubbing();
+    sendDisplay(oled(QT_TR_NOOP("Loop")), LoopPanel::stateLine(lp, true));
+    if (recording) m_home->stop();
+    else showBriefly();
+    const bool playing = lp.state() == State::Playing;
+    m_loopPlay->setText(playing ? tr("&Stop the loop") : tr("&Play the loop"));
 }
 
 void MainWindow::showValue(bool fader, int value, const QString& line1) {

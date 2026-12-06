@@ -62,6 +62,129 @@
         <source>OK</source>
         <translation>OK</translation>
     </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Отмена</translation>
+    </message>
+</context>
+<context>
+    <name>LoopPanel</name>
+    <message>
+        <source>Loop</source>
+        <translation>Луп</translation>
+    </message>
+    <message>
+        <source>Rec</source>
+        <translation>Rec</translation>
+    </message>
+    <message>
+        <source>Record a loop, then a new layer over it (R; on the MiniLab: Shift + Pad 7)</source>
+        <translation>Записать луп, затем новый слой поверх (R; на MiniLab: Shift + пэд 7)</translation>
+    </message>
+    <message>
+        <source>Play or stop the loop (Space; on the MiniLab: Shift + Pad 6)</source>
+        <translation>Воспроизвести или остановить луп (Пробел; на MiniLab: Shift + пэд 6)</translation>
+    </message>
+    <message>
+        <source>Undo</source>
+        <translation>Отменить</translation>
+    </message>
+    <message>
+        <source>Remove the layer being recorded, or the last one (Ctrl+Z; on the MiniLab: Shift + Pad 4)</source>
+        <translation>Удалить записываемый слой или последний (Ctrl+Z; на MiniLab: Shift + пэд 4)</translation>
+    </message>
+    <message>
+        <source>Clear...</source>
+        <translation>Очистить...</translation>
+    </message>
+    <message>
+        <source>Remove the whole loop</source>
+        <translation>Удалить весь луп</translation>
+    </message>
+    <message>
+        <source>Layers heard:</source>
+        <translation>Звучащие слои:</translation>
+    </message>
+    <message>
+        <source>Place in the loop</source>
+        <translation>Позиция в лупе</translation>
+    </message>
+    <message>
+        <source>Drums</source>
+        <translation>Ударные</translation>
+    </message>
+    <message>
+        <source>%1 + drums</source>
+        <translation>%1 + ударные</translation>
+    </message>
+    <message>
+        <source>(empty)</source>
+        <translation>(пусто)</translation>
+    </message>
+    <message>
+        <source>No loop</source>
+        <translation>Нет лупа</translation>
+    </message>
+    <message>
+        <source>Play to record</source>
+        <translation>Играйте для записи</translation>
+    </message>
+    <message>
+        <source>Recording</source>
+        <translation>Запись</translation>
+    </message>
+    <message>
+        <source>Recording layer %1</source>
+        <translation>Запись слоя %1</translation>
+    </message>
+    <message>
+        <source>Playing, layers: %1</source>
+        <translation>Воспроизведение, слоёв: %1</translation>
+    </message>
+    <message>
+        <source>Stopped, layers: %1</source>
+        <translation>Стоп, слоёв: %1</translation>
+    </message>
+    <message>
+        <source>Remove the whole loop and all its layers?</source>
+        <translation>Удалить весь луп и все его слои?</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Удалить</translation>
+    </message>
+    <message>
+        <source>Stop</source>
+        <translation>Стоп</translation>
+    </message>
+    <message>
+        <source>Play</source>
+        <translation>Играть</translation>
+    </message>
+    <message>
+        <source>Press Rec (Shift + Pad 7 on the MiniLab) to record a loop.</source>
+        <translation>Нажмите Rec (Shift + пэд 7 на MiniLab), чтобы записать луп.</translation>
+    </message>
+    <message>
+        <source>Ready: the recording starts with the first note you play.</source>
+        <translation>Готово: запись начнётся с первой сыгранной ноты.</translation>
+    </message>
+    <message>
+        <source>Recording the loop: %1 s. Press Rec or Play at the end of the phrase to close the loop.</source>
+        <translation>Запись лупа: %1 с. Нажмите Rec или «Играть» в конце фразы, чтобы замкнуть луп.</translation>
+    </message>
+    <message>
+        <source>Recording layer %1 over the loop (%2 s). Press Rec to keep it, Undo to drop it.</source>
+        <translation>Запись слоя %1 поверх лупа (%2 с). Rec — сохранить, «Отменить» — отбросить.</translation>
+    </message>
+    <message>
+        <source>Playing: loop of %1 s, layers: %2. Press Rec to add a layer.</source>
+        <translation>Воспроизведение: луп %1 с, слоёв: %2. Нажмите Rec, чтобы добавить слой.</translation>
+    </message>
+    <message>
+        <source>Stopped: loop of %1 s, layers: %2. Press Play to hear it again.</source>
+        <translation>Стоп: луп %1 с, слоёв: %2. Нажмите «Играть», чтобы снова его услышать.</translation>
+    </message>
 </context>
 <context>
     <name>MainWindow</name>
@@ -102,8 +225,8 @@
         <translation>Закрывает соединение с клавиатурой и ищет её заново.</translation>
     </message>
     <message>
-        <source>Main encoder: turn to change the sound, press for the next family. Pads: drums. Faders: volume, reverb, chorus, drums. Knobs 1 and 2: volume and pan of the keys. Looper and recording come in the next versions.</source>
-        <translation>Главный энкодер: поверните, чтобы сменить звук, нажмите — следующее семейство. Пэды: ударные. Фейдеры: громкость, реверберация, хорус, ударные. Ручки 1 и 2: громкость и панорама клавиш. Лупер и запись появятся в следующих версиях.</translation>
+        <source>Main encoder: turn to change the sound, press for the next family. Pads: drums. Faders: volume, reverb, chorus, drums. Knobs 1 and 2: volume and pan of the keys. Loop: Shift + Pad 7 records, Shift + Pad 6 plays or stops, Shift + Pad 4 undoes. Notes repeating by themselves? The MiniLab's arpeggiator is on: Shift + Pad 1 turns it off.</source>
+        <translation>Главный энкодер: поверните, чтобы сменить звук, нажмите — следующее семейство. Пэды: ударные. Фейдеры: громкость, реверберация, хорус, ударные. Ручки 1 и 2: громкость и панорама клавиш. Луп: Shift + пэд 7 — запись, Shift + пэд 6 — воспроизведение/стоп, Shift + пэд 4 — отмена. Ноты повторяются сами? Включён арпеджиатор MiniLab: Shift + пэд 1 выключает его.</translation>
     </message>
     <message>
         <source>&amp;File</source>
@@ -124,6 +247,30 @@
     <message>
         <source>MIDI &amp;diagnostic...</source>
         <translation>&amp;Диагностика MIDI...</translation>
+    </message>
+    <message>
+        <source>L&amp;oop</source>
+        <translation>&amp;Луп</translation>
+    </message>
+    <message>
+        <source>&amp;Record (loop, then a new layer)</source>
+        <translation>&amp;Записать (луп, затем новый слой)</translation>
+    </message>
+    <message>
+        <source>&amp;Undo the last layer</source>
+        <translation>&amp;Отменить последний слой</translation>
+    </message>
+    <message>
+        <source>&amp;Clear the loop...</source>
+        <translation>&amp;Очистить луп...</translation>
+    </message>
+    <message>
+        <source>&amp;Stop the loop</source>
+        <translation>&amp;Остановить луп</translation>
+    </message>
+    <message>
+        <source>&amp;Play the loop</source>
+        <translation>&amp;Воспроизвести луп</translation>
     </message>
     <message>
         <source>&amp;Language</source>
@@ -198,6 +345,10 @@
         <translation>Нет звукового выхода</translation>
     </message>
     <message>
+        <source>Loop</source>
+        <translation>Петля</translation>
+    </message>
+    <message>
         <source>Play</source>
         <translation>Воспр.</translation>
     </message>
@@ -208,10 +359,6 @@
     <message>
         <source>Record</source>
         <translation>Запись</translation>
-    </message>
-    <message>
-        <source>Loop</source>
-        <translation>Петля</translation>
     </message>
     <message>
         <source>Tap tempo</source>

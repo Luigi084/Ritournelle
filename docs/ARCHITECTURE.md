@@ -30,13 +30,15 @@ src/
     Synth          FluidSynth : charge une banque .sf2, joue, rend des échantillons (C++ pur, testé sans carte son)
     AudioOutput    miniaudio : sortie par défaut du système (la suit si elle change), flux stéréo flottant,
                    mesures du fil audio pour le diagnostic (C++ pur)
-    Engine         QObject : l'instrument (son du clavier, kit des pads, niveaux, reprise si la sortie disparaît)
+    Looper         la boucle : couches MIDI, instantanés passés au fil audio sans attente (C++ pur, testé)
+    Engine         QObject : l'instrument (son du clavier, kit des pads, niveaux, boucle, reprise si la sortie
+                   disparaît)
   core/      Sans interface (Qt Core)
     UpdateInfo     lecture de l'API GitHub « releases/latest », comparaison des versions (repris de VLCAD)
     Languages      langues proposées, choix selon la langue du système
     TsTranslator   lit directement les fichiers .ts (pas d'étape lrelease sur aucune plateforme)
   ui/        Interface (Qt Widgets)
-    MainWindow, SoundPanel (sons, kit, niveaux), SurfaceView (le MiniLab dessiné en direct), DiagnosticDialog,
+    MainWindow, SoundPanel (sons, kit, niveaux), LoopPanel (boucle), SurfaceView (le MiniLab dessiné en direct), DiagnosticDialog,
     Updater, Dialogs, Translation
 third_party/
   labsupport     protocole du MiniLab 3 et des KeyLab (BSD-2-Clause), inchangé
@@ -73,8 +75,11 @@ pas empaqueté.
 3. **Bibliothèque** : gestionnaire de banques libres téléchargées à la demande (pas dans l'installateur), avec
    licence et attribution affichées : Salamander Grand Piano, Splendid Grand Piano, VSCO 2 CE, VCSL,
    jRhodes3d, kits Hydrogen, GeneralUser GS… (licence vérifiée une par une).
-4. **Looper** : pistes MIDI et audio synchronisées au tempo, enregistrement / overdub / annuler, quantification,
-   métronome, tap tempo (Shift + Pad 8), transport sur Shift + Pads 4-8, arpégiateur et accords logiciels.
+4. **Looper** — **alpha 0.03** (fait) : boucle MIDI de longueur libre (démarrée par la première note, fermée par
+   Rec ou Play), jusqu'à 8 couches superposées, chacune avec son son, coupables, annuler ; rendu précis à
+   l'échantillon dans le fil audio, notes placées là où elles ont été entendues (latence de sortie retirée) ;
+   transport sur Shift + Pads 4-7. **Suite** : métronome, tempo et tap tempo (Shift + Pad 8), boucle calée sur
+   des mesures, quantification, sauvegarde (fichier MIDI), couches audio.
 5. **Enregistrement** : rendu interne 24 bits jusqu'à 192 kHz, FLAC (libFLAC) et Ogg Opus (libopus /
    libopusenc), normalisation, nommage automatique.
 6. **Réglages du clavier** : programmes User (protocole établi par sysex-controls), courbes de vélocité.

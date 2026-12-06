@@ -136,7 +136,7 @@ void Engine::openOutput() {
         m_output = std::make_unique<AudioOutput>(
             [this](float* out, unsigned frames) {
                 Synth* s = m_live.load(std::memory_order_acquire);
-                if (s) s->render(out, frames);
+                if (s) m_looper.render(*s, out, frames);   // the loop's messages, then the synthesizer
                 else std::memset(out, 0, sizeof(float) * frames * 2);
             },
             [this](const std::string& text) {
@@ -151,6 +151,8 @@ void Engine::openOutput() {
         return;
     }
     const unsigned rate = m_output->sampleRate();
+    // What is played over the loop is placed where it was heard: the output's delay is taken off.
+    m_looper.setTiming(rate, static_cast<unsigned>(m_output->latencyMs() * rate / 1000.0 + 0.5));
     if (!m_synth || m_synth->sampleRate() != rate) {
         // First start, or a device with another sample rate: the synthesizer is made for it.
         if (!loadBank(rate)) {
@@ -204,6 +206,52 @@ void Engine::applyAll() {
     if (m_sound >= 0) m_synth->select(kKeys, m_synth->sounds()[m_sound]);
     if (m_kit >= 0) m_synth->select(kDrums, m_synth->drumKits()[m_kit]);
     for (int i = 0; i < LevelCount; ++i) setLevel(static_cast<Level>(i), m_levels[i]);
+    applyLayers();
+}
+
+void Engine::applyLayers() {
+    if (!m_synth) return;
+    for (const LoopLayer& l : m_looper.layers()) {
+        m_synth->select(l.channel, l.sound);
+        m_synth->controlChange(l.channel, 7, 100);
+        m_synth->controlChange(l.channel, 10, 64);
+        m_synth->controlChange(l.channel, 91, m_levels[Reverb]);
+        m_synth->controlChange(l.channel, 93, m_levels[Chorus]);
+    }
+}
+
+void Engine::loopRecord() {
+    const auto& list = sounds();
+    const Sound keys = m_sound >= 0 && m_sound < static_cast<int>(list.size()) ? list[m_sound] : Sound();
+    m_looper.record(keys);
+    applyLayers();
+    emit loopChanged();
+}
+
+void Engine::loopTogglePlay() {
+    m_looper.togglePlay();
+    emit loopChanged();
+}
+
+void Engine::loopStop() {
+    m_looper.stop();
+    emit loopChanged();
+}
+
+bool Engine::loopUndo() {
+    const bool done = m_looper.undo();
+    emit loopChanged();
+    return done;
+}
+
+void Engine::loopClear() {
+    m_looper.clear();
+    emit loopChanged();
+}
+
+void Engine::loopMute(int layer, bool muted) {
+    m_looper.setMuted(layer, muted);
+    emit loopChanged();
 }
 
 void Engine::streamProblem(const QString& text) {
@@ -270,9 +318,11 @@ void Engine::setLevel(Level l, int value) {
         case Reverb:
             m_synth->controlChange(kKeys, 91, value);
             m_synth->controlChange(kDrums, 91, value);
+            for (const LoopLayer& layer : m_looper.layers()) m_synth->controlChange(layer.channel, 91, value);
             break;
         case Chorus:
             m_synth->controlChange(kKeys, 93, value);
+            for (const LoopLayer& layer : m_looper.layers()) m_synth->controlChange(layer.channel, 93, value);
             break;
         case Drums:
             m_synth->controlChange(kDrums, 7, value);
@@ -299,6 +349,7 @@ void Engine::keyNote(int note, int velocity) {
     if (!m_synth) return;
     if (velocity > 0) m_synth->noteOn(kKeys, note, velocity);
     else m_synth->noteOff(kKeys, note);
+    toLoop(static_cast<uint8_t>(velocity > 0 ? 0x90 : 0x80), static_cast<uint8_t>(note), static_cast<uint8_t>(velocity));
 }
 
 void Engine::pad(int pad, int velocity) {
@@ -306,14 +357,28 @@ void Engine::pad(int pad, int velocity) {
     const int note = padDrumNote(pad);
     if (velocity > 0) m_synth->noteOn(kDrums, note, velocity);
     else m_synth->noteOff(kDrums, note);
+    toLoop(static_cast<uint8_t>((velocity > 0 ? 0x90 : 0x80) | kDrums), static_cast<uint8_t>(note), static_cast<uint8_t>(velocity));
 }
 
 void Engine::pitchBend(int value) {
-    if (m_synth) m_synth->pitchBend(kKeys, value);
+    if (!m_synth) return;
+    m_synth->pitchBend(kKeys, value);
+    const int v = std::clamp(value + 8192, 0, 16383);
+    toLoop(0xE0, static_cast<uint8_t>(v & 0x7F), static_cast<uint8_t>(v >> 7));
 }
 
 void Engine::control(int controller, int value) {
-    if (m_synth && (controller == 1 || controller == 64)) m_synth->controlChange(kKeys, controller, value);
+    if (!m_synth || (controller != 1 && controller != 64)) return;
+    m_synth->controlChange(kKeys, controller, value);
+    toLoop(0xB0, static_cast<uint8_t>(controller), static_cast<uint8_t>(value));
+}
+
+void Engine::toLoop(uint8_t status, uint8_t d1, uint8_t d2) {
+    // The first note of an armed loop starts its recording: its layer gets its sound.
+    if (m_looper.input(status, d1, d2)) {
+        applyLayers();
+        emit loopChanged();
+    }
 }
 
 void Engine::allNotesOff() {

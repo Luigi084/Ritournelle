@@ -7,6 +7,7 @@
 #include <memory>
 #include <vector>
 
+#include "audio/Looper.h"
 #include "audio/Sounds.h"
 
 namespace rt::audio {
@@ -74,17 +75,29 @@ public:
     void control(int controller, int value);              // modulation (1) and sustain (64) of the keys
     void allNotesOff();                                    // every note released (keyboard unplugged...)
 
+    // The loop (see Looper): the Rec, Play/Stop and Undo buttons, clear, and the layers heard or not.
+    const Looper& looper() const { return m_looper; }
+    void loopRecord();
+    void loopTogglePlay();
+    void loopStop();
+    bool loopUndo();
+    void loopClear();
+    void loopMute(int layer, bool muted);
+
 signals:
     void stateChanged(State state);
     void soundChanged(int index);
     void kitChanged(int index);
     void levelChanged(Level level, int value);
     void soundsLoaded();
+    void loopChanged();                                    // state or layers of the loop
 
 private:
     void openOutput();
     bool loadBank(unsigned rate);
     void applyAll();
+    void applyLayers();     // each layer's sound and the shared levels on its channel
+    void toLoop(uint8_t status, uint8_t d1, uint8_t d2);
     void setState(State s, const QString& detail = QString());
     void streamProblem(const QString& text);
     void save() const;
@@ -92,6 +105,7 @@ private:
     std::unique_ptr<AudioOutput> m_output;
     std::unique_ptr<Synth> m_synth;
     std::atomic<Synth*> m_live{nullptr};      // read by the audio thread
+    Looper m_looper;                          // render() on the audio thread, the rest here
     QTimer m_retry;
     State m_state = State::Off;
     QString m_detail;

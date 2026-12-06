@@ -142,6 +142,34 @@ void Synth::allNotesOff() {
     }
 }
 
+void Synth::send(uint8_t status, uint8_t d1, uint8_t d2) {
+    const int ch = status & 0x0F;
+    switch (status & 0xF0) {
+    case 0x90:
+        if (d2) noteOn(ch, d1, d2);
+        else noteOff(ch, d1);
+        break;
+    case 0x80:
+        noteOff(ch, d1);
+        break;
+    case 0xB0:
+        controlChange(ch, d1, d2);
+        break;
+    case 0xE0:
+        pitchBend(ch, ((d2 & 0x7F) << 7 | (d1 & 0x7F)) - 8192);
+        break;
+    default:
+        break;
+    }
+}
+
+void Synth::channelOff(int channel) {
+    if (!m_synth || channel < 0 || channel > 15) return;
+    fluid_synth_cc(m_synth, channel, 64, 0);
+    fluid_synth_pitch_bend(m_synth, channel, 8192);
+    fluid_synth_all_notes_off(m_synth, channel);
+}
+
 void Synth::allSoundsOff() {
     if (!m_synth) return;
     for (int ch = 0; ch < 16; ++ch) fluid_synth_all_sounds_off(m_synth, ch);

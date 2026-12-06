@@ -11,6 +11,7 @@ class QMenu;
 class QPushButton;
 class QTimer;
 class DiagnosticDialog;
+class LoopPanel;
 class SoundPanel;
 class SurfaceView;
 class Updater;
@@ -46,7 +47,8 @@ private:
     QString oled(const char* source) const;
     void sendDisplay(const QString& line1, const QString& line2);
     void showHome();              // the sound of the keys on the display (or "Ritournelle / Ready to play")
-    void showValue(bool fader, int value, const QString& line1);   // a level bar, then home again
+    void showValue(bool fader, int value, const QString& line1);
+    void showLoop();              // the state of the loop on the display, for a moment   // a level bar, then home again
     void showBriefly();           // the text just shown stays 2.5 s, then the display goes back home
     void lightPads();
     QString transportName(int button) const;
@@ -54,6 +56,7 @@ private:
     rt::device::MiniLabDevice* m_device = nullptr;
     rt::audio::Engine* m_engine = nullptr;
     SoundPanel* m_sounds = nullptr;
+    LoopPanel* m_loop = nullptr;
     SurfaceView* m_surface = nullptr;
     Updater* m_updater = nullptr;
     QPointer<DiagnosticDialog> m_diagnostic;
@@ -69,6 +72,11 @@ private:
     QMenu* m_fileMenu = nullptr;
     QMenu* m_keyboardMenu = nullptr;
     QMenu* m_languageMenu = nullptr;
+    QMenu* m_loopMenu = nullptr;
+    QAction* m_loopRecord = nullptr;
+    QAction* m_loopPlay = nullptr;
+    QAction* m_loopUndo = nullptr;
+    QAction* m_loopClear = nullptr;
     QMenu* m_helpMenu = nullptr;
     QAction* m_quit = nullptr;
     QAction* m_reconnectAction = nullptr;

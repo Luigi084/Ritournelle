@@ -62,6 +62,129 @@
         <source>OK</source>
         <translation>Aceptar</translation>
     </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Cancelar</translation>
+    </message>
+</context>
+<context>
+    <name>LoopPanel</name>
+    <message>
+        <source>Loop</source>
+        <translation>Bucle</translation>
+    </message>
+    <message>
+        <source>Rec</source>
+        <translation>Rec</translation>
+    </message>
+    <message>
+        <source>Record a loop, then a new layer over it (R; on the MiniLab: Shift + Pad 7)</source>
+        <translation>Grabar un bucle y luego una nueva capa encima (R; en el MiniLab: Shift + Pad 7)</translation>
+    </message>
+    <message>
+        <source>Play or stop the loop (Space; on the MiniLab: Shift + Pad 6)</source>
+        <translation>Reproducir o detener el bucle (Espacio; en el MiniLab: Shift + Pad 6)</translation>
+    </message>
+    <message>
+        <source>Undo</source>
+        <translation>Deshacer</translation>
+    </message>
+    <message>
+        <source>Remove the layer being recorded, or the last one (Ctrl+Z; on the MiniLab: Shift + Pad 4)</source>
+        <translation>Quitar la capa que se está grabando, o la última (Ctrl+Z; en el MiniLab: Shift + Pad 4)</translation>
+    </message>
+    <message>
+        <source>Clear...</source>
+        <translation>Borrar...</translation>
+    </message>
+    <message>
+        <source>Remove the whole loop</source>
+        <translation>Borrar todo el bucle</translation>
+    </message>
+    <message>
+        <source>Layers heard:</source>
+        <translation>Capas que suenan:</translation>
+    </message>
+    <message>
+        <source>Place in the loop</source>
+        <translation>Posición en el bucle</translation>
+    </message>
+    <message>
+        <source>Drums</source>
+        <translation>Batería</translation>
+    </message>
+    <message>
+        <source>%1 + drums</source>
+        <translation>%1 + batería</translation>
+    </message>
+    <message>
+        <source>(empty)</source>
+        <translation>(vacía)</translation>
+    </message>
+    <message>
+        <source>No loop</source>
+        <translation>Sin bucle</translation>
+    </message>
+    <message>
+        <source>Play to record</source>
+        <translation>Toca para grabar</translation>
+    </message>
+    <message>
+        <source>Recording</source>
+        <translation>Grabando</translation>
+    </message>
+    <message>
+        <source>Recording layer %1</source>
+        <translation>Grabando capa %1</translation>
+    </message>
+    <message>
+        <source>Playing, layers: %1</source>
+        <translation>Reproduciendo, capas: %1</translation>
+    </message>
+    <message>
+        <source>Stopped, layers: %1</source>
+        <translation>Detenido, capas: %1</translation>
+    </message>
+    <message>
+        <source>Remove the whole loop and all its layers?</source>
+        <translation>¿Borrar todo el bucle y todas sus capas?</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Borrar</translation>
+    </message>
+    <message>
+        <source>Stop</source>
+        <translation>Detener</translation>
+    </message>
+    <message>
+        <source>Play</source>
+        <translation>Reproducir</translation>
+    </message>
+    <message>
+        <source>Press Rec (Shift + Pad 7 on the MiniLab) to record a loop.</source>
+        <translation>Pulsa Rec (Shift + Pad 7 en el MiniLab) para grabar un bucle.</translation>
+    </message>
+    <message>
+        <source>Ready: the recording starts with the first note you play.</source>
+        <translation>Listo: la grabación empieza con la primera nota que toques.</translation>
+    </message>
+    <message>
+        <source>Recording the loop: %1 s. Press Rec or Play at the end of the phrase to close the loop.</source>
+        <translation>Grabando el bucle: %1 s. Pulsa Rec o Reproducir al final de la frase para cerrar el bucle.</translation>
+    </message>
+    <message>
+        <source>Recording layer %1 over the loop (%2 s). Press Rec to keep it, Undo to drop it.</source>
+        <translation>Grabando la capa %1 sobre el bucle (%2 s). Rec para conservarla, Deshacer para descartarla.</translation>
+    </message>
+    <message>
+        <source>Playing: loop of %1 s, layers: %2. Press Rec to add a layer.</source>
+        <translation>Reproduciendo: bucle de %1 s, capas: %2. Pulsa Rec para añadir una capa.</translation>
+    </message>
+    <message>
+        <source>Stopped: loop of %1 s, layers: %2. Press Play to hear it again.</source>
+        <translation>Detenido: bucle de %1 s, capas: %2. Pulsa Reproducir para volver a oírlo.</translation>
+    </message>
 </context>
 <context>
     <name>MainWindow</name>
@@ -102,8 +225,8 @@
         <translation>Cierra la conexión con el teclado y lo vuelve a buscar.</translation>
     </message>
     <message>
-        <source>Main encoder: turn to change the sound, press for the next family. Pads: drums. Faders: volume, reverb, chorus, drums. Knobs 1 and 2: volume and pan of the keys. Looper and recording come in the next versions.</source>
-        <translation>Codificador principal: gíralo para cambiar de sonido, púlsalo para la familia siguiente. Pads: batería. Faders: volumen, reverberación, chorus, batería. Perillas 1 y 2: volumen y panorama del teclado. El looper y la grabación llegarán en las próximas versiones.</translation>
+        <source>Main encoder: turn to change the sound, press for the next family. Pads: drums. Faders: volume, reverb, chorus, drums. Knobs 1 and 2: volume and pan of the keys. Loop: Shift + Pad 7 records, Shift + Pad 6 plays or stops, Shift + Pad 4 undoes. Notes repeating by themselves? The MiniLab's arpeggiator is on: Shift + Pad 1 turns it off.</source>
+        <translation>Codificador principal: gíralo para cambiar de sonido, púlsalo para la familia siguiente. Pads: batería. Faders: volumen, reverberación, chorus, batería. Perillas 1 y 2: volumen y panorama del teclado. Bucle: Shift + Pad 7 graba, Shift + Pad 6 reproduce o detiene, Shift + Pad 4 deshace. ¿Las notas se repiten solas? El arpegiador del MiniLab está activado: Shift + Pad 1 lo apaga.</translation>
     </message>
     <message>
         <source>&amp;File</source>
@@ -124,6 +247,30 @@
     <message>
         <source>MIDI &amp;diagnostic...</source>
         <translation>&amp;Diagnóstico MIDI...</translation>
+    </message>
+    <message>
+        <source>L&amp;oop</source>
+        <translation>B&amp;ucle</translation>
+    </message>
+    <message>
+        <source>&amp;Record (loop, then a new layer)</source>
+        <translation>&amp;Grabar (bucle, luego nueva capa)</translation>
+    </message>
+    <message>
+        <source>&amp;Undo the last layer</source>
+        <translation>&amp;Deshacer la última capa</translation>
+    </message>
+    <message>
+        <source>&amp;Clear the loop...</source>
+        <translation>&amp;Borrar el bucle...</translation>
+    </message>
+    <message>
+        <source>&amp;Stop the loop</source>
+        <translation>&amp;Detener el bucle</translation>
+    </message>
+    <message>
+        <source>&amp;Play the loop</source>
+        <translation>&amp;Reproducir el bucle</translation>
     </message>
     <message>
         <source>&amp;Language</source>
@@ -198,6 +345,10 @@
         <translation>Sin salida de sonido</translation>
     </message>
     <message>
+        <source>Loop</source>
+        <translation>Bucle</translation>
+    </message>
+    <message>
         <source>Play</source>
         <translation>Reproducir</translation>
     </message>
@@ -208,10 +359,6 @@
     <message>
         <source>Record</source>
         <translation>Grabar</translation>
-    </message>
-    <message>
-        <source>Loop</source>
-        <translation>Bucle</translation>
     </message>
     <message>
         <source>Tap tempo</source>

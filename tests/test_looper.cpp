@@ -1,0 +1,256 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// The looper without a sound card: a fake instrument notes every message with the frame at which it
+// arrives, and a test clock makes "now" the end of what was rendered (50 kHz: one frame = 20 us exactly).
+#include <cstdio>
+#include <string>
+#include <vector>
+
+#include "audio/Looper.h"
+
+using namespace rt::audio;
+
+static int g_failures = 0;
+static int g_checks = 0;
+#define CHECK(cond)                                                                    \
+    do {                                                                               \
+        ++g_checks;                                                                    \
+        if (!(cond)) {                                                                 \
+            ++g_failures;                                                              \
+            std::printf("FAIL %s:%d: %s\n", __FILE__, __LINE__, #cond);                \
+        }                                                                              \
+    } while (0)
+
+struct Message {
+    uint64_t frame;
+    uint8_t status, d1, d2;
+};
+
+class Recorder : public MidiTarget {
+public:
+    void send(uint8_t status, uint8_t d1, uint8_t d2) override { log.push_back({frame, status, d1, d2}); }
+    void channelOff(int channel) override { offs.push_back(channel); }
+    void render(float* out, unsigned n) override {
+        for (unsigned i = 0; i < 2 * n; ++i) out[i] = 0.0f;
+        frame += n;
+    }
+    std::vector<Message> notesOn(uint8_t status) const {
+        std::vector<Message> v;
+        for (const Message& m : log)
+            if (m.status == status && m.d2 > 0) v.push_back(m);
+        return v;
+    }
+    uint64_t frame = 0;
+    std::vector<Message> log;
+    std::vector<int> offs;
+};
+
+static int64_t g_now = 1;
+static int64_t testClock() { return g_now; }
+static int64_t ns(uint64_t frame) { return 1 + static_cast<int64_t>(frame) * 20000; }   // 50 kHz
+
+static void run(Looper& l, Recorder& r, unsigned frames) {
+    std::vector<float> buf(2 * 500);
+    while (frames) {
+        const unsigned n = frames < 500 ? frames : 500;
+        g_now = ns(r.frame);          // the buffer starts now
+        l.render(r, buf.data(), n);
+        frames -= n;
+    }
+    g_now = ns(r.frame);              // and "now" is when it has been rendered
+}
+
+static Sound sound(int program, const char* name) {
+    Sound s;
+    s.program = program;
+    s.name = name;
+    return s;
+}
+
+int main() {
+    Looper::setTestClock(&testClock);
+    Looper l;
+    l.setTiming(50000, 0);
+    Recorder r;
+    const unsigned L = 15000;                       // the loop: 0.3 s
+
+    // --- First loop: armed by Rec, started by the first note, closed by Rec.
+    CHECK(l.state() == Looper::State::Empty);
+    CHECK(!l.undo());
+    l.record(sound(0, "Piano"));
+    CHECK(l.state() == Looper::State::Armed);
+    run(l, r, 5000);
+    CHECK(!l.input(0xB0, 1, 30));                   // not a note: still waiting
+    CHECK(l.state() == Looper::State::Armed);
+    CHECK(l.input(0x90, 60, 100));                  // the loop starts on this note
+    CHECK(l.state() == Looper::State::RecordingFirst);
+    CHECK(l.layers().size() == 1);
+    CHECK(l.layers()[0].channel == 1);
+    run(l, r, 5000);
+    l.input(0x80, 60, 0);                           // released 5000 frames later
+    run(l, r, 2500);
+    l.input(0x99, 36, 90);                          // a pad (drums, channel 10) at 7500
+    run(l, r, 500);
+    l.record(sound(0, "Piano"));                    // 8000 frames: 0.16 s, too short
+    CHECK(l.state() == Looper::State::RecordingFirst);
+    run(l, r, 2000);
+    l.record(sound(0, "Piano"));                    // 0.2 s, still too short
+    CHECK(l.state() == Looper::State::RecordingFirst);
+    run(l, r, 5000);                                // 15000 frames = 0.3 s: long enough
+    l.record(sound(0, "Piano"));
+    CHECK(l.state() == Looper::State::Playing);
+    CHECK(l.lengthSeconds() > 0.299 && l.lengthSeconds() < 0.301);
+    CHECK(l.layers()[0].hasKeys && l.layers()[0].hasDrums);
+
+    // --- Playing: the piano note at the start of every turn, the pad 7500 frames in, exactly.
+    const uint64_t start = r.frame;                 // the next buffer starts the loop
+    run(l, r, L * 3);
+    auto piano = r.notesOn(0x91);                   // keys moved to the layer's channel (2 in MIDI terms)
+    CHECK(piano.size() == 3);
+    if (piano.size() == 3) {
+        CHECK(piano[0].frame == start);
+        CHECK(piano[1].frame == start + L);
+        CHECK(piano[2].frame == start + 2 * L);
+    }
+    auto pads = r.notesOn(0x99);
+    CHECK(pads.size() == 3);
+    if (!pads.empty()) CHECK(pads[0].frame == start + 7500);
+    size_t offs = 0;
+    for (const Message& m : r.log) offs += (m.status == 0x81 && m.d1 == 60) ? 1 : 0;
+    CHECK(offs == 3);                               // the note-off was recorded too
+
+    // --- Overdub: a bass layer on channel 3, a note 5000 frames into the turn.
+    r.log.clear();
+    CHECK((r.frame - start) % L == 0);              // at the start of a turn
+    const uint64_t turn = r.frame;
+    const int ch = l.record(sound(33, "Bass"));
+    CHECK(ch == 2);
+    CHECK(l.overdubbing());
+    run(l, r, 5000);
+    l.input(0x90, 40, 110);
+    run(l, r, 2500);
+    l.input(0x90, 40, 0);
+    run(l, r, L - 7500);                             // the rest of the turn
+    l.record(sound(33, "Bass"));                     // end of the layer
+    CHECK(!l.overdubbing());
+    CHECK(l.layers().size() == 2);
+    CHECK(l.layers()[1].sound.name == "Bass");
+    run(l, r, L);
+    auto bass = r.notesOn(0x92);
+    CHECK(bass.size() == 1);                         // not played twice in the turn it was recorded
+    if (!bass.empty()) CHECK(bass[0].frame == turn + L + 5000);
+    CHECK(r.notesOn(0x91).size() == 2);              // the piano went on
+
+    // --- Overdub that plays nothing: no layer added.
+    l.record(sound(0, "Piano"));
+    run(l, r, 5000);
+    l.record(sound(0, "Piano"));
+    CHECK(l.layers().size() == 2);
+
+    // --- Mute the piano layer: its notes stop and it is no longer heard.
+    r.log.clear();
+    r.offs.clear();
+    l.setMuted(0, true);
+    run(l, r, L * 2);
+    CHECK(r.notesOn(0x91).empty());
+    CHECK(r.notesOn(0x92).size() == 2);
+    CHECK(!r.offs.empty() && r.offs[0] == 1);
+    l.setMuted(0, false);
+
+    // --- Undo: the bass layer goes, its channel is silenced.
+    r.offs.clear();
+    CHECK(l.undo());
+    run(l, r, 500);
+    CHECK(l.layers().size() == 1);
+    CHECK(!r.offs.empty() && r.offs[0] == 2);
+
+    // --- Undo while recording a layer: only that layer goes.
+    l.record(sound(10, "Bells"));
+    run(l, r, 500);
+    l.input(0x90, 70, 100);
+    CHECK(l.layers().size() == 2);
+    CHECK(l.undo());
+    CHECK(l.layers().size() == 1);
+    CHECK(l.state() == Looper::State::Playing);
+
+    // --- Stop: nothing plays; Play starts again from the start of the loop.
+    l.togglePlay();
+    CHECK(l.state() == Looper::State::Stopped);
+    run(l, r, 500);
+    r.log.clear();
+    run(l, r, L * 2);
+    CHECK(r.log.empty());
+    l.togglePlay();
+    CHECK(l.state() == Looper::State::Playing);
+    const uint64_t again = r.frame;
+    run(l, r, 500);
+    piano = r.notesOn(0x91);
+    CHECK(piano.size() == 1);
+    if (!piano.empty()) CHECK(piano[0].frame == again);
+
+    // --- Rec while stopped: plays and records a new layer at once.
+    l.stop();
+    l.record(sound(48, "Strings"));
+    CHECK(l.state() == Looper::State::Playing && l.overdubbing());
+    l.record(sound(48, "Strings"));
+
+    // --- Up to 8 layers; channels never shared, never the drums' one.
+    for (int i = 0; i < 10; ++i) {
+        l.record(sound(i, "Layer"));
+        run(l, r, 500);
+        l.input(0x90, static_cast<uint8_t>(50 + i), 100);
+        l.input(0x80, static_cast<uint8_t>(50 + i), 0);
+        l.record(sound(i, "Layer"));
+    }
+    CHECK(static_cast<int>(l.layers().size()) == Looper::kMaxLayers);
+    for (size_t i = 0; i < l.layers().size(); ++i) {
+        CHECK(l.layers()[i].channel != Looper::kDrumChannel && l.layers()[i].channel >= 1);
+        for (size_t j = 0; j < i; ++j) CHECK(l.layers()[i].channel != l.layers()[j].channel);
+    }
+    CHECK(l.record(sound(0, "One too many")) == -1);
+
+    // --- Clear: empty again, nothing plays.
+    l.clear();
+    CHECK(l.state() == Looper::State::Empty);
+    CHECK(l.layers().empty());
+    run(l, r, 500);
+    r.log.clear();
+    run(l, r, L);
+    CHECK(r.log.empty());
+
+    // --- A sustain pedal pressed before the first note is part of the loop; Play closes the loop too;
+    //     the note and the pedal still held are released at its end.
+    l.record(sound(0, "Piano"));
+    l.input(0xB0, 64, 127);
+    l.input(0x90, 64, 80);
+    CHECK(l.layers().size() == 1 && l.layers()[0].events.size() == 2);
+    if (!l.layers().empty() && !l.layers()[0].events.empty())
+        CHECK(l.layers()[0].events[0].status == 0xB1 && l.layers()[0].events[0].d1 == 64);
+    run(l, r, 25000);
+    l.togglePlay();
+    CHECK(l.state() == Looper::State::Playing);
+    const auto& ev = l.layers()[0].events;
+    CHECK(ev.size() == 4);
+    if (ev.size() == 4) CHECK(ev[2].frame == 25000 - 1 && ev[3].frame == 25000 - 1);
+
+    // --- What is heard is placed where it was heard: with 1000 frames of output latency, a note played
+    //     "now" belongs 1000 frames earlier in the loop.
+    l.clear();
+    l.setTiming(50000, 1000);
+    run(l, r, 5000);
+    l.record(sound(0, "Piano"));
+    l.input(0x90, 60, 100);
+    run(l, r, L);
+    l.record(sound(0, "Piano"));
+    run(l, r, 5000);
+    const int ch2 = l.record(sound(1, "Piano 2"));
+    run(l, r, 5000);
+    l.input(0x90, 62, 100);                          // 5000 frames rendered since the turn began: heard at 4000
+    l.record(sound(1, "Piano 2"));
+    const auto& ev2 = l.layers().back().events;
+    CHECK(ch2 == 2);
+    CHECK(!ev2.empty());
+    if (!ev2.empty()) CHECK(ev2[0].frame == 10000 - 1000);   // 5000 + 5000 rendered into the turn, minus the latency
+
+    std::printf("%d checks, %d failures\n", g_checks, g_failures);
+    return g_failures == 0 ? 0 : 1;
+}

@@ -62,6 +62,129 @@
         <source>OK</source>
         <translation>OK</translation>
     </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Abbrechen</translation>
+    </message>
+</context>
+<context>
+    <name>LoopPanel</name>
+    <message>
+        <source>Loop</source>
+        <translation>Loop</translation>
+    </message>
+    <message>
+        <source>Rec</source>
+        <translation>Rec</translation>
+    </message>
+    <message>
+        <source>Record a loop, then a new layer over it (R; on the MiniLab: Shift + Pad 7)</source>
+        <translation>Einen Loop aufnehmen, dann eine neue Ebene darüber (R; am MiniLab: Shift + Pad 7)</translation>
+    </message>
+    <message>
+        <source>Play or stop the loop (Space; on the MiniLab: Shift + Pad 6)</source>
+        <translation>Loop abspielen oder stoppen (Leertaste; am MiniLab: Shift + Pad 6)</translation>
+    </message>
+    <message>
+        <source>Undo</source>
+        <translation>Rückgängig</translation>
+    </message>
+    <message>
+        <source>Remove the layer being recorded, or the last one (Ctrl+Z; on the MiniLab: Shift + Pad 4)</source>
+        <translation>Die laufende Aufnahme-Ebene oder die letzte entfernen (Strg+Z; am MiniLab: Shift + Pad 4)</translation>
+    </message>
+    <message>
+        <source>Clear...</source>
+        <translation>Löschen...</translation>
+    </message>
+    <message>
+        <source>Remove the whole loop</source>
+        <translation>Den ganzen Loop löschen</translation>
+    </message>
+    <message>
+        <source>Layers heard:</source>
+        <translation>Hörbare Ebenen:</translation>
+    </message>
+    <message>
+        <source>Place in the loop</source>
+        <translation>Position im Loop</translation>
+    </message>
+    <message>
+        <source>Drums</source>
+        <translation>Schlagzeug</translation>
+    </message>
+    <message>
+        <source>%1 + drums</source>
+        <translation>%1 + Schlagzeug</translation>
+    </message>
+    <message>
+        <source>(empty)</source>
+        <translation>(leer)</translation>
+    </message>
+    <message>
+        <source>No loop</source>
+        <translation>Kein Loop</translation>
+    </message>
+    <message>
+        <source>Play to record</source>
+        <translation>Spielen zum Aufnehmen</translation>
+    </message>
+    <message>
+        <source>Recording</source>
+        <translation>Aufnahme</translation>
+    </message>
+    <message>
+        <source>Recording layer %1</source>
+        <translation>Aufnahme Ebene %1</translation>
+    </message>
+    <message>
+        <source>Playing, layers: %1</source>
+        <translation>Wiedergabe, Ebenen: %1</translation>
+    </message>
+    <message>
+        <source>Stopped, layers: %1</source>
+        <translation>Gestoppt, Ebenen: %1</translation>
+    </message>
+    <message>
+        <source>Remove the whole loop and all its layers?</source>
+        <translation>Den ganzen Loop mit allen Ebenen löschen?</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Löschen</translation>
+    </message>
+    <message>
+        <source>Stop</source>
+        <translation>Stopp</translation>
+    </message>
+    <message>
+        <source>Play</source>
+        <translation>Abspielen</translation>
+    </message>
+    <message>
+        <source>Press Rec (Shift + Pad 7 on the MiniLab) to record a loop.</source>
+        <translation>Drücken Sie Rec (Shift + Pad 7 am MiniLab), um einen Loop aufzunehmen.</translation>
+    </message>
+    <message>
+        <source>Ready: the recording starts with the first note you play.</source>
+        <translation>Bereit: Die Aufnahme beginnt mit der ersten gespielten Note.</translation>
+    </message>
+    <message>
+        <source>Recording the loop: %1 s. Press Rec or Play at the end of the phrase to close the loop.</source>
+        <translation>Loop-Aufnahme: %1 s. Drücken Sie am Ende der Phrase Rec oder Abspielen, um den Loop zu schließen.</translation>
+    </message>
+    <message>
+        <source>Recording layer %1 over the loop (%2 s). Press Rec to keep it, Undo to drop it.</source>
+        <translation>Aufnahme der Ebene %1 über dem Loop (%2 s). Rec zum Behalten, Rückgängig zum Verwerfen.</translation>
+    </message>
+    <message>
+        <source>Playing: loop of %1 s, layers: %2. Press Rec to add a layer.</source>
+        <translation>Wiedergabe: Loop von %1 s, Ebenen: %2. Rec fügt eine Ebene hinzu.</translation>
+    </message>
+    <message>
+        <source>Stopped: loop of %1 s, layers: %2. Press Play to hear it again.</source>
+        <translation>Gestoppt: Loop von %1 s, Ebenen: %2. Abspielen, um ihn wieder zu hören.</translation>
+    </message>
 </context>
 <context>
     <name>MainWindow</name>
@@ -102,8 +225,8 @@
         <translation>Schließt die Verbindung zum Keyboard und sucht es erneut.</translation>
     </message>
     <message>
-        <source>Main encoder: turn to change the sound, press for the next family. Pads: drums. Faders: volume, reverb, chorus, drums. Knobs 1 and 2: volume and pan of the keys. Looper and recording come in the next versions.</source>
-        <translation>Hauptencoder: drehen, um den Klang zu wechseln, drücken für die nächste Familie. Pads: Schlagzeug. Fader: Lautstärke, Hall, Chorus, Schlagzeug. Regler 1 und 2: Lautstärke und Panorama der Tasten. Looper und Aufnahme folgen in den nächsten Versionen.</translation>
+        <source>Main encoder: turn to change the sound, press for the next family. Pads: drums. Faders: volume, reverb, chorus, drums. Knobs 1 and 2: volume and pan of the keys. Loop: Shift + Pad 7 records, Shift + Pad 6 plays or stops, Shift + Pad 4 undoes. Notes repeating by themselves? The MiniLab's arpeggiator is on: Shift + Pad 1 turns it off.</source>
+        <translation>Hauptencoder: drehen, um den Klang zu wechseln, drücken für die nächste Familie. Pads: Schlagzeug. Fader: Lautstärke, Hall, Chorus, Schlagzeug. Regler 1 und 2: Lautstärke und Panorama der Tasten. Loop: Shift + Pad 7 nimmt auf, Shift + Pad 6 spielt ab oder stoppt, Shift + Pad 4 macht rückgängig. Noten wiederholen sich von selbst? Der Arpeggiator des MiniLab ist an: Shift + Pad 1 schaltet ihn aus.</translation>
     </message>
     <message>
         <source>&amp;File</source>
@@ -124,6 +247,30 @@
     <message>
         <source>MIDI &amp;diagnostic...</source>
         <translation>MIDI-&amp;Diagnose...</translation>
+    </message>
+    <message>
+        <source>L&amp;oop</source>
+        <translation>L&amp;oop</translation>
+    </message>
+    <message>
+        <source>&amp;Record (loop, then a new layer)</source>
+        <translation>&amp;Aufnehmen (Loop, dann neue Ebene)</translation>
+    </message>
+    <message>
+        <source>&amp;Undo the last layer</source>
+        <translation>Letzte Ebene &amp;rückgängig</translation>
+    </message>
+    <message>
+        <source>&amp;Clear the loop...</source>
+        <translation>Loop &amp;löschen...</translation>
+    </message>
+    <message>
+        <source>&amp;Stop the loop</source>
+        <translation>Loop &amp;stoppen</translation>
+    </message>
+    <message>
+        <source>&amp;Play the loop</source>
+        <translation>Loop &amp;abspielen</translation>
     </message>
     <message>
         <source>&amp;Language</source>
@@ -198,6 +345,10 @@
         <translation>Keine Tonausgabe</translation>
     </message>
     <message>
+        <source>Loop</source>
+        <translation>Schleife</translation>
+    </message>
+    <message>
         <source>Play</source>
         <translation>Wiedergabe</translation>
     </message>
@@ -208,10 +359,6 @@
     <message>
         <source>Record</source>
         <translation>Aufnahme</translation>
-    </message>
-    <message>
-        <source>Loop</source>
-        <translation>Schleife</translation>
     </message>
     <message>
         <source>Tap tempo</source>

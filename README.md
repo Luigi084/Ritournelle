@@ -9,7 +9,7 @@ Ritournelle wants to use **100 % of the MiniLab 3**: choose sounds from the keyb
 them, record in high quality (up to 24 bit / 192 kHz, FLAC and Ogg Opus), with the best free sound libraries.
 A kind of GarageBand made for a 25-key keyboard, open to everyone.
 
-## Status: alpha 0.02 — first sounds
+## Status: alpha 0.03 — the loop
 
 What works today:
 
@@ -20,11 +20,14 @@ What works today:
 - **pads**: drums (bank A: kick, snare, hi-hats, clap, toms, crash; bank B: more percussion);
 - **faders**: volume, reverb, chorus, drums; **knobs 1 and 2**: volume and pan of the keys; touch strips (pitch
   and vibrato) and the sustain pedal play too;
+- **loop**: Shift + Pad 7 (Rec) arms it, the first note starts it, Rec again closes it; then each Rec records a
+  new layer over it with the current sound (drums, bass, chords...); Shift + Pad 6 plays or stops, Shift + Pad 4
+  undoes the last layer; up to 8 layers, each heard or muted from the window (also keys R, Space, Ctrl+Z);
 - the MiniLab 3 is found automatically and followed when it is plugged in or out, drawn live in the window;
 - MIDI diagnostic window, 9 languages, automatic updates.
 
-Coming next (see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)): choice of the sound output and latency, more
-sound libraries (SFZ), looper, recording.
+Coming next (see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)): metronome and tempo for the loop, saving loops,
+recording to FLAC / Ogg Opus, choice of the sound output and latency, more sound libraries (SFZ).
 
 ### The MiniLab 3 must be in DAW mode
 
@@ -77,13 +80,18 @@ Ritournelle veut exploiter **100 % du MiniLab 3** : choisir les sons depuis le c
 boucler, enregistrer en haute qualité (jusqu'à 24 bits / 192 kHz, FLAC et Ogg Opus), avec les meilleures banques
 de sons libres. Une sorte de GarageBand pensé pour un clavier 25 touches, ouvert à tous.
 
-**État : alpha 0.02, premiers sons.** Branchez le MiniLab 3 et jouez : 274 sons et 13 kits de batterie (la
+**État : alpha 0.03, la boucle.** Branchez le MiniLab 3 et jouez : 274 sons et 13 kits de batterie (la
 banque libre *GeneralUser GS*, fournie) sur la sortie son par défaut de l'ordinateur. L'encodeur principal change
 de son (tourner) ou de famille (appuyer), le nom s'affiche sur l'écran du MiniLab et la fenêtre liste tous les sons
 par famille. Les pads jouent la batterie, les faders règlent volume, réverbération, chorus et batterie, les
 encodeurs 1 et 2 le volume et le panoramique du clavier ; bandes tactiles et pédale de sustain fonctionnent.
+**Boucle** : Shift + Pad 7 (Rec) l'arme, la première note la démarre, Rec la referme ; chaque Rec suivant enregistre
+une nouvelle couche par-dessus avec le son du moment (batterie, basse, accords…) ; Shift + Pad 6 lit ou arrête,
+Shift + Pad 4 annule la dernière couche ; jusqu'à 8 couches, chacune entendue ou coupée depuis la fenêtre
+(aussi touches R, Espace, Ctrl+Z).
 Détection automatique, clavier dessiné en direct, diagnostic MIDI, 9 langues, mises à jour automatiques.
-À venir : choix de la sortie son et de la latence, banques SFZ, looper, enregistrement.
+À venir : métronome et tempo pour la boucle, sauvegarde des boucles, enregistrement FLAC / Ogg Opus, choix de la
+sortie son et de la latence, banques SFZ.
 
 **Le MiniLab 3 doit être en mode DAW** : appuyez sur **Shift + Pad 3** jusqu'à ce que l'écran affiche **DAW**
 (l'ordinateur ne peut pas changer le mode lui-même). Ritournelle vous prévient si ce n'est pas le cas.

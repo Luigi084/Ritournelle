@@ -12,4 +12,6 @@ class Dialogs {
 public:
     static void information(QWidget* parent, const QString& title, const QString& text);
     static void warning(QWidget* parent, const QString& title, const QString& text);
+    // A question with two answers: yes (the given text) or Cancel. True for yes.
+    static bool confirm(QWidget* parent, const QString& title, const QString& text, const QString& yes);
 };

@@ -1,0 +1,149 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+#pragma once
+#include <array>
+#include <atomic>
+#include <cstdint>
+#include <mutex>
+#include <set>
+#include <utility>
+#include <vector>
+
+#include "audio/MidiTarget.h"
+#include "audio/Sounds.h"
+
+namespace rt::audio {
+
+// One message of a loop, at its place in the loop (frames from the start of the loop).
+struct LoopEvent {
+    uint32_t frame = 0;
+    uint8_t status = 0;    // note on / off, controller, pitch bend, with its channel
+    uint8_t d1 = 0;
+    uint8_t d2 = 0;
+};
+
+// One layer of the loop: what was played during one recording, with the sound it was played with.
+struct LoopLayer {
+    int channel = 1;              // synthesizer channel of its keys (2 to 9 in MIDI terms); drums stay on 10
+    Sound sound;                  // the sound of the keys when the layer was recorded
+    bool muted = false;
+    bool hasKeys = false;         // notes played on the keys
+    bool hasDrums = false;        // notes played on the pads
+    std::vector<LoopEvent> events;   // in time order
+};
+
+// The looper: records what is played (notes, sustain, modulation, pitch bend), then plays it again and
+// again, and records new layers over it, each with its own sound. A MIDI looper: the synthesizer plays the
+// layers, so they stay exact and keep their sound; recording to an audio file comes later.
+//
+//   Empty --record--> Armed --first note--> RecordingFirst --record/play--> Playing (loop length fixed)
+//   Playing --record--> Playing + overdub (new layer) --record--> Playing (layer kept)
+//   Playing <--play/stop--> Stopped; undo removes the layer being recorded, else the last one.
+//
+// Threads: every method is for the GUI thread, except render() (audio thread). The GUI keeps its own copy
+// of the layers and hands a complete copy (snapshot) to the audio thread after each change; the audio
+// thread takes it without waiting (try_lock) and never allocates nor frees memory.
+class Looper {
+public:
+    enum class State { Empty, Armed, RecordingFirst, Playing, Stopped };
+    static constexpr int kMaxLayers = 8;
+    static constexpr int kDrumChannel = 9;          // MIDI channel 10
+    static constexpr double kMinLoopSeconds = 0.3;  // shorter: a press by mistake
+
+    Looper();
+    ~Looper();
+    Looper(const Looper&) = delete;
+    Looper& operator=(const Looper&) = delete;
+
+    // The sound output: its rate, and the delay between rendering a sound and hearing it (the events
+    // are placed where they were heard). Set when the output opens; safe while nothing plays.
+    void setTiming(unsigned sampleRate, unsigned latencyFrames);
+    unsigned sampleRate() const { return m_rate; }
+
+    // --- GUI thread ---
+    State state() const { return m_state; }
+    bool overdubbing() const { return m_recLayer >= 0; }
+    int recordingLayer() const { return m_recLayer; }       // index in layers(), or -1
+    const std::vector<LoopLayer>& layers() const { return m_layers; }
+    bool full() const { return static_cast<int>(m_layers.size()) >= kMaxLayers; }
+    double lengthSeconds() const;
+    double recordedSeconds() const;                          // RecordingFirst: time since the first note
+    double position() const;                                 // 0..1 in the loop being played
+
+    // The Rec button. keysSound: the sound of the keys, kept by the new layer. Returns the channel of a
+    // new layer whose sound the caller must set on the synthesizer, or -1.
+    int record(const Sound& keysSound);
+    void togglePlay();
+    void play();
+    void stop();
+    bool undo();                                             // false: nothing to undo
+    void clear();
+    void setMuted(int layer, bool muted);
+
+    // A message played live: keys on channel 1 (status 0x?0), pads on channel 10 (0x?9). Recorded when a
+    // recording is going on; the keys go to the layer's channel. Returns true when the state changed
+    // (the first note starts the first recording).
+    bool input(uint8_t status, uint8_t d1, uint8_t d2);
+
+    // --- audio thread ---
+    void render(MidiTarget& target, float* out, unsigned frames);
+
+    // Tests: the clock (nanoseconds) used to place what is played between two buffers.
+    using ClockFn = int64_t (*)();
+    static void setTestClock(ClockFn clock);   // nullptr: the steady clock again
+
+private:
+    struct Snapshot {
+        uint32_t length = 0;
+        std::vector<LoopLayer> layers;
+    };
+
+    int64_t audibleFrame() const;      // the frame being heard now, on the audio thread's clock
+    uint32_t loopOffset() const;       // where in the loop the user is now (Playing)
+    int freeChannel() const;
+    void closeFirstLoop();
+    void finishOverdub();
+    void releaseHeld(uint32_t frame);  // note-offs for the notes still held in the layer being recorded
+    void publish();
+    static void insertSorted(std::vector<LoopEvent>& v, const LoopEvent& e);
+
+    // GUI thread
+    State m_state = State::Empty;
+    std::vector<LoopLayer> m_layers;
+    uint32_t m_length = 0;
+    int m_recLayer = -1;
+    Sound m_armedSound;
+    bool m_armedSustain = false;
+    int64_t m_firstStart = 0;          // RecordingFirst: audible frame of the first note
+    std::set<std::pair<uint8_t, uint8_t>> m_held;   // (status channel, note) held in the recording
+    unsigned m_rate = 48000;
+    unsigned m_latency = 0;
+
+    // GUI -> audio
+    std::mutex m_swap;
+    Snapshot* m_pending = nullptr;     // under m_swap
+    Snapshot* m_retired = nullptr;     // under m_swap: given back by the audio thread, freed by the GUI
+    std::atomic<bool> m_hasPending{false};
+    enum Command { None = 0, PlayFromStart = 1, Stop = 2 };
+    std::atomic<int> m_command{None};
+
+    // audio -> GUI
+    std::atomic<uint64_t> m_blockFrame{0};    // frames rendered before the current buffer
+    std::atomic<int64_t> m_blockNs{0};        // when the current buffer started
+    std::atomic<uint64_t> m_zeroFrame{UINT64_MAX};   // frame at which the loop was at its start (Playing)
+    std::atomic<uint32_t> m_audioPos{0};
+    std::atomic<uint32_t> m_audioLength{0};
+
+    // audio thread
+    Snapshot* m_current = nullptr;
+    Snapshot* m_oldToGive = nullptr;   // replaced, not yet handed to the GUI (m_retired was still taken)
+    bool m_playing = false;
+    bool m_seek = false;
+    bool m_sentAtPos = false;          // the messages at m_pos were already sent
+    uint32_t m_pos = 0;
+    uint64_t m_frame = 0;
+    std::array<size_t, kMaxLayers + 1> m_cursor{};
+
+    static ClockFn s_clock;
+};
+
+} // namespace rt::audio

@@ -3,6 +3,25 @@
 Each section `## <label> — <date>` becomes the text of the GitHub release and of the "Update available"
 window. / Chaque section devient le texte de la version sur GitHub et de la fenêtre « Mise à jour disponible ».
 
+## alpha 0.03 — 2026-12-06
+
+The loop. / La boucle.
+
+- Shift + Pad 7 (Rec) arms the loop, the first note starts it, Rec (or Play) closes it; it then plays over and
+  over. / Shift + Pad 7 (Rec) arme la boucle, la première note la démarre, Rec (ou Lire) la referme ; elle tourne
+  ensuite en continu.
+- Each Rec while it plays records a new layer over it, with the sound chosen at that moment: drums, bass,
+  chords... up to 8 layers. / Chaque Rec pendant la lecture enregistre une nouvelle couche par-dessus, avec le son
+  choisi à ce moment-là : batterie, basse, accords… jusqu'à 8 couches.
+- Shift + Pad 6 plays or stops, Shift + Pad 4 undoes the layer being recorded or the last one; each layer can be
+  muted from the window; keys R, Space and Ctrl+Z too. / Shift + Pad 6 lit ou arrête, Shift + Pad 4 annule la
+  couche en cours ou la dernière ; chaque couche se coupe depuis la fenêtre ; touches R, Espace et Ctrl+Z aussi.
+- Every note replayed on its exact sample, placed where it was heard (the output's latency is taken into
+  account). / Chaque note rejouée à l'échantillon près, placée là où elle a été entendue (latence de sortie
+  compensée).
+- The help line reminds that notes repeating by themselves come from the MiniLab's arpeggiator (Shift + Pad 1).
+  / La ligne d'aide rappelle que des notes qui se répètent seules viennent de l'arpégiateur du MiniLab.
+
 ## alpha 0.02 — 2026-12-06
 
 First sounds. / Premiers sons.

@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.25)
-project(Ritournelle VERSION 0.0.2 LANGUAGES C CXX)
+project(Ritournelle VERSION 0.0.3 LANGUAGES C CXX)
 # Label shown to the user (title, About, installer, file names). Raise both lines for each release.
-set(RITOURNELLE_VERSION_LABEL "alpha 0.02")
+set(RITOURNELLE_VERSION_LABEL "alpha 0.03")
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -141,7 +141,8 @@ target_link_libraries(rt_device PUBLIC rt_device_core rtmidi Qt6::Core Qt6::Gui)
 add_library(rt_audio_core STATIC
     src/audio/Synth.cpp src/audio/Synth.h
     src/audio/Sounds.cpp src/audio/Sounds.h
-    src/audio/AudioOutput.cpp src/audio/AudioOutput.h)
+    src/audio/AudioOutput.cpp src/audio/AudioOutput.h
+    src/audio/Looper.cpp src/audio/Looper.h src/audio/MidiTarget.h)
 target_include_directories(rt_audio_core PUBLIC src)
 target_link_libraries(rt_audio_core PUBLIC miniaudio ${RITOURNELLE_FLUIDSYNTH})
 
@@ -155,6 +156,7 @@ add_executable(ritournelle WIN32 MACOSX_BUNDLE
     src/ui/MainWindow.cpp src/ui/MainWindow.h
     src/ui/SurfaceView.cpp src/ui/SurfaceView.h
     src/ui/SoundPanel.cpp src/ui/SoundPanel.h
+    src/ui/LoopPanel.cpp src/ui/LoopPanel.h
     src/ui/DiagnosticDialog.cpp src/ui/DiagnosticDialog.h
     src/ui/Dialogs.cpp src/ui/Dialogs.h
     src/ui/Translation.cpp src/ui/Translation.h
@@ -216,6 +218,10 @@ add_test(NAME test_device_core COMMAND test_device_core)
 add_executable(test_synth tests/test_synth.cpp)
 target_link_libraries(test_synth PRIVATE rt_audio_core)
 add_test(NAME test_synth COMMAND test_synth ${GUGS_FILE})
+
+add_executable(test_looper tests/test_looper.cpp)
+target_link_libraries(test_looper PRIVATE rt_audio_core)
+add_test(NAME test_looper COMMAND test_looper)
 
 add_executable(test_update tests/test_update.cpp)
 target_link_libraries(test_update PRIVATE rt_core Qt6::Test)
