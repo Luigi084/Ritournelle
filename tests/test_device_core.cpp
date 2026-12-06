@@ -95,6 +95,39 @@ static void choosingPorts() {
     CHECK(!d.canDisplay());
 }
 
+static void keyLab() {
+    // The KeyLab Essential 49 mk3 as each system names its ports (labsupport's names; the Windows and Linux
+    // spellings follow the MiniLab's, to be confirmed on the device).
+    for (const char* name : {"KL Essential 49 mk3:KL Essential 49 mk3 MIDI 28:0", "KL Essential 49 mk3 MIDI", "KL Essential 49 mk3"}) {
+        const PortMatch m = identifyPort(name);
+        CHECK(m.model != nullptr && std::strcmp(m.model->name, "KeyLab Essential 49 mk3") == 0);
+        CHECK(m.model != nullptr && m.model->family == CS_FAMILY_KEYLAB_ESSENTIAL_MK3);
+    }
+    // Its extra ports are not taken for the controls.
+    DevicePorts d = chooseDevicePorts({"KL Essential 49 mk3:KL Essential 49 mk3 DINTHRU 28:1", "KL Essential 49 mk3:KL Essential 49 mk3 MIDI 28:0",
+                                       "KL Essential 49 mk3:KL Essential 49 mk3 MCU/HUI 28:2", "KL Essential 49 mk3:KL Essential 49 mk3 ALV 28:3"},
+                                      {"KL Essential 49 mk3:KL Essential 49 mk3 MIDI 28:0"});
+    CHECK(d.found() && d.input == 1 && d.output == 0);
+    d = chooseDevicePorts({"KL Essential 49 mk3", "MIDIIN2 (KL Essential 49 mk3)", "MIDIIN3 (KL Essential 49 mk3)"},
+                          {"MIDIOUT2 (KL Essential 49 mk3)", "KL Essential 49 mk3"});
+    CHECK(d.found() && d.input == 0 && d.output == 1);
+
+    // Both keyboards plugged in: automatic takes the MiniLab 3, a preference the KeyLab, and a preference for a
+    // keyboard that is not there the other one.
+    const std::vector<std::string> ins = {"KL Essential 49 mk3:KL Essential 49 mk3 MIDI 28:0", "Minilab3:Minilab3 MIDI 24:0"};
+    const std::vector<std::string> outs = ins;
+    d = chooseDevicePorts(ins, outs);
+    CHECK(d.found() && d.model->family == CS_FAMILY_MINILAB3 && d.input == 1 && d.output == 1);
+    d = chooseDevicePorts(ins, outs, CS_FAMILY_KEYLAB_ESSENTIAL_MK3);
+    CHECK(d.found() && d.model->family == CS_FAMILY_KEYLAB_ESSENTIAL_MK3 && d.input == 0 && d.output == 0);
+    d = chooseDevicePorts({"KL Essential 49 mk3 MIDI"}, {"KL Essential 49 mk3 MIDI"}, CS_FAMILY_MINILAB3);
+    CHECK(d.found() && d.model->family == CS_FAMILY_KEYLAB_ESSENTIAL_MK3);
+    const auto present = modelsPresent({"Midi Through:Midi Through Port-0 14:0", "Minilab3:Minilab3 MIDI 24:0", "Minilab3:Minilab3 ALV 24:3",
+                                        "KL Essential 49 mk3 MIDI"});
+    CHECK_EQ(present.size(), size_t(2));
+    CHECK(present.size() == 2 && std::strcmp(present[0]->name, "MiniLab 3") == 0 && std::strcmp(present[1]->name, "KeyLab Essential 49 mk3") == 0);
+}
+
 static void identity() {
     const std::vector<uint8_t> req = identityRequest();
     CHECK_EQ(toHex(req.data(), req.size()), std::string("F0 7E 7F 06 01 F7"));
@@ -199,6 +232,7 @@ int main() {
     portNames();
     deviceState();
     choosingPorts();
+    keyLab();
     identity();
     displayText();
     std::printf("%d checks, %d failures\n", g_checks, g_failures);

@@ -3,6 +3,20 @@
 Each section `## <label> — <date>` becomes the text of the GitHub release and of the "Update available"
 window. / Chaque section devient le texte de la version sur GitHub et de la fenêtre « Mise à jour disponible ».
 
+## beta 0.4 — 2026-12-06
+
+- Arturia KeyLab Essential 49/61/88 mk3, to be confirmed on the device (labsupport's protocol, from Arturia's
+  manual, public scripts and owners' reports): found by itself and put in its DAW program; drawn in the window with
+  its 49 keys, 9 knobs, 9 faders and 2 rows of pads; faders 5-9: volume of loop layers 1-5; Record, Play, Stop,
+  Undo, Metronome, Tap and Save buttons; pad colours sent again when the bank changes. / Arturia KeyLab Essential
+  mk3, à confirmer sur l'appareil : reconnu tout seul et mis en programme DAW, dessiné avec ses 49 touches, 9
+  potentiomètres, 9 faders ; faders 5 à 9 : volume des couches 1 à 5 ; boutons Record, Play, Stop, Undo,
+  Metronome, Tap et Save.
+- Keyboard > Controller: which keyboard to take when both are plugged in (automatic: the MiniLab 3 first).
+- MIDI diagnostic: every MIDI port of the system in its header, "Mark" lines between the steps of a test, and the
+  keyboard's other ports listened to on request; docs/TEST-KEYLAB.md, the test to run on a new keyboard.
+- Accelerator doubled in the German Keyboard menu made unique.
+
 ## beta 0.3.2 — 2026-12-06
 
 - Count-in for the scores: Play gives a bar of metronome first (the loop's wood blocks, on the beats; 6/8 on the

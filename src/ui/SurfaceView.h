@@ -8,14 +8,18 @@
 #include <QWidget>
 #include <array>
 
-// The MiniLab 3 drawn on screen, following the device live: knobs, faders, pads (with their lights),
-// display, main encoder, touch strips, sustain pedal and keys. Display only for now (no mouse input).
+// The keyboard drawn on screen, following the device live: knobs, faders, pads (with their lights),
+// display, main encoder, touch strips or wheels, sustain pedal and keys. The MiniLab 3 (25 keys, 8 knobs,
+// 4 faders) or the KeyLab Essential mk3 (49 keys, 9 knobs, 9 faders). Display only (no mouse input).
 class SurfaceView : public QWidget {
     Q_OBJECT
 public:
     explicit SurfaceView(QWidget* parent = nullptr);
 
     void setConnected(bool on);
+    void setFamily(int family);                      // cs_family of the keyboard plugged in (MiniLab 3 otherwise)
+    bool isKeyLab() const { return m_keyLab; }
+    int keyCount() const { return m_keyLab ? 49 : 25; }
     void setPad(int pad, int velocity);              // 0 = released
     void setPadColor(int pad, const QColor& color);
     void setBank(int bank);                          // the bank chosen on the MiniLab (Shift + Pad 2): 0 = A, 1 = B
@@ -49,12 +53,21 @@ protected:
 
 private:
     void updateDescription();
+    void drawMiniLabTop(QPainter& p, const QFont& small, const QFont& label);
+    void drawKeyLabTop(QPainter& p, const QFont& small, const QFont& label);
+    void drawDisplay(QPainter& p, const QRectF& r);
+    void drawEncoder(QPainter& p, const QPointF& c, qreal radius);
+    void drawKnob(QPainter& p, const QPointF& c, qreal r, int value, int number, const QFont& small);
+    void drawFader(QPainter& p, qreal x, qreal top, qreal height, int value, int number, const QFont& small);
+    void drawPad(QPainter& p, const QRectF& r, int pad);
+    void followNote(int note);                       // the keys drawn move to show it
 
     bool m_connected = false;
     std::array<int, 16> m_padVelocity{};
     std::array<QColor, 16> m_padColor{};
-    std::array<int, 8> m_knob{};
-    std::array<int, 4> m_fader{};
+    std::array<int, 9> m_knob{};
+    std::array<int, 9> m_fader{};
+    bool m_keyLab = false;
     int m_bank = 0;                                  // 0: pads 1-8 shown, 1: pads 9-16
     int m_encoderAngle = 0;
     bool m_encoderDown = false;
@@ -62,7 +75,7 @@ private:
     QSet<int> m_guide;
     bool m_showNames = false;
     QHash<int, QString> m_labels;
-    int m_keyboardBase = 48;                         // lowest key drawn (C3)
+    int m_keyboardBase = 48;                         // lowest key drawn (C3 on the MiniLab, C2 on the KeyLab)
     int m_pitch = 0;
     int m_mod = 0;
     bool m_sustain = false;

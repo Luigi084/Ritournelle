@@ -2,7 +2,8 @@
 
 # Ritournelle
 
-**Free software for the Arturia MiniLab 3: play, loop and record — on Windows, Linux and macOS.**
+**Free software for the Arturia MiniLab 3 (and, being tested, the KeyLab Essential mk3): play, loop and record — on
+Windows, Linux and macOS.**
 *[Version française plus bas](#français).*
 
 **Download for Windows, Linux and macOS: <https://ritournelle.arden-hifi.fr/>** — by **Luigi LAPLACE**.
@@ -11,7 +12,7 @@ Ritournelle wants to use **100 % of the MiniLab 3**: choose sounds from the keyb
 them, record in high quality (up to 24 bit / 192 kHz, FLAC and Ogg Opus), with the best free sound libraries.
 A kind of GarageBand made for a 25-key keyboard, open to everyone.
 
-## Status: beta 0.3 — free libraries of scores, sorted by genre
+## Status: beta 0.4 — the KeyLab Essential mk3 too (being tested)
 
 What works today:
 
@@ -50,6 +51,10 @@ What works today:
   at the next launch, even after the computer was switched off; projects can also be saved and opened as
   `.rit` files (Ctrl+S, Ctrl+O);
 - the MiniLab 3 is found automatically and followed when it is plugged in or out, drawn live in the window;
+- **KeyLab Essential 49/61/88 mk3** (being tested on the device, see [docs/TEST-KEYLAB.md](docs/TEST-KEYLAB.md)):
+  found the same way and drawn with its 49 keys, 9 knobs and 9 faders; faders 5 to 9 set the volume of loop
+  layers 1 to 5; Record, Play, Stop, Undo, Metronome, Tap and Save do what they say. With both keyboards plugged
+  in, Keyboard > Controller chooses (the MiniLab 3 by default);
 - MIDI diagnostic window, 9 languages, automatic updates.
 
 Coming next (see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)): choice of the sound output and latency, more sound libraries (SFZ).
@@ -57,7 +62,8 @@ Coming next (see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)): choice of the so
 ### The MiniLab 3 must be in DAW mode
 
 Press **Shift + Pad 3** until the display shows **DAW** (the computer cannot switch the mode itself).
-Ritournelle tells you when the keyboard is in another mode.
+Ritournelle tells you when the keyboard is in another mode. The KeyLab Essential mk3 is put in its DAW program by
+Ritournelle itself.
 
 ## Download
 
@@ -94,13 +100,14 @@ See [CONTRIBUTING.md](CONTRIBUTING.md).
 ## Licence
 
 GNU GPL version 3 or later. Third-party software: [THIRD_PARTY.md](THIRD_PARTY.md).
-MiniLab and Arturia are trademarks of Arturia; Ritournelle is not affiliated with Arturia.
+MiniLab, KeyLab and Arturia are trademarks of Arturia; Ritournelle is not affiliated with Arturia.
 
 ---
 
 ## Français
 
-**Logiciel libre pour l'Arturia MiniLab 3 : jouer, boucler, enregistrer — sous Windows, Linux et macOS.**
+**Logiciel libre pour l'Arturia MiniLab 3 (et, en test, le KeyLab Essential mk3) : jouer, boucler, enregistrer —
+sous Windows, Linux et macOS.**
 
 **Téléchargement pour Windows, Linux et macOS : <https://ritournelle.arden-hifi.fr/>** — par **Luigi LAPLACE**.
 
@@ -108,7 +115,8 @@ Ritournelle veut exploiter **100 % du MiniLab 3** : choisir les sons depuis le c
 boucler, enregistrer en haute qualité (jusqu'à 24 bits / 192 kHz, FLAC et Ogg Opus), avec les meilleures banques
 de sons libres. Une sorte de GarageBand pensé pour un clavier 25 touches, ouvert à tous.
 
-**État : bêta 0.3, bibliothèques libres de partitions, triées par genre.** Branchez le MiniLab 3 et jouez : 274 sons et 13 kits de
+**État : bêta 0.4, le KeyLab Essential mk3 aussi (en test, voir [docs/TEST-KEYLAB.md](docs/TEST-KEYLAB.md) ; Clavier >
+Contrôleur choisit quand les deux claviers sont branchés).** Branchez le MiniLab 3 et jouez : 274 sons et 13 kits de
 batterie (la banque libre *GeneralUser GS*, fournie) et **20 sons de synthés des années 80** (*Ritournelle 80s* :
 cuivres analogiques, poly synth, nappes, string machine, leads, basses, piano électrique FM, basse FM,
 cloches…, calculés par Ritournelle elle-même) sur la sortie son par défaut de l'ordinateur. L'encodeur principal change
@@ -145,7 +153,8 @@ Détection automatique, clavier dessiné en direct, diagnostic MIDI, 9 langues, 
 sortie son et de la latence, banques SFZ.
 
 **Le MiniLab 3 doit être en mode DAW** : appuyez sur **Shift + Pad 3** jusqu'à ce que l'écran affiche **DAW**
-(l'ordinateur ne peut pas changer le mode lui-même). Ritournelle vous prévient si ce n'est pas le cas.
+(l'ordinateur ne peut pas changer le mode lui-même). Ritournelle vous prévient si ce n'est pas le cas. Le KeyLab
+Essential mk3, lui, est mis dans son programme DAW par Ritournelle.
 
 **Téléchargement** : <https://ritournelle.arden-hifi.fr/>, ou la
 [dernière version sur GitHub](https://github.com/Luigi084/Ritournelle/releases/latest) — installateur

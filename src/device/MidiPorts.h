@@ -33,6 +33,11 @@ struct DevicePorts {
     bool found() const { return model != nullptr && input >= 0; }
     bool canDisplay() const { return found() && output >= 0; }
 };
-DevicePorts chooseDevicePorts(const std::vector<std::string>& inputs, const std::vector<std::string>& outputs);
+// With several devices plugged in, one of the preferred family (cs_family) comes first; 0 (automatic) prefers
+// the MiniLab 3, then any other.
+DevicePorts chooseDevicePorts(const std::vector<std::string>& inputs, const std::vector<std::string>& outputs,
+                              int preferredFamily = 0);
+// The supported devices among the system's input ports, each once, in the order of the ports.
+std::vector<const cs_model*> modelsPresent(const std::vector<std::string>& inputs);
 
 } // namespace rt::device

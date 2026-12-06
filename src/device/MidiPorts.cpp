@@ -86,12 +86,16 @@ PortMatch identifyPort(const std::string& systemName) {
     return any;
 }
 
-DevicePorts chooseDevicePorts(const std::vector<std::string>& inputs, const std::vector<std::string>& outputs) {
+namespace {
+
+// The ports of the first device found whose family passes the filter (0: any).
+DevicePorts choosePorts(const std::vector<std::string>& inputs, const std::vector<std::string>& outputs, int family) {
     DevicePorts d;
+    const auto wanted = [family](const cs_model* m) { return m && (family == 0 || m->family == family); };
     // 1. By role, as labsupport knows the device's ports.
     for (size_t i = 0; i < inputs.size(); ++i) {
         const PortMatch p = identifyPort(inputs[i]);
-        if (p.model && (p.roles & CS_ROLE_CONTROLS)) {
+        if (wanted(p.model) && (p.roles & CS_ROLE_CONTROLS)) {
             d.model = p.model;
             d.input = static_cast<int>(i);
             d.inputName = inputs[i];
@@ -103,7 +107,7 @@ DevicePorts chooseDevicePorts(const std::vector<std::string>& inputs, const std:
     if (!d.found()) {
         for (size_t i = 0; i < inputs.size(); ++i) {
             const PortMatch p = identifyPort(inputs[i]);
-            if (p.model && !looksSecondary(inputs[i])) {
+            if (wanted(p.model) && !looksSecondary(inputs[i])) {
                 d.model = p.model;
                 d.input = static_cast<int>(i);
                 d.inputName = inputs[i];
@@ -125,6 +129,22 @@ DevicePorts chooseDevicePorts(const std::vector<std::string>& inputs, const std:
         }
     }
     return d;
+}
+
+} // namespace
+
+DevicePorts chooseDevicePorts(const std::vector<std::string>& inputs, const std::vector<std::string>& outputs, int preferredFamily) {
+    const DevicePorts first = choosePorts(inputs, outputs, preferredFamily ? preferredFamily : CS_FAMILY_MINILAB3);
+    return first.found() ? first : choosePorts(inputs, outputs, 0);
+}
+
+std::vector<const cs_model*> modelsPresent(const std::vector<std::string>& inputs) {
+    std::vector<const cs_model*> out;
+    for (const std::string& name : inputs) {
+        const PortMatch p = identifyPort(name);
+        if (p.model && std::find(out.begin(), out.end(), p.model) == out.end()) out.push_back(p.model);
+    }
+    return out;
 }
 
 } // namespace rt::device

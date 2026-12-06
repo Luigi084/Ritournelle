@@ -43,13 +43,15 @@ private:
     // the last change, in case the computer stops) comes back at the next launch.
     void newProject();
     void openProject();
-    void saveProject(bool choosePath);
+    bool saveProject(bool choosePath);   // false: not saved (cancelled or failed)
     void saveSession();
     void restoreSession();
     void projectEdited();
     void showTitle();
     void retranslate();
     void refreshStatus();
+    void refreshHint();
+    void refreshControllerMenu();          // its title and entries, "(plugged in)" up to date                    // the help line under the window, for the keyboard plugged in
     void showProblem(const QString& message);
     void about();
     void openDiagnostic();
@@ -119,6 +121,11 @@ private:
     QAction* m_diagnosticAction = nullptr;
     QAction* m_showNames = nullptr;
     QAction* m_fixedVelocity = nullptr;
+    QMenu* m_controllerMenu = nullptr;     // which keyboard to take when several are plugged in
+    QActionGroup* m_controllers = nullptr;
+    QAction* m_controllerAuto = nullptr;
+    QAction* m_controllerMiniLab = nullptr;
+    QAction* m_controllerKeyLab = nullptr;
     QAction* m_systemLanguage = nullptr;
     QActionGroup* m_languages = nullptr;
     QAction* m_checkUpdates = nullptr;

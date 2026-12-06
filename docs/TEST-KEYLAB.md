@@ -1,0 +1,49 @@
+# Tester Ritournelle avec un KeyLab Essential mk3
+
+Ce test sert à vérifier ce que le clavier envoie vraiment, commande par commande, pour que Ritournelle le prenne en
+charge précisément. Il dure environ 15 minutes. Il suffit de suivre les étapes dans l'ordre et d'envoyer le
+fichier obtenu à la fin, avec quelques notes sur ce que vous avez vu.
+
+## Avant de commencer
+
+1. Installez Ritournelle beta 0.4 ou plus récente : <https://ritournelle.arden-hifi.fr/>.
+2. Fermez tous les autres logiciels de musique : Analog Lab, Arturia MIDI Control Center, votre logiciel de
+   musique (DAW), etc. Ils bloquent le clavier.
+3. Branchez le KeyLab en USB, puis lancez Ritournelle.
+4. **À noter :** ce qu'affiche la ligne d'état en haut de la fenêtre (elle devrait dire « KeyLab Essential 49 mk3
+   connecté ») et ce qu'affiche l'écran du KeyLab.
+
+## Le relevé
+
+1. Ouvrez le menu **Clavier > Diagnostic MIDI...** (ou Ctrl+D).
+2. Cochez **Tous les ports du clavier**, puis cliquez sur **Effacer**, puis sur **Demander au clavier qui il est**.
+3. Pour chaque étape ci-dessous, cliquez d'abord sur le bouton **Repère** (son numéro avance tout seul), puis
+   faites les gestes de l'étape, lentement, une commande après l'autre.
+
+| Repère | Ce qu'il faut faire |
+|---|---|
+| 1 | Jouer le do le plus grave, le do du milieu, puis le do le plus aigu. Puis appuyer fort sur une touche et la garder enfoncée 2 secondes en appuyant plus fort. |
+| 2 | Molette de pitch : en haut, en bas, relâcher. Molette de modulation : de bas en haut puis en bas. Pédale de sustain, si vous en avez une : appuyer, relâcher. |
+| 3 | Boutons d'octave : une fois vers le bas puis jouer une touche, deux fois vers le haut puis jouer une touche, puis revenir au milieu. |
+| 4 | Pads 1 à 8, un par un. Puis appuyer sur le pad 1 et le garder 2 secondes en appuyant plus fort. |
+| 5 | Changer de banque de pads (passer aux pads 9 à 16), puis pads 1 à 8 de nouveau, un par un, puis revenir à la première banque. |
+| 6 | Potentiomètres 1 à 9, un par un : chacun du minimum au maximum. |
+| 7 | Faders 1 à 9, un par un : chacun de tout en bas à tout en haut. |
+| 8 | Grand encodeur : 3 crans vers la droite, 3 crans vers la gauche, puis l'enfoncer une fois. |
+| 9 | Les 4 boutons sous l'écran, de gauche à droite. |
+| 10 | Les boutons de transport, un par un, dans l'ordre où ils sont sur le clavier, de gauche à droite. |
+| 11 | Les boutons Save, Quantize, Undo, Redo, Metro (métronome), Tap, un par un. |
+| 12 | Tous les autres boutons restants (Shift, Chord, Scale, Arp, Bank, Part, Prog...), un par un, **en notant sur un papier l'ordre dans lequel vous les avez pressés**. |
+| 13 | Choisir un autre programme sur le KeyLab (avec son bouton de programme), jouer deux touches, puis cliquer sur **Reconnecter** dans Ritournelle et jouer de nouveau deux touches. |
+
+4. Cliquez sur **Enregistrer...** : un fichier `ritournelle-midi-....txt` est proposé dans Téléchargements.
+
+## À envoyer
+
+- Le fichier `ritournelle-midi-....txt`.
+- La liste des boutons de l'étape 12, dans l'ordre.
+- Ce que vous avez vu, même brièvement :
+  - l'écran du KeyLab : montre-t-il le nom du son quand vous tournez le grand encodeur ?
+  - les pads : sont-ils allumés en couleurs ? et après le changement de banque ?
+  - un son a-t-il été joué par un bouton ou un pad qui n'aurait pas dû en faire ?
+  - le dessin du clavier dans Ritournelle a-t-il suivi vos gestes ?

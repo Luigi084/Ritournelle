@@ -4,6 +4,10 @@
 <context>
     <name>DiagnosticDialog</name>
     <message>
+        <source>Mark %1</source>
+        <translation>マーク %1</translation>
+    </message>
+    <message>
         <source>MIDI diagnostic</source>
         <translation>MIDI 診断</translation>
     </message>
@@ -26,6 +30,18 @@
     <message>
         <source>Clear</source>
         <translation>クリア</translation>
+    </message>
+    <message>
+        <source>Adds a numbered line to the list, to tell the steps of a test apart.</source>
+        <translation>テストの手順を区別するため、番号付きの行を一覧に加えます。</translation>
+    </message>
+    <message>
+        <source>All the keyboard's ports</source>
+        <translation>キーボードのすべてのポート</translation>
+    </message>
+    <message>
+        <source>Also shows what the keyboard sends on its other MIDI ports, which Ritournelle does not use. For a test of a new keyboard.</source>
+        <translation>Ritournelle が使わない他の MIDI ポートでキーボードが送る内容も表示します。新しいキーボードのテスト用です。</translation>
     </message>
     <message>
         <source>Copy all</source>
@@ -550,6 +566,10 @@
         <translation>ノブ %1</translation>
     </message>
     <message>
+        <source>Layer %1 volume</source>
+        <translation>レイヤー %1 の音量</translation>
+    </message>
+    <message>
         <source>Fader %1</source>
         <translation>フェーダー %1</translation>
     </message>
@@ -560,6 +580,26 @@
     <message>
         <source>Tap tempo</source>
         <translation>タップテンポ</translation>
+    </message>
+    <message>
+        <source>Metronome on</source>
+        <translation>メトロノーム オン</translation>
+    </message>
+    <message>
+        <source>Metronome off</source>
+        <translation>メトロノーム オフ</translation>
+    </message>
+    <message>
+        <source>Last layer undone</source>
+        <translation>最後のレイヤーを取り消しました</translation>
+    </message>
+    <message>
+        <source>Nothing to undo</source>
+        <translation>取り消すものはありません</translation>
+    </message>
+    <message>
+        <source>Project saved</source>
+        <translation>プロジェクトを保存しました</translation>
     </message>
     <message>
         <source>New project</source>
@@ -620,10 +660,6 @@
     <message>
         <source>Closes the connection to the keyboard and searches for it again.</source>
         <translation>キーボードとの接続を閉じて、もう一度探します。</translation>
-    </message>
-    <message>
-        <source>Main encoder: turn to change the sound, press for the next family. Pads of bank A: drums. Faders: volume, reverb, chorus, drums. Knobs 1 and 2: volume and pan of the keys. Loop: Shift + Pad 7 records, Shift + Pad 6 plays or stops, Shift + Pad 4 undoes; pads of bank B (Shift + Pad 2): one pad per layer, press to record, mute or hear, hold to remove. Notes repeating by themselves? The MiniLab's arpeggiator is on: Shift + Pad 1 turns it off.</source>
-        <translation>メインエンコーダー：回すと音色を切り替え、押すと次のカテゴリーへ。バンク A のパッド：ドラム。フェーダー：音量、リバーブ、コーラス、ドラム。ノブ 1 と 2：鍵盤の音量とパン。ループ：Shift + パッド 7 で録音、Shift + パッド 6 で再生／停止、Shift + パッド 4 で元に戻す。バンク B のパッド（Shift + パッド 2）：1 パッドに 1 レイヤー、押すと録音・ミュート・オン、長押しで消去。音が勝手に繰り返す？MiniLab のアルペジエーターがオンです：Shift + パッド 1 でオフにします。</translation>
     </message>
     <message>
         <source>&amp;File</source>
@@ -778,12 +814,36 @@
         <translation>Ritournelle について(&amp;A)</translation>
     </message>
     <message>
-        <source>Looking for your MiniLab 3... Plug it in with its USB cable.</source>
-        <translation>MiniLab 3 を探しています... USB ケーブルで接続してください。</translation>
+        <source>&amp;Controller</source>
+        <translation>コントローラー(&amp;C)</translation>
+    </message>
+    <message>
+        <source>%1 (plugged in: %2)</source>
+        <translation>%1（接続中：%2）</translation>
+    </message>
+    <message>
+        <source>&amp;Automatic (the MiniLab 3 first when both are plugged in)</source>
+        <translation>自動(&amp;A)（両方接続時は MiniLab 3 を優先）</translation>
+    </message>
+    <message>
+        <source>Main encoder: turn to change the sound, press for the next family. Pads of bank A: drums; bank B: one pad per loop layer, press to record, mute or hear, hold to remove. Knobs 1 and 2: volume and pan of the keys, 3 to 8: the sound. Faders 1 to 4: volume, reverb, chorus, drums; 5 to 9: volume of loop layers 1 to 5. Record, Play, Stop: the loop; Undo: its last layer; Metronome: on or off; Tap: tempo; Save: the project.</source>
+        <translation>メインエンコーダー：回して音色を変更、押して次のカテゴリー。バンク A のパッド：ドラム。バンク B：ループのレイヤーごとに 1 パッド、押して録音・ミュート・再生、長押しで削除。ノブ 1 と 2：鍵盤の音量とパン、3〜8：音色。フェーダー 1〜4：音量、リバーブ、コーラス、ドラム。5〜9：ループのレイヤー 1〜5 の音量。Record、Play、Stop：ループ。Undo：最後のレイヤー。Metronome：オン/オフ。Tap：テンポ。Save：プロジェクト。</translation>
+    </message>
+    <message>
+        <source>Main encoder: turn to change the sound, press for the next family. Pads of bank A: drums. Faders: volume, reverb, chorus, drums. Knobs 1 and 2: volume and pan of the keys. Loop: Shift + Pad 7 records, Shift + Pad 6 plays or stops, Shift + Pad 4 undoes; pads of bank B (Shift + Pad 2): one pad per layer, press to record, mute or hear, hold to remove. Notes repeating by themselves? The MiniLab's arpeggiator is on: Shift + Pad 1 turns it off.</source>
+        <translation>メインエンコーダー：回すと音色を切り替え、押すと次のカテゴリーへ。バンク A のパッド：ドラム。フェーダー：音量、リバーブ、コーラス、ドラム。ノブ 1 と 2：鍵盤の音量とパン。ループ：Shift + パッド 7 で録音、Shift + パッド 6 で再生／停止、Shift + パッド 4 で元に戻す。バンク B のパッド（Shift + パッド 2）：1 パッドに 1 レイヤー、押すと録音・ミュート・オン、長押しで消去。音が勝手に繰り返す？MiniLab のアルペジエーターがオンです：Shift + パッド 1 でオフにします。</translation>
+    </message>
+    <message>
+        <source>Looking for your keyboard (MiniLab 3 or KeyLab Essential mk3)... Plug it in with its USB cable.</source>
+        <translation>キーボード（MiniLab 3 または KeyLab Essential mk3）を探しています... USB ケーブルで接続してください。</translation>
     </message>
     <message>
         <source>Your %1 is not in DAW mode: press Shift + Pad 3 until its display shows DAW.</source>
         <translation>%1 が DAW モードになっていません。画面に DAW と表示されるまで Shift + Pad 3 を押してください。</translation>
+    </message>
+    <message>
+        <source>Your %1 left its DAW program (another program was chosen on it): click Reconnect to give it back.</source>
+        <translation>%1 が DAW プログラムを離れました（本体で別のプログラムが選ばれました）：「再接続」をクリックすると戻ります。</translation>
     </message>
     <message>
         <source>%1 connected.</source>
@@ -830,6 +890,18 @@
         <translation>録音</translation>
     </message>
     <message>
+        <source>Rewind</source>
+        <translation>巻き戻し</translation>
+    </message>
+    <message>
+        <source>Forward</source>
+        <translation>早送り</translation>
+    </message>
+    <message>
+        <source>Button %1</source>
+        <translation>ボタン %1</translation>
+    </message>
+    <message>
         <source>About Ritournelle</source>
         <translation>Ritournelle について</translation>
     </message>
@@ -838,8 +910,8 @@
         <translation>&lt;p&gt;作者：%1。ダウンロードページ：%2&lt;/p&gt;</translation>
     </message>
     <message>
-        <source>&lt;p&gt;Free software for the Arturia MiniLab 3: sounds, looper and recording.&lt;/p&gt;&lt;p&gt;Licence: GNU GPL version 3 or later. Source code and downloads: %1&lt;/p&gt;&lt;p&gt;Uses Qt (LGPL), FluidSynth (LGPL), labsupport by Simon Peter (BSD-2-Clause), RtMidi by Gary P. Scavone (MIT-like licence), miniaudio by David Reid (public domain), and the GeneralUser GS sounds by S. Christian Collins. MiniLab is a trademark of Arturia; Ritournelle is not affiliated with Arturia.&lt;/p&gt;</source>
-        <translation>&lt;p&gt;Arturia MiniLab 3 のためのフリーソフトウェア：音色、ルーパー、録音。&lt;/p&gt;&lt;p&gt;ライセンス：GNU GPL バージョン 3 以降。ソースコードとダウンロード：%1&lt;/p&gt;&lt;p&gt;Qt（LGPL）、FluidSynth（LGPL）、Simon Peter による labsupport（BSD-2-Clause）、Gary P. Scavone による RtMidi（MIT 系ライセンス）、David Reid による miniaudio（パブリックドメイン）、S. Christian Collins による GeneralUser GS の音色を使用しています。MiniLab は Arturia の商標です。Ritournelle は Arturia とは関係ありません。&lt;/p&gt;</translation>
+        <source>&lt;p&gt;Free software for the Arturia MiniLab 3 and KeyLab Essential mk3: sounds, looper and recording.&lt;/p&gt;&lt;p&gt;Licence: GNU GPL version 3 or later. Source code and downloads: %1&lt;/p&gt;&lt;p&gt;Uses Qt (LGPL), FluidSynth (LGPL), labsupport by Simon Peter (BSD-2-Clause), RtMidi by Gary P. Scavone (MIT-like licence), miniaudio by David Reid (public domain), and the GeneralUser GS sounds by S. Christian Collins. MiniLab and KeyLab are trademarks of Arturia; Ritournelle is not affiliated with Arturia.&lt;/p&gt;</source>
+        <translation>&lt;p&gt;Arturia MiniLab 3 と KeyLab Essential mk3 のためのフリーソフトウェア：音色、ルーパー、録音。&lt;/p&gt;&lt;p&gt;ライセンス：GNU GPL バージョン 3 以降。ソースコードとダウンロード：%1&lt;/p&gt;&lt;p&gt;Qt（LGPL）、FluidSynth（LGPL）、Simon Peter による labsupport（BSD-2-Clause）、Gary P. Scavone による RtMidi（MIT 系ライセンス）、David Reid による miniaudio（パブリックドメイン）、S. Christian Collins による GeneralUser GS の音色を使用しています。MiniLab と KeyLab は Arturia の商標です。Ritournelle は Arturia とは関係ありません。&lt;/p&gt;</translation>
     </message>
     <message>
         <source>Close</source>
@@ -1540,12 +1612,12 @@
 <context>
     <name>SurfaceView</name>
     <message>
-        <source>MiniLab 3 view</source>
-        <translation>MiniLab 3 ビュー</translation>
+        <source>%1 view</source>
+        <translation>%1 の表示</translation>
     </message>
     <message>
-        <source>Shows the knobs, faders, pads and keys of the MiniLab 3 as you play them.</source>
-        <translation>演奏中の MiniLab 3 のノブ、フェーダー、パッド、鍵盤を表示します。</translation>
+        <source>Shows the knobs, faders, pads and keys of the %1 as you play them.</source>
+        <translation>演奏中の %1 のノブ、フェーダー、パッド、鍵盤を表示します。</translation>
     </message>
     <message>
         <source>C</source>
@@ -1608,16 +1680,16 @@
         <translation>サステイン</translation>
     </message>
     <message>
+        <source>Plug in your keyboard</source>
+        <translation>キーボードを接続してください</translation>
+    </message>
+    <message>
         <source>Pads - bank A (1-8)</source>
         <translation>パッド - バンク A (1-8)</translation>
     </message>
     <message>
         <source>Pads - bank B (9-16)</source>
         <translation>パッド - バンク B (9-16)</translation>
-    </message>
-    <message>
-        <source>Plug in your MiniLab 3</source>
-        <translation>MiniLab 3 を接続してください</translation>
     </message>
 </context>
 <context>

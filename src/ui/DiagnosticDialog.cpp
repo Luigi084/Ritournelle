@@ -2,6 +2,7 @@
 #include "DiagnosticDialog.h"
 
 #include <QApplication>
+#include <QCheckBox>
 #include <QClipboard>
 #include <QDateTime>
 #include <QDir>
@@ -37,11 +38,14 @@ DiagnosticDialog::DiagnosticDialog(rt::device::MiniLabDevice* device, QWidget* p
     m_text->setLineWrapMode(QPlainTextEdit::NoWrap);
     m_text->setFont(QFontDatabase::systemFont(QFontDatabase::FixedFont));
     lay->addWidget(m_text, 1);
+    auto* testRow = new QHBoxLayout;   // for the test of a keyboard
     auto* row = new QHBoxLayout;
     m_pause = new QPushButton;
     m_pause->setCheckable(true);
     m_identity = new QPushButton;
     m_clear = new QPushButton;
+    m_listenAll = new QCheckBox;
+    m_mark = new QPushButton;
     m_copy = new QPushButton;
     m_save = new QPushButton;
     m_close = new QPushButton;
@@ -52,9 +56,24 @@ DiagnosticDialog::DiagnosticDialog(rt::device::MiniLabDevice* device, QWidget* p
     row->addWidget(m_copy);
     row->addWidget(m_save);
     row->addWidget(m_close);
+    testRow->addWidget(m_mark);
+    testRow->addWidget(m_listenAll);
+    testRow->addStretch(1);
+    lay->addLayout(testRow);
     lay->addLayout(row);
 
     connect(m_clear, &QPushButton::clicked, m_text, &QPlainTextEdit::clear);
+    connect(m_mark, &QPushButton::clicked, this, [this] {
+        note(QStringLiteral("========== MARK %1 ==========").arg(++m_marks));
+        m_mark->setText(tr("Mark %1").arg(m_marks + 1));
+    });
+    connect(m_clear, &QPushButton::clicked, this, [this] {
+        m_marks = 0;
+        m_mark->setText(tr("Mark %1").arg(1));
+    });
+    connect(m_listenAll, &QCheckBox::toggled, this, [this](bool on) {
+        if (m_device) m_device->setListenAll(on);
+    });
     connect(m_copy, &QPushButton::clicked, this, [this] { QApplication::clipboard()->setText(header() + m_text->toPlainText()); });
     connect(m_save, &QPushButton::clicked, this, &DiagnosticDialog::save);
     connect(m_close, &QPushButton::clicked, this, &QDialog::close);
@@ -83,6 +102,11 @@ void DiagnosticDialog::setAudioInfo(std::function<QString()> info) {
     refreshHeader();
 }
 
+void DiagnosticDialog::hideEvent(QHideEvent* e) {
+    m_listenAll->setChecked(false);
+    QDialog::hideEvent(e);
+}
+
 void DiagnosticDialog::changeEvent(QEvent* e) {
     if (e->type() == QEvent::LanguageChange) retranslate();
     QDialog::changeEvent(e);
@@ -95,6 +119,11 @@ void DiagnosticDialog::retranslate() {
     m_identity->setText(tr("Ask the keyboard who it is"));
     m_identity->setToolTip(tr("Sends the MIDI identity request: the answer shows the model and the firmware version."));
     m_clear->setText(tr("Clear"));
+    m_mark->setText(tr("Mark %1").arg(m_marks + 1));
+    m_mark->setToolTip(tr("Adds a numbered line to the list, to tell the steps of a test apart."));
+    m_listenAll->setText(tr("All the keyboard's ports"));
+    m_listenAll->setToolTip(tr("Also shows what the keyboard sends on its other MIDI ports, which Ritournelle does not use. "
+                               "For a test of a new keyboard."));
     m_copy->setText(tr("Copy all"));
     m_save->setText(tr("Save..."));
     m_close->setText(tr("Close"));
@@ -120,6 +149,11 @@ QString DiagnosticDialog::header() const {
                      .arg(QString::fromStdString(id.versionString()));
     } else {
         h += QStringLiteral("Device: none\n");
+    }
+    if (m_device) {
+        // Every port of the system: how it names the keyboard's ports is what a new keyboard is found by.
+        h += QStringLiteral("Inputs: %1\n").arg(m_device->systemInputs().isEmpty() ? QStringLiteral("-") : QStringLiteral("\"") + m_device->systemInputs().join(QStringLiteral("\", \"")) + QStringLiteral("\""));
+        h += QStringLiteral("Outputs: %1\n").arg(m_device->systemOutputs().isEmpty() ? QStringLiteral("-") : QStringLiteral("\"") + m_device->systemOutputs().join(QStringLiteral("\", \"")) + QStringLiteral("\""));
     }
     return h + QLatin1Char('\n');
 }

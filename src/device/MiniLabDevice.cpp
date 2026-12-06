@@ -99,6 +99,12 @@ void MiniLabDevice::rescan() {
     scan();
 }
 
+void MiniLabDevice::setPreferredFamily(int family) {
+    if (family == m_preferredFamily) return;
+    m_preferredFamily = family;
+    if (isConnected()) rescan();   // the preferred one opened, if it is plugged in (else the same again)
+}
+
 void MiniLabDevice::scan() {
     try {
         if (!m_probeIn) {
@@ -119,7 +125,11 @@ void MiniLabDevice::scan() {
     }
     const QStringList ins = portNames(m_probeIn.get());
     const QStringList outs = portNames(m_probeOut.get());
-    const DevicePorts found = chooseDevicePorts(toStd(ins), toStd(outs));
+    m_systemIns = ins;
+    m_systemOuts = outs;
+    m_present.clear();
+    for (const cs_model* m : modelsPresent(toStd(ins))) m_present << QString::fromUtf8(m->name);
+    const DevicePorts found = chooseDevicePorts(toStd(ins), toStd(outs), m_preferredFamily);
     if (m_in) {
         // Still there (by name: numbers change when other devices come and go)?
         const bool inStill = ins.contains(QString::fromStdString(m_ports.inputName));
@@ -162,6 +172,52 @@ void MiniLabDevice::open(const DevicePorts& ports) {
     emit connectedChanged(true);
     requestIdentity();
     takeDisplay();
+    if (m_listenAll) openExtraPorts();
+}
+
+void MiniLabDevice::setListenAll(bool on) {
+    m_listenAll = on;
+    if (on && isConnected()) openExtraPorts();
+    else closeExtraPorts();
+}
+
+void MiniLabDevice::openExtraPorts() {
+    closeExtraPorts();
+    if (!m_model) return;
+    for (int i = 0; i < m_systemIns.size(); ++i) {
+        const std::string name = m_systemIns[i].toStdString();
+        if (name == m_ports.inputName || identifyPort(name).model != m_model) continue;
+        try {
+            auto port = std::make_unique<ExtraPort>();
+            port->self = this;
+            port->name = m_systemIns[i];
+            port->in = std::make_unique<RtMidiIn>(RtMidi::UNSPECIFIED, kClientName, 1000);
+            port->in->setErrorCallback(&errorCallback, this);
+            port->in->openPort(static_cast<unsigned>(i), std::string(kClientName) + " listen");
+            if (!port->in->isPortOpen()) continue;
+            port->in->ignoreTypes(false, true, true);
+            port->in->setCallback(&MiniLabDevice::onExtraMidi, port.get());
+            emit midiLogged(true, QByteArray(), QStringLiteral("Listening to \"%1\" too").arg(port->name));
+            m_extra.push_back(std::move(port));
+        } catch (const RtMidiError& e) {
+            emit problem(QString::fromStdString(e.getMessage()));
+        }
+    }
+}
+
+void MiniLabDevice::closeExtraPorts() {
+    for (auto& p : m_extra)
+        if (p->in) p->in->cancelCallback();
+    m_extra.clear();
+}
+
+void MiniLabDevice::onExtraMidi(double, std::vector<unsigned char>* message, void* user) {
+    if (!message || message->empty()) return;
+    auto* port = static_cast<ExtraPort*>(user);
+    MiniLabDevice* self = port->self;
+    const QByteArray bytes(reinterpret_cast<const char*>(message->data()), static_cast<int>(message->size()));
+    const QString meaning = QStringLiteral("on \"%1\" (not used)").arg(port->name);
+    QMetaObject::invokeMethod(self, [self, bytes, meaning] { emit self->midiLogged(true, bytes, meaning); }, Qt::QueuedConnection);
 }
 
 void MiniLabDevice::close(bool notify) {
@@ -171,6 +227,7 @@ void MiniLabDevice::close(bool notify) {
         const size_t n = cs_disconnect(m_model, buf, sizeof buf);
         if (n) send(buf, n, QStringLiteral("Display given back to the device"));
     }
+    closeExtraPorts();
     if (m_in) m_in->cancelCallback();
     m_in.reset();
     m_out.reset();
@@ -230,6 +287,11 @@ void MiniLabDevice::showValue(bool fader, int value, const QString& line1, const
     const size_t n = cs_value(m_model, fader ? CS_BAR_FADER : CS_BAR_KNOB, qBound(0, value, 127), a.c_str(), b.c_str(),
                               buf, sizeof buf);
     if (n) send(buf, n, QStringLiteral("Display: value %1 \"%2\" / \"%3\"").arg(value).arg(QString::fromStdString(a), QString::fromStdString(b)));
+}
+
+void MiniLabDevice::relightPads() {
+    for (int i = 0; i < static_cast<int>(m_pads.size()); ++i)
+        if (m_pads[i].isValid()) setPadColor(i, m_pads[i]);
 }
 
 void MiniLabDevice::setPadColor(int pad, const QColor& color) {
@@ -293,7 +355,8 @@ void MiniLabDevice::handle(const QByteArray& msg) {
             emit identityReceived();
             return;
         }
-        const DeviceState st = parseDeviceState(b, static_cast<size_t>(msg.size()));
+        // The state messages are the MiniLab 3's (measured on it); other devices are not read with them.
+        const DeviceState st = family() == CS_FAMILY_MINILAB3 ? parseDeviceState(b, static_cast<size_t>(msg.size())) : DeviceState{};
         if (st.kind == DeviceState::PadBank) {
             emit midiLogged(true, msg, QStringLiteral("Pad bank %1").arg(st.value == 0 ? QStringLiteral("A") : QStringLiteral("B")));
             if (m_padBank != st.value) {
@@ -323,6 +386,34 @@ void MiniLabDevice::handle(const QByteArray& msg) {
     handleChannel(msg);
 }
 
+bool MiniLabDevice::keyLabCommand(int status, int d1, int d2, const QByteArray& msg) {
+    // KeyLab Essential mk3, DAW program, channel 1 (labsupport's table; to be confirmed on the device).
+    if (family() != CS_FAMILY_KEYLAB_ESSENTIAL_MK3 || status != 0xB0) return false;
+    const bool down = d2 >= 64;
+    int command = -1;
+    QString name;
+    switch (d1) {
+    case 23:   // Tap: the same as the MiniLab's Shift + Pad 8
+        emit midiLogged(true, msg, QStringLiteral("Tap tempo %1").arg(down ? QStringLiteral("down") : QStringLiteral("up")));
+        emit buttonChanged(CS_BTN_TAP, down);
+        return true;
+    case 27: command = Metronome; name = QStringLiteral("Metronome"); break;
+    case 40: command = Save; name = QStringLiteral("Save"); break;
+    case 41: command = Quantize; name = QStringLiteral("Quantize"); break;
+    case 42: command = Undo; name = QStringLiteral("Undo"); break;
+    case 43: command = Redo; name = QStringLiteral("Redo"); break;
+    case 118: command = Bank; name = QStringLiteral("Bank"); break;
+    case 119: command = Part; name = QStringLiteral("Part"); break;
+    default: return false;
+    }
+    m_lastActivity.restart();
+    emit midiLogged(true, msg, QStringLiteral("%1 button %2").arg(name, down ? QStringLiteral("down") : QStringLiteral("up")));
+    // The pad bank may have changed (its lights are ignored while it is hidden): all of them sent again.
+    if (!down && (command == Bank || command == Part)) QTimer::singleShot(150, this, &MiniLabDevice::relightPads);
+    emit commandButton(command, down);
+    return true;
+}
+
 void MiniLabDevice::handleChannel(const QByteArray& msg) {
     const auto at = [&](int i) { return i < msg.size() ? static_cast<uint8_t>(msg[i]) : 0; };
     const int status = at(0), d1 = at(1), d2 = at(2);
@@ -334,7 +425,8 @@ void MiniLabDevice::handleChannel(const QByteArray& msg) {
     const int channel = (status & 0x0F) + 1;
     m_lastActivity.restart();
 
-    if (m_model && (cs_other_mode(m_model, status, d1, d2) || isUserProgramControl(status, d1))) {
+    if (keyLabCommand(status, d1, d2, msg)) return;
+    if (m_model && (cs_other_mode(m_model, status, d1, d2) || (family() == CS_FAMILY_MINILAB3 && isUserProgramControl(status, d1)))) {
         emit midiLogged(true, msg, QStringLiteral("Control of another program (not DAW)"));
         setWrongMode(true);
         return;
@@ -345,6 +437,13 @@ void MiniLabDevice::handleChannel(const QByteArray& msg) {
     case CS_EV_PAD:
         emit midiLogged(true, msg, e.value ? QStringLiteral("Pad %1 pressed, velocity %2").arg(e.index + 1).arg(e.value)
                                            : QStringLiteral("Pad %1 released").arg(e.index + 1));
+        // The MiniLab 3 tells its bank by SysEx; the others by the pad played (1-8: A, 9-16: B). Their lights of
+        // the bank not shown are ignored by the device: sent again when it shows.
+        if (e.value && family() != CS_FAMILY_MINILAB3 && m_padBank != e.index / 8) {
+            m_padBank = e.index / 8;
+            relightPads();
+            emit padBankChanged(m_padBank);
+        }
         emit padChanged(e.index, e.value);
         return;
     case CS_EV_KNOB:
@@ -397,15 +496,20 @@ void MiniLabDevice::handleChannel(const QByteArray& msg) {
         emit midiLogged(true, msg, QStringLiteral("Channel pressure %1").arg(d1));
         emit pressureChanged(d1);
         return;
-    case 0xA0:
-        // Pads (channel 10, notes 36-51): about every 7.5 ms while a pad is held.
-        if (channel == 10 && d1 >= 36 && d1 < 36 + padCount()) {
-            emit midiLogged(true, msg, QStringLiteral("Pad %1 pressure %2").arg(d1 - 35).arg(d2));
-            emit padPressure(d1 - 36, d2);
-            return;
+    case 0xA0: {
+        // A pad's pressure (about every 7.5 ms while it is held): the pad its note would be.
+        if (m_model) {
+            cs_decoder probe = m_decoder;   // a copy: the device's own decoder keeps its state
+            const cs_event pe = cs_decode(&probe, 0x90 | (status & 0x0F), d1, 1, m_clock.elapsed());
+            if (pe.kind == CS_EV_PAD) {
+                emit midiLogged(true, msg, QStringLiteral("Pad %1 pressure %2").arg(pe.index + 1).arg(d2));
+                emit padPressure(pe.index, d2);
+                return;
+            }
         }
         emit midiLogged(true, msg, QStringLiteral("Key pressure %1 (%2) = %3").arg(d1).arg(noteName(d1)).arg(d2));
         return;
+    }
     case 0xC0:
         emit midiLogged(true, msg, QStringLiteral("Program change %1, channel %2").arg(d1 + 1).arg(channel));
         return;

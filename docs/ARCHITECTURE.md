@@ -24,7 +24,9 @@ src/
     Identity       demande / réponse d'identité MIDI (C++ pur, testé)
     OledText       texte UTF-8 -> ASCII de l'écran (accents, cyrillique...) (C++ pur, testé)
     DeviceState    messages d'état envoyés par le clavier : programme, banque de pads (C++ pur, testé)
-    MiniLabDevice  QObject : branchement / débranchement, décodage en signaux, écran, lumières
+    MiniLabDevice  QObject : branchement / débranchement, décodage en signaux, écran, lumières ; tout clavier que
+                   labsupport connaît (MiniLab 3, KeyLab Essential mk3...), famille préférée quand il y en a
+                   plusieurs, boutons du KeyLab que labsupport laisse de côté (Metro, Save, Undo...)
   audio/     Le son
     Sounds         liste des sons d'une banque, familles General MIDI, notes de batterie des pads (C++ pur, testé)
     Synth          FluidSynth : charge une banque .sf2, joue, rend des échantillons (C++ pur, testé sans carte son)

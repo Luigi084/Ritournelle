@@ -4,6 +4,10 @@
 <context>
     <name>DiagnosticDialog</name>
     <message>
+        <source>Mark %1</source>
+        <translation>Segno %1</translation>
+    </message>
+    <message>
         <source>MIDI diagnostic</source>
         <translation>Diagnostica MIDI</translation>
     </message>
@@ -26,6 +30,18 @@
     <message>
         <source>Clear</source>
         <translation>Cancella</translation>
+    </message>
+    <message>
+        <source>Adds a numbered line to the list, to tell the steps of a test apart.</source>
+        <translation>Aggiunge una riga numerata alla lista, per distinguere i passi di una prova.</translation>
+    </message>
+    <message>
+        <source>All the keyboard's ports</source>
+        <translation>Tutte le porte della tastiera</translation>
+    </message>
+    <message>
+        <source>Also shows what the keyboard sends on its other MIDI ports, which Ritournelle does not use. For a test of a new keyboard.</source>
+        <translation>Mostra anche cosa invia la tastiera sulle sue altre porte MIDI, che Ritournelle non usa. Per provare una nuova tastiera.</translation>
     </message>
     <message>
         <source>Copy all</source>
@@ -550,6 +566,10 @@
         <translation>Manopola %1</translation>
     </message>
     <message>
+        <source>Layer %1 volume</source>
+        <translation>Volume livello %1</translation>
+    </message>
+    <message>
         <source>Fader %1</source>
         <translation>Fader %1</translation>
     </message>
@@ -560,6 +580,26 @@
     <message>
         <source>Tap tempo</source>
         <translation>Tap tempo</translation>
+    </message>
+    <message>
+        <source>Metronome on</source>
+        <translation>Metronomo attivo</translation>
+    </message>
+    <message>
+        <source>Metronome off</source>
+        <translation>Metronomo spento</translation>
+    </message>
+    <message>
+        <source>Last layer undone</source>
+        <translation>Ultimo livello annullato</translation>
+    </message>
+    <message>
+        <source>Nothing to undo</source>
+        <translation>Niente da annullare</translation>
+    </message>
+    <message>
+        <source>Project saved</source>
+        <translation>Progetto salvato</translation>
     </message>
     <message>
         <source>New project</source>
@@ -620,10 +660,6 @@
     <message>
         <source>Closes the connection to the keyboard and searches for it again.</source>
         <translation>Chiude la connessione alla tastiera e la cerca di nuovo.</translation>
-    </message>
-    <message>
-        <source>Main encoder: turn to change the sound, press for the next family. Pads of bank A: drums. Faders: volume, reverb, chorus, drums. Knobs 1 and 2: volume and pan of the keys. Loop: Shift + Pad 7 records, Shift + Pad 6 plays or stops, Shift + Pad 4 undoes; pads of bank B (Shift + Pad 2): one pad per layer, press to record, mute or hear, hold to remove. Notes repeating by themselves? The MiniLab's arpeggiator is on: Shift + Pad 1 turns it off.</source>
-        <translation>Encoder principale: ruotalo per cambiare suono, premilo per la famiglia successiva. Pad del banco A: batteria. Fader: volume, riverbero, chorus, batteria. Manopole 1 e 2: volume e pan della tastiera. Loop: Shift + Pad 7 registra, Shift + Pad 6 riproduce o ferma, Shift + Pad 4 annulla; pad del banco B (Shift + Pad 2): un pad per livello, premi per registrare, silenziare o ascoltare, tieni premuto per cancellare. Le note si ripetono da sole? L'arpeggiatore del MiniLab è attivo: Shift + Pad 1 lo spegne.</translation>
     </message>
     <message>
         <source>&amp;File</source>
@@ -778,12 +814,36 @@
         <translation>&amp;Informazioni su Ritournelle</translation>
     </message>
     <message>
-        <source>Looking for your MiniLab 3... Plug it in with its USB cable.</source>
-        <translation>Ricerca del tuo MiniLab 3... Collegalo con il suo cavo USB.</translation>
+        <source>&amp;Controller</source>
+        <translation>&amp;Controller</translation>
+    </message>
+    <message>
+        <source>%1 (plugged in: %2)</source>
+        <translation>%1 (collegato: %2)</translation>
+    </message>
+    <message>
+        <source>&amp;Automatic (the MiniLab 3 first when both are plugged in)</source>
+        <translation>&amp;Automatico (prima la MiniLab 3 se sono collegate entrambe)</translation>
+    </message>
+    <message>
+        <source>Main encoder: turn to change the sound, press for the next family. Pads of bank A: drums; bank B: one pad per loop layer, press to record, mute or hear, hold to remove. Knobs 1 and 2: volume and pan of the keys, 3 to 8: the sound. Faders 1 to 4: volume, reverb, chorus, drums; 5 to 9: volume of loop layers 1 to 5. Record, Play, Stop: the loop; Undo: its last layer; Metronome: on or off; Tap: tempo; Save: the project.</source>
+        <translation>Encoder principale: gira per cambiare suono, premi per la famiglia successiva. Pad del banco A: batteria; banco B: un pad per livello del loop, premi per registrare, silenziare o ascoltare, tieni premuto per rimuovere. Manopole 1 e 2: volume e panorama dei tasti, da 3 a 8: il suono. Fader da 1 a 4: volume, riverbero, chorus, batteria; da 5 a 9: volume dei livelli 1-5 del loop. Record, Play, Stop: il loop; Undo: il suo ultimo livello; Metronome: attivo o spento; Tap: tempo; Save: il progetto.</translation>
+    </message>
+    <message>
+        <source>Main encoder: turn to change the sound, press for the next family. Pads of bank A: drums. Faders: volume, reverb, chorus, drums. Knobs 1 and 2: volume and pan of the keys. Loop: Shift + Pad 7 records, Shift + Pad 6 plays or stops, Shift + Pad 4 undoes; pads of bank B (Shift + Pad 2): one pad per layer, press to record, mute or hear, hold to remove. Notes repeating by themselves? The MiniLab's arpeggiator is on: Shift + Pad 1 turns it off.</source>
+        <translation>Encoder principale: ruotalo per cambiare suono, premilo per la famiglia successiva. Pad del banco A: batteria. Fader: volume, riverbero, chorus, batteria. Manopole 1 e 2: volume e pan della tastiera. Loop: Shift + Pad 7 registra, Shift + Pad 6 riproduce o ferma, Shift + Pad 4 annulla; pad del banco B (Shift + Pad 2): un pad per livello, premi per registrare, silenziare o ascoltare, tieni premuto per cancellare. Le note si ripetono da sole? L'arpeggiatore del MiniLab è attivo: Shift + Pad 1 lo spegne.</translation>
+    </message>
+    <message>
+        <source>Looking for your keyboard (MiniLab 3 or KeyLab Essential mk3)... Plug it in with its USB cable.</source>
+        <translation>Ricerca della tua tastiera (MiniLab 3 o KeyLab Essential mk3)... Collegala con il suo cavo USB.</translation>
     </message>
     <message>
         <source>Your %1 is not in DAW mode: press Shift + Pad 3 until its display shows DAW.</source>
         <translation>Il tuo %1 non è in modalità DAW: premi Shift + Pad 3 finché il display mostra DAW.</translation>
+    </message>
+    <message>
+        <source>Your %1 left its DAW program (another program was chosen on it): click Reconnect to give it back.</source>
+        <translation>La tua %1 ha lasciato il programma DAW (è stato scelto un altro programma): fai clic su Riconnetti per restituirglielo.</translation>
     </message>
     <message>
         <source>%1 connected.</source>
@@ -830,6 +890,18 @@
         <translation>Registra</translation>
     </message>
     <message>
+        <source>Rewind</source>
+        <translation>Indietro</translation>
+    </message>
+    <message>
+        <source>Forward</source>
+        <translation>Avanti</translation>
+    </message>
+    <message>
+        <source>Button %1</source>
+        <translation>Pulsante %1</translation>
+    </message>
+    <message>
         <source>About Ritournelle</source>
         <translation>Informazioni su Ritournelle</translation>
     </message>
@@ -838,8 +910,8 @@
         <translation>&lt;p&gt;Di %1. Pagina di download: %2&lt;/p&gt;</translation>
     </message>
     <message>
-        <source>&lt;p&gt;Free software for the Arturia MiniLab 3: sounds, looper and recording.&lt;/p&gt;&lt;p&gt;Licence: GNU GPL version 3 or later. Source code and downloads: %1&lt;/p&gt;&lt;p&gt;Uses Qt (LGPL), FluidSynth (LGPL), labsupport by Simon Peter (BSD-2-Clause), RtMidi by Gary P. Scavone (MIT-like licence), miniaudio by David Reid (public domain), and the GeneralUser GS sounds by S. Christian Collins. MiniLab is a trademark of Arturia; Ritournelle is not affiliated with Arturia.&lt;/p&gt;</source>
-        <translation>&lt;p&gt;Software libero per Arturia MiniLab 3: suoni, looper e registrazione.&lt;/p&gt;&lt;p&gt;Licenza: GNU GPL versione 3 o successiva. Codice sorgente e download: %1&lt;/p&gt;&lt;p&gt;Usa Qt (LGPL), FluidSynth (LGPL), labsupport di Simon Peter (BSD-2-Clause), RtMidi di Gary P. Scavone (licenza simile a MIT), miniaudio di David Reid (pubblico dominio) e i suoni GeneralUser GS di S. Christian Collins. MiniLab è un marchio di Arturia; Ritournelle non è affiliato ad Arturia.&lt;/p&gt;</translation>
+        <source>&lt;p&gt;Free software for the Arturia MiniLab 3 and KeyLab Essential mk3: sounds, looper and recording.&lt;/p&gt;&lt;p&gt;Licence: GNU GPL version 3 or later. Source code and downloads: %1&lt;/p&gt;&lt;p&gt;Uses Qt (LGPL), FluidSynth (LGPL), labsupport by Simon Peter (BSD-2-Clause), RtMidi by Gary P. Scavone (MIT-like licence), miniaudio by David Reid (public domain), and the GeneralUser GS sounds by S. Christian Collins. MiniLab and KeyLab are trademarks of Arturia; Ritournelle is not affiliated with Arturia.&lt;/p&gt;</source>
+        <translation>&lt;p&gt;Software libero per Arturia MiniLab 3 e KeyLab Essential mk3: suoni, looper e registrazione.&lt;/p&gt;&lt;p&gt;Licenza: GNU GPL versione 3 o successiva. Codice sorgente e download: %1&lt;/p&gt;&lt;p&gt;Usa Qt (LGPL), FluidSynth (LGPL), labsupport di Simon Peter (BSD-2-Clause), RtMidi di Gary P. Scavone (licenza simile a MIT), miniaudio di David Reid (pubblico dominio) e i suoni GeneralUser GS di S. Christian Collins. MiniLab e KeyLab sono marchi di Arturia; Ritournelle non è affiliato ad Arturia.&lt;/p&gt;</translation>
     </message>
     <message>
         <source>Close</source>
@@ -1540,12 +1612,12 @@
 <context>
     <name>SurfaceView</name>
     <message>
-        <source>MiniLab 3 view</source>
-        <translation>Vista del MiniLab 3</translation>
+        <source>%1 view</source>
+        <translation>Vista di %1</translation>
     </message>
     <message>
-        <source>Shows the knobs, faders, pads and keys of the MiniLab 3 as you play them.</source>
-        <translation>Mostra manopole, fader, pad e tasti del MiniLab 3 mentre li suoni.</translation>
+        <source>Shows the knobs, faders, pads and keys of the %1 as you play them.</source>
+        <translation>Mostra manopole, fader, pad e tasti di %1 mentre suoni.</translation>
     </message>
     <message>
         <source>C</source>
@@ -1608,16 +1680,16 @@
         <translation>Sustain</translation>
     </message>
     <message>
+        <source>Plug in your keyboard</source>
+        <translation>Collega la tua tastiera</translation>
+    </message>
+    <message>
         <source>Pads - bank A (1-8)</source>
         <translation>Pad - banco A (1-8)</translation>
     </message>
     <message>
         <source>Pads - bank B (9-16)</source>
         <translation>Pad - banco B (9-16)</translation>
-    </message>
-    <message>
-        <source>Plug in your MiniLab 3</source>
-        <translation>Collega il tuo MiniLab 3</translation>
     </message>
 </context>
 <context>

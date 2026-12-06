@@ -7,6 +7,7 @@
 class QLabel;
 class QPlainTextEdit;
 class QPushButton;
+class QCheckBox;
 
 namespace rt::device { class MiniLabDevice; }
 
@@ -24,6 +25,7 @@ public:
 
 protected:
     void changeEvent(QEvent* e) override;
+    void hideEvent(QHideEvent* e) override;   // the other ports no longer listened to
 
 private:
     void retranslate();
@@ -37,6 +39,9 @@ private:
     QLabel* m_info = nullptr;
     QPlainTextEdit* m_text = nullptr;
     QPushButton* m_pause = nullptr;
+    QCheckBox* m_listenAll = nullptr;
+    QPushButton* m_mark = nullptr;   // a numbered line in the list, between the steps of a test
+    int m_marks = 0;
     QPushButton* m_clear = nullptr;
     QPushButton* m_copy = nullptr;
     QPushButton* m_save = nullptr;

@@ -24,14 +24,16 @@ namespace rt::device {
 // application: finds it among the system's MIDI ports and follows it when it is plugged in or out,
 // decodes its controls into signals, and drives its display and pad lights.
 //
-// The device must be in its DAW program (Shift + Pad 3): the computer cannot switch it. In another
-// program its controls send other messages; wrongMode() then tells the application to ask the user.
+// The device must be in its DAW program: the MiniLab 3 by the user (Shift + Pad 3), the KeyLab Essential mk3
+// by the computer (connect selects it). In another program its controls send other messages; wrongMode() then
+// tells the application to ask the user.
 //
 // RtMidi delivers messages on its own thread; they are passed to this object's thread before anything
 // else happens, so every signal is emitted on the thread that owns the object (the GUI thread).
 class MiniLabDevice : public QObject {
     Q_OBJECT
 public:
+    enum Command { Metronome, Save, Quantize, Undo, Redo, Bank, Part };
     explicit MiniLabDevice(QObject* parent = nullptr);
     ~MiniLabDevice() override;   // gives the display back to the device
 
@@ -42,6 +44,17 @@ public:
     bool canDisplay() const { return m_out != nullptr; }
     bool wrongMode() const { return m_wrongMode; }
     QString modelName() const;
+    int family() const { return m_model ? static_cast<int>(m_model->family) : 0; }   // cs_family, 0 when none
+    // The family to take when several devices are plugged in (cs_family; 0: automatic, the MiniLab 3 first).
+    // Changing it while another device is open opens the preferred one, if it is there.
+    void setPreferredFamily(int family);
+    int preferredFamily() const { return m_preferredFamily; }
+    // The supported devices plugged in (model names), and every MIDI port of the system, as last scanned.
+    QStringList devicesPresent() const { return m_present; }
+    QStringList systemInputs() const { return m_systemIns; }
+    QStringList systemOutputs() const { return m_systemOuts; }
+    // For the diagnostic: the device's other input ports listened to as well (their messages only logged).
+    void setListenAll(bool on);
     QString inputPortName() const { return QString::fromStdString(m_ports.inputName); }
     QString outputPortName() const { return QString::fromStdString(m_ports.outputName); }
     const DeviceIdentity& identity() const { return m_identity; }
@@ -82,6 +95,8 @@ signals:
     void pressureChanged(int value);                 // channel pressure (aftertouch)
     // Every message in and out, with a short description, for the MIDI diagnostic window.
     void midiLogged(bool incoming, const QByteArray& bytes, const QString& meaning);
+    // Buttons of the KeyLab Essential mk3 that labsupport leaves out (Command).
+    void commandButton(int command, bool down);
     void problem(const QString& message);            // MIDI system error (English, technical)
 
 private:
@@ -94,6 +109,16 @@ private:
     void send(const uint8_t* data, size_t len, const QString& meaning);
     void setWrongMode(bool on);
     static void onMidi(double stamp, std::vector<unsigned char>* message, void* user);
+    bool keyLabCommand(int status, int d1, int d2, const QByteArray& msg);   // a KeyLab button labsupport leaves out
+    void relightPads();                                                      // every pad light sent again
+    void openExtraPorts();
+    void closeExtraPorts();
+    struct ExtraPort {
+        MiniLabDevice* self = nullptr;
+        QString name;
+        std::unique_ptr<RtMidiIn> in;
+    };
+    static void onExtraMidi(double stamp, std::vector<unsigned char>* message, void* user);
 
     std::unique_ptr<RtMidiIn> m_probeIn;
     std::unique_ptr<RtMidiOut> m_probeOut;
@@ -112,6 +137,10 @@ private:
     std::vector<QColor> m_pads;
     QColor m_buttonLights[64];   // by cs_button
     int m_padBank = -1;
+    int m_preferredFamily = 0;
+    QStringList m_present, m_systemIns, m_systemOuts;
+    bool m_listenAll = false;
+    std::vector<std::unique_ptr<ExtraPort>> m_extra;
     QString m_lastProblem;
 };
 

@@ -125,6 +125,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     m_tabs->setCurrentIndex(std::clamp(QSettings().value(QStringLiteral("window/tab"), 0).toInt(), 0, 1));
     connect(m_tabs, &QTabWidget::currentChanged, this, [](int i) { QSettings().setValue(QStringLiteral("window/tab"), i); });
     m_surface = new SurfaceView;
+    m_surface->setFamily(QSettings().value(QStringLiteral("device/lastFamily"), 0).toInt());   // drawn as last plugged in
     connect(m_scores, &ScorePanel::guideChanged, m_surface, &SurfaceView::setGuideNotes);
     split->addWidget(m_tabs);
     split->addWidget(m_surface);
@@ -152,7 +153,12 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     // Keyboard -> view, display and lights
     connect(m_reconnect, &QPushButton::clicked, m_device, &MiniLabDevice::rescan);
     connect(m_device, &MiniLabDevice::connectedChanged, this, [this](bool on) {
+        if (on) {
+            m_surface->setFamily(m_device->family());   // the keyboard drawn is the one plugged in
+            QSettings().setValue(QStringLiteral("device/lastFamily"), m_device->family());
+        }
         m_surface->setConnected(on);
+        refreshHint();
         if (on) {
             m_problem.clear();
             lightPads();
@@ -228,6 +234,12 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
         if (fader >= 0 && fader < 4) {
             m_engine->setLevel(levels[fader], value);
             showValue(true, value, SoundPanel::levelName(levels[fader], true));
+        } else if (fader >= 4 && fader < 9) {
+            // A keyboard with more faders (KeyLab: 9): faders 5-9 are the volumes of loop layers 1-5.
+            const int layer = fader - 4;
+            const auto& layers = m_engine->looper().layers();
+            if (layer < static_cast<int>(layers.size())) m_engine->loopSetMix(layer, value, layers[layer].pan);
+            showValue(true, value, oled(QT_TR_NOOP("Layer %1 volume")).arg(layer + 1));
         } else {
             showValue(true, value, oled(QT_TR_NOOP("Fader %1")).arg(fader + 1));
         }
@@ -265,6 +277,31 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
             showBriefly();
             break;
         }
+    });
+    // Buttons of the KeyLab Essential mk3 the MiniLab does not have.
+    connect(m_device, &MiniLabDevice::commandButton, this, [this](int command, bool down) {
+        if (!down) return;
+        QString line;
+        switch (command) {
+        case MiniLabDevice::Metronome: {
+            const bool on = !m_engine->looper().metronome();
+            m_engine->setMetronome(on);
+            line = on ? oled(QT_TR_NOOP("Metronome on")) : oled(QT_TR_NOOP("Metronome off"));
+            break;
+        }
+        case MiniLabDevice::Undo:
+            line = m_engine->loopUndo() ? oled(QT_TR_NOOP("Last layer undone")) : oled(QT_TR_NOOP("Nothing to undo"));
+            break;
+        case MiniLabDevice::Save:
+            if (!saveProject(false)) return;
+            line = oled(QT_TR_NOOP("Project saved"));
+            break;
+        default:
+            return;   // Quantize, Redo, Bank, Part: no role in Ritournelle
+        }
+        m_surface->setTransport(line);
+        sendDisplay(QStringLiteral("Ritournelle"), line);
+        showBriefly();
     });
     connect(m_device, &MiniLabDevice::noteChanged, this, [this](int note, int velocity, int channel) {
         if (channel == 10) return;   // pads outside the 16 known (decoded as padChanged)
@@ -441,7 +478,7 @@ void MainWindow::openProject() {
     saveSession();
 }
 
-void MainWindow::saveProject(bool choosePath) {
+bool MainWindow::saveProject(bool choosePath) {
     QString path = m_projectPath;
     if (choosePath || path.isEmpty()) {
         const QString start = path.isEmpty()
@@ -450,20 +487,21 @@ void MainWindow::saveProject(bool choosePath) {
                                   : path;
         QDir().mkpath(QFileInfo(start).absolutePath());
         path = QFileDialog::getSaveFileName(this, tr("Save the project"), start, tr("Ritournelle projects (*.rit *.ritournelle)"));
-        if (path.isEmpty()) return;
+        if (path.isEmpty()) return false;
         if (!path.endsWith(QStringLiteral(".rit"), Qt::CaseInsensitive) && !path.endsWith(QStringLiteral(".ritournelle"), Qt::CaseInsensitive))
             path += QStringLiteral(".rit");
     }
     QString error;
     if (!writeJson(path, m_engine->projectData(), error)) {
         Dialogs::warning(this, tr("Save the project"), tr("%1 cannot be written: %2").arg(QDir::toNativeSeparators(path), error));
-        return;
+        return false;
     }
     m_projectPath = path;
     QSettings().setValue(QStringLiteral("project/path"), path);
     showTitle();
     m_status->setText(tr("Project saved: %1").arg(QDir::toNativeSeparators(path)));
     QTimer::singleShot(4000, this, &MainWindow::refreshStatus);
+    return true;
 }
 
 MainWindow::~MainWindow() {
@@ -546,6 +584,31 @@ void MainWindow::buildMenus() {
     m_reconnectAction = m_keyboardMenu->addAction(QString(), m_device, &MiniLabDevice::rescan);
     m_diagnosticAction = m_keyboardMenu->addAction(QString(), this, &MainWindow::openDiagnostic);
     m_diagnosticAction->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_D));
+    // Which keyboard, when several are plugged in (one is found by itself otherwise).
+    m_controllerMenu = m_keyboardMenu->addMenu(QString());
+    m_controllers = new QActionGroup(this);
+    const auto addController = [this](int family) {
+        QAction* a = m_controllerMenu->addAction(QString());
+        a->setCheckable(true);
+        a->setData(family);
+        m_controllers->addAction(a);
+        connect(a, &QAction::triggered, this, [this, family] {
+            QSettings().setValue(QStringLiteral("device/preferred"), family);
+            m_device->setPreferredFamily(family);
+        });
+        return a;
+    };
+    m_controllerAuto = addController(0);
+    m_controllerMenu->addSeparator();
+    m_controllerMiniLab = addController(CS_FAMILY_MINILAB3);
+    m_controllerKeyLab = addController(CS_FAMILY_KEYLAB_ESSENTIAL_MK3);
+    {
+        const int preferred = QSettings().value(QStringLiteral("device/preferred"), 0).toInt();
+        for (QAction* a : m_controllers->actions())
+            if (a->data().toInt() == preferred) a->setChecked(true);
+        m_device->setPreferredFamily(preferred);
+    }
+    connect(m_controllerMenu, &QMenu::aboutToShow, this, &MainWindow::refreshControllerMenu);   // "(plugged in)" up to date
     m_keyboardMenu->addSeparator();
     m_showNames = m_keyboardMenu->addAction(QString());
     m_showNames->setCheckable(true);
@@ -626,11 +689,7 @@ void MainWindow::retranslate() {
     m_title->setText(QStringLiteral("Ritournelle"));
     m_reconnect->setText(tr("Reconnect"));
     m_reconnect->setToolTip(tr("Closes the connection to the keyboard and searches for it again."));
-    m_hint->setText(tr("Main encoder: turn to change the sound, press for the next family. Pads of bank A: drums. "
-                       "Faders: volume, reverb, chorus, drums. Knobs 1 and 2: volume and pan of the keys. "
-                       "Loop: Shift + Pad 7 records, Shift + Pad 6 plays or stops, Shift + Pad 4 undoes; "
-                       "pads of bank B (Shift + Pad 2): one pad per layer, press to record, mute or hear, hold to remove. "
-                       "Notes repeating by themselves? The MiniLab's arpeggiator is on: Shift + Pad 1 turns it off."));
+    refreshHint();
     m_fileMenu->setTitle(tr("&File"));
     m_takeAction->setText(tr("&Record / stop recording"));
     m_exportTake->setText(tr("&Export the recording..."));
@@ -648,6 +707,7 @@ void MainWindow::retranslate() {
     m_keyboardMenu->setTitle(tr("&Keyboard"));
     m_reconnectAction->setText(tr("&Reconnect"));
     m_diagnosticAction->setText(tr("MIDI &diagnostic..."));
+    refreshControllerMenu();
     m_showNames->setText(tr("Show the &names of the notes on the keys"));
     m_fixedVelocity->setText(tr("Same &loudness for every key (velocity off)"));
     m_fixedVelocity->setToolTip(tr("For beginners: every key and pad plays at the same loudness, however hard it is struck."));
@@ -674,13 +734,47 @@ void MainWindow::retranslate() {
     if (m_device->isConnected()) showHome();
 }
 
+void MainWindow::refreshControllerMenu() {
+    m_controllerMenu->setTitle(tr("&Controller"));
+    const QStringList present = m_device->devicesPresent();
+    const auto label = [&present](const QString& name, const QString& prefix) {
+        for (const QString& p : present)
+            if (p.startsWith(prefix) && (prefix != QLatin1String("KeyLab Essential") || p.endsWith(QLatin1String("mk3"))))
+                return tr("%1 (plugged in: %2)").arg(name, p);
+        return name;
+    };
+    m_controllerAuto->setText(tr("&Automatic (the MiniLab 3 first when both are plugged in)"));
+    m_controllerMiniLab->setText(label(QStringLiteral("Arturia &MiniLab 3"), QStringLiteral("MiniLab 3")));
+    m_controllerKeyLab->setText(label(QStringLiteral("Arturia &KeyLab Essential mk3"), QStringLiteral("KeyLab Essential")));
+}
+
+void MainWindow::refreshHint() {
+    const int family = m_device->isConnected() ? m_device->family() : QSettings().value(QStringLiteral("device/lastFamily"), 0).toInt();
+    if (family == CS_FAMILY_KEYLAB_ESSENTIAL_MK3)
+        m_hint->setText(tr("Main encoder: turn to change the sound, press for the next family. Pads of bank A: drums; "
+                           "bank B: one pad per loop layer, press to record, mute or hear, hold to remove. "
+                           "Knobs 1 and 2: volume and pan of the keys, 3 to 8: the sound. Faders 1 to 4: volume, reverb, chorus, "
+                           "drums; 5 to 9: volume of loop layers 1 to 5. Record, Play, Stop: the loop; Undo: its last layer; "
+                           "Metronome: on or off; Tap: tempo; Save: the project."));
+    else
+        m_hint->setText(tr("Main encoder: turn to change the sound, press for the next family. Pads of bank A: drums. "
+                           "Faders: volume, reverb, chorus, drums. Knobs 1 and 2: volume and pan of the keys. "
+                           "Loop: Shift + Pad 7 records, Shift + Pad 6 plays or stops, Shift + Pad 4 undoes; "
+                           "pads of bank B (Shift + Pad 2): one pad per layer, press to record, mute or hear, hold to remove. "
+                           "Notes repeating by themselves? The MiniLab's arpeggiator is on: Shift + Pad 1 turns it off."));
+}
+
 void MainWindow::refreshStatus() {
     QString text;
     if (!m_device->isConnected()) {
-        text = tr("Looking for your MiniLab 3... Plug it in with its USB cable.");
+        text = tr("Looking for your keyboard (MiniLab 3 or KeyLab Essential mk3)... Plug it in with its USB cable.");
         if (!m_problem.isEmpty()) text += QStringLiteral("\n") + m_problem;
     } else if (m_device->wrongMode()) {
-        text = tr("Your %1 is not in DAW mode: press Shift + Pad 3 until its display shows DAW.").arg(m_device->modelName());
+        if (m_device->family() == CS_FAMILY_MINILAB3)
+            text = tr("Your %1 is not in DAW mode: press Shift + Pad 3 until its display shows DAW.").arg(m_device->modelName());
+        else
+            text = tr("Your %1 left its DAW program (another program was chosen on it): click Reconnect to give it back.")
+                       .arg(m_device->modelName());
     } else {
         text = tr("%1 connected.").arg(m_device->modelName());
         const auto& id = m_device->identity();
@@ -793,7 +887,11 @@ QString MainWindow::transportName(int button) const {
     case CS_BTN_RECORD: return oled(QT_TR_NOOP("Record"));
     case CS_BTN_LOOP: return oled(QT_TR_NOOP("Loop"));
     case CS_BTN_TAP: return oled(QT_TR_NOOP("Tap tempo"));
-    default: return QString::number(button);
+    case CS_BTN_REWIND: return oled(QT_TR_NOOP("Rewind"));
+    case CS_BTN_FORWARD: return oled(QT_TR_NOOP("Forward"));
+    default:
+        if (button >= CS_BTN_SOFT1 && button <= CS_BTN_SOFT8) return oled(QT_TR_NOOP("Button %1")).arg(button - CS_BTN_SOFT1 + 1);
+        return QString::number(button);
     }
 }
 
@@ -821,12 +919,12 @@ void MainWindow::about() {
     box.setText(QStringLiteral("<h3>Ritournelle %1</h3>").arg(QStringLiteral(RITOURNELLE_VERSION_LABEL)) +
                 tr("<p>By %1. Download page: %2</p>")
                     .arg(QStringLiteral("Luigi LAPLACE"), QStringLiteral("<a href=\"%1\">%1</a>").arg(QString::fromLatin1(kSite))) +
-                tr("<p>Free software for the Arturia MiniLab 3: sounds, looper and recording.</p>"
+                tr("<p>Free software for the Arturia MiniLab 3 and KeyLab Essential mk3: sounds, looper and recording.</p>"
                    "<p>Licence: GNU GPL version 3 or later. Source code and downloads: %1</p>"
                    "<p>Uses Qt (LGPL), FluidSynth (LGPL), labsupport by Simon Peter (BSD-2-Clause), RtMidi by Gary P. Scavone "
                    "(MIT-like licence), miniaudio by David Reid (public domain), and the GeneralUser GS sounds by "
                    "S. Christian Collins. "
-                   "MiniLab is a trademark of Arturia; Ritournelle is not affiliated with Arturia.</p>")
+                   "MiniLab and KeyLab are trademarks of Arturia; Ritournelle is not affiliated with Arturia.</p>")
                     .arg(QStringLiteral("<a href=\"%1\">%1</a>").arg(QString::fromLatin1(rt::core::kWebsite))));
     QPushButton* close = box.addButton(tr("Close"), QMessageBox::AcceptRole);
     box.setDefaultButton(close);
