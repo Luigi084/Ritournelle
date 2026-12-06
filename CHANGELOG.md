@@ -3,6 +3,26 @@
 Each section `## <label> — <date>` becomes the text of the GitHub release and of the "Update available"
 window. / Chaque section devient le texte de la version sur GitHub et de la fenêtre « Mise à jour disponible ».
 
+## alpha 0.08 — 2026-12-06
+
+- Each layer keeps the volume and pan of the keys (knobs 1 and 2) it was recorded with, instead of playing at
+  full volume; right click on a track > Volume and pan... to change them afterwards. / Chaque couche garde le
+  volume et le panoramique du clavier (encodeurs 1 et 2) avec lesquels elle a été enregistrée, au lieu de jouer
+  à plein volume ; clic droit sur une piste > Volume et panoramique... pour les changer ensuite.
+- Blocks: a layer can be placed several times along the loop. Ctrl+C / Ctrl+V copies the selected block and
+  pastes it right after; right click > Duplicate this block... asks how many copies. Drag a block to move it:
+  it snaps to a bar (to the length of the first recording for a free loop); gaps are allowed and the loop lasts
+  until the end of the last block. Delete removes the selected block. Double click mutes a layer. / Blocs : une
+  couche peut être placée plusieurs fois dans la boucle. Ctrl+C / Ctrl+V copie le bloc sélectionné et le colle
+  juste après ; clic droit > Dupliquer ce bloc... demande combien de copies. Glissez un bloc pour le déplacer :
+  il se cale sur une mesure (sur la longueur du premier enregistrement pour une boucle libre) ; les blancs sont
+  permis et la boucle dure jusqu'à la fin du dernier bloc. Suppr enlève le bloc sélectionné. Double clic : couper
+  une couche.
+- The drawing of the MiniLab is smaller by default (the border can still be moved, and is remembered), and it
+  shows the pad bank chosen with Shift + Pad 2 at once, in its colours. / Le dessin du MiniLab est plus petit par
+  défaut (la séparation reste déplaçable, et retenue), et il montre tout de suite la banque de pads choisie avec
+  Shift + Pad 2, dans ses couleurs.
+
 ## alpha 0.07 — 2026-12-06
 
 - Recording to a file: Record (button, or File menu, Ctrl+R) takes everything you play — keys, pads, loop, sound

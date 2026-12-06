@@ -3,6 +3,10 @@
 
 #include <QCheckBox>
 #include <QComboBox>
+#include <QDialog>
+#include <QDialogButtonBox>
+#include <QFormLayout>
+#include <QSlider>
 #include <QEvent>
 #include <QGroupBox>
 #include <QHBoxLayout>
@@ -11,6 +15,8 @@
 #include <QSpinBox>
 #include <QTimer>
 #include <QVBoxLayout>
+#include <algorithm>
+#include <cmath>
 #include <iterator>
 
 #include "Dialogs.h"
@@ -128,6 +134,20 @@ LoopPanel::LoopPanel(Engine* engine, QWidget* parent) : QWidget(parent), m_engin
         if (Dialogs::confirm(this, tr("Loop"), tr("Remove layer %1 (%2)?").arg(layer + 1).arg(m_tracks->layerName(layer)), tr("Remove")))
             m_engine->loopRemove(layer);
     });
+    connect(m_tracks, &TrackView::clipMoved, this, [this](int layer, int clip, int toUnit) {
+        m_engine->loopMoveClip(layer, clip, toUnit);
+    });
+    connect(m_tracks, &TrackView::duplicateRequested, this, &LoopPanel::duplicate);
+    connect(m_tracks, &TrackView::copyRequested, this, [this](int layer, int clip) {
+        m_tracks->select(layer, clip);
+        copySelection();
+    });
+    connect(m_tracks, &TrackView::pasteRequested, this, &LoopPanel::paste);
+    connect(m_tracks, &TrackView::removeClipRequested, this, [this](int layer, int clip) {
+        m_tracks->select(layer, clip);
+        removeSelection();
+    });
+    connect(m_tracks, &TrackView::mixRequested, this, &LoopPanel::editMix);
     connect(m_engine, &Engine::loopChanged, this, &LoopPanel::refresh);
 
     // Play head, recording time and meter, 25 times a second.
@@ -234,6 +254,115 @@ void LoopPanel::refreshTake() {
     m_exportLoop->setEnabled(!m_engine->looper().layers().empty() && !on);
 }
 
+void LoopPanel::copySelection() {
+    int layer = -1, clip = -1;
+    if (!m_tracks->selection(layer, clip)) return;
+    const auto& l = m_engine->looper().layers()[layer];
+    m_copyChannel = l.channel;
+    m_copyUnit = l.clips[clip];
+    m_tracks->setCanPaste(true);
+}
+
+void LoopPanel::paste() {
+    const Looper& lp = m_engine->looper();
+    if (m_copyChannel < 0 || !lp.canArrange()) return;
+    const int layer = lp.layerOnChannel(m_copyChannel);
+    if (layer < 0) {   // its layer was removed
+        m_copyChannel = m_copyUnit = -1;
+        m_tracks->setCanPaste(false);
+        return;
+    }
+    // After the copied block (or the last one of its layer, if it was moved away), on the first free place.
+    const auto& clips = lp.layers()[layer].clips;
+    auto it = std::find(clips.begin(), clips.end(), m_copyUnit);
+    const int clip = it != clips.end() ? static_cast<int>(it - clips.begin()) : static_cast<int>(clips.size()) - 1;
+    const std::vector<int> before = clips;
+    if (m_engine->loopDuplicate(layer, clip, 1) != 1) {
+        Dialogs::information(this, tr("Loop"), tr("No room left for another block (the loop is at its longest)."));
+        return;
+    }
+    const auto& after = lp.layers()[layer].clips;
+    for (int k = 0; k < static_cast<int>(after.size()); ++k)
+        if (std::find(before.begin(), before.end(), after[k]) == before.end()) m_tracks->select(layer, k);   // the new one
+}
+
+void LoopPanel::duplicateSelection() {
+    int layer = -1, clip = -1;
+    if (m_tracks->selection(layer, clip)) duplicate(layer, clip);
+}
+
+void LoopPanel::duplicate(int layer, int clip) {
+    if (!m_engine->looper().canArrange()) return;
+    int times = 1;
+    if (!Dialogs::askNumber(this, tr("Duplicate"), tr("How many copies of this block, placed one after the other after it?"), times, 1, 64))
+        return;
+    const int made = m_engine->loopDuplicate(layer, clip, times);
+    if (made < times)
+        Dialogs::information(this, tr("Loop"), tr("%1 copies made out of %2: the loop is at its longest.").arg(made).arg(times));
+}
+
+void LoopPanel::removeSelection() {
+    int layer = -1, clip = -1;
+    if (!m_tracks->selection(layer, clip) || !m_engine->looper().canArrange()) return;
+    if (m_engine->looper().layers()[layer].clips.size() == 1) {   // its last block: the whole layer
+        if (!Dialogs::confirm(this, tr("Loop"), tr("Remove layer %1 (%2)?").arg(layer + 1).arg(m_tracks->layerName(layer)), tr("Remove")))
+            return;
+    }
+    m_engine->loopRemoveClip(layer, clip);
+    m_tracks->select(-1, -1);
+}
+
+void LoopPanel::editMix(int layer) {
+    const auto& layers = m_engine->looper().layers();
+    if (layer < 0 || layer >= static_cast<int>(layers.size())) return;
+    const int channel = layers[layer].channel;
+    const int volume0 = layers[layer].volume, pan0 = layers[layer].pan;
+    // Applied while the sliders move; Cancel puts it back.
+    QDialog d(this);
+    d.setWindowTitle(tr("Layer %1: %2").arg(layer + 1).arg(m_tracks->layerName(layer)));
+    auto* lay = new QVBoxLayout(&d);
+    auto* form = new QFormLayout;
+    auto* volume = new QSlider(Qt::Horizontal);
+    volume->setRange(0, 127);
+    volume->setValue(volume0);
+    volume->setMinimumWidth(260);
+    auto* volumeText = new QLabel;
+    auto* pan = new QSlider(Qt::Horizontal);
+    pan->setRange(0, 127);
+    pan->setValue(pan0);
+    auto* panText = new QLabel;
+    auto* vrow = new QHBoxLayout;
+    vrow->addWidget(volume, 1);
+    vrow->addWidget(volumeText);
+    auto* prow = new QHBoxLayout;
+    prow->addWidget(pan, 1);
+    prow->addWidget(panText);
+    form->addRow(tr("&Volume:"), vrow);
+    form->addRow(tr("&Pan:"), prow);
+    lay->addLayout(form);
+    auto* buttons = new QDialogButtonBox;
+    QPushButton* ok = buttons->addButton(tr("OK"), QDialogButtonBox::AcceptRole);
+    buttons->addButton(tr("Cancel"), QDialogButtonBox::RejectRole);
+    ok->setDefault(true);
+    lay->addWidget(buttons);
+    connect(buttons, &QDialogButtonBox::accepted, &d, &QDialog::accept);
+    connect(buttons, &QDialogButtonBox::rejected, &d, &QDialog::reject);
+    const auto apply = [&] {
+        volumeText->setText(QStringLiteral("%1 %").arg(std::lround(volume->value() * 100.0 / 127.0)));
+        const int v = pan->value();
+        panText->setText(v == 64 ? tr("centre") : v < 64 ? tr("left %1").arg(64 - v) : tr("right %1").arg(v - 64));
+        const int idx = m_engine->looper().layerOnChannel(channel);
+        if (idx >= 0) m_engine->loopSetMix(idx, volume->value(), pan->value());
+    };
+    connect(volume, &QSlider::valueChanged, &d, apply);
+    connect(pan, &QSlider::valueChanged, &d, apply);
+    apply();
+    if (d.exec() != QDialog::Accepted) {
+        const int idx = m_engine->looper().layerOnChannel(channel);
+        if (idx >= 0) m_engine->loopSetMix(idx, volume0, pan0);
+    }
+}
+
 void LoopPanel::askClear() {
     if (m_engine->looper().state() == Looper::State::Empty) return;
     if (Dialogs::confirm(this, tr("Loop"), tr("Remove the whole loop and all its layers?"), tr("Remove")))
@@ -241,6 +370,10 @@ void LoopPanel::askClear() {
 }
 
 void LoopPanel::refresh() {
+    if (m_copyChannel >= 0 && m_engine->looper().layerOnChannel(m_copyChannel) < 0) {   // its layer is gone
+        m_copyChannel = m_copyUnit = -1;
+        m_tracks->setCanPaste(false);
+    }
     if (m_exportLoop) m_exportLoop->setEnabled(!m_engine->looper().layers().empty() && !m_engine->takeRecording());
     const Looper& lp = m_engine->looper();
     const bool playing = lp.state() == Looper::State::Playing;

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The looper without a sound card: a fake instrument notes every message with the frame at which it
 // arrives, and a test clock makes "now" the end of what was rendered (50 kHz: one frame = 20 us exactly).
+#include <algorithm>
 #include <cstdio>
 #include <string>
 #include <vector>
@@ -357,6 +358,106 @@ int main() {
     CHECK(l.state() == Looper::State::Playing);
     CHECK(l.record(sound(1, "x"), 3) >= 0);                          // a taken channel: another one
     CHECK(l.layers()[l.recordingLayer()].channel != 3);
+
+    // --- Volume and pan of the keys kept by the layer; blocks duplicated, moved, removed.
+    {
+        Looper a;
+        a.setTiming(50000, 0);
+        Recorder q;
+        const unsigned U = 15000;
+        a.setKeysMix(70, 30);
+        a.record(sound(0, "Piano"));
+        run(a, q, 1000);
+        a.input(0x90, 60, 100);
+        CHECK(a.layers()[0].volume == 70 && a.layers()[0].pan == 30);
+        CHECK(a.setKeysMix(80, 40) == a.layers()[0].channel);         // followed while it records
+        CHECK(a.layers()[0].volume == 80 && a.layers()[0].pan == 40);
+        run(a, q, 5000);
+        a.input(0x80, 60, 0);
+        run(a, q, 10000);
+        a.record(sound(0, "Piano"));
+        CHECK(a.state() == Looper::State::Playing);
+        CHECK(a.length() == U && a.unitCount() == 1 && a.unitFrames() == U);
+        CHECK(a.setKeysMix(90, 50) == -1);                            // not recording: the layer keeps its own
+        CHECK(a.layers()[0].volume == 80);
+        a.setMix(0, 127, 0);
+        CHECK(a.layers()[0].volume == 127 && a.layers()[0].pan == 0);
+
+        // A layer whose note is held over the end of the loop.
+        CHECK(a.record(sound(5, "Bass")) == 2);
+        CHECK(a.layers()[1].volume == 90 && a.layers()[1].pan == 50);
+        CHECK(!a.canArrange());
+        CHECK(a.duplicate(0, 0, 1) == 0);                             // not while recording
+        run(a, q, 12000);
+        a.input(0x90, 64, 100);
+        run(a, q, 6000);
+        a.input(0x80, 64, 0);
+        a.record(sound(5, "Bass"));
+        CHECK(a.canArrange());
+        CHECK(a.layers()[1].events.size() == 2);
+        if (a.layers()[1].events.size() == 2) CHECK(a.layers()[1].events[0].frame == 3000 && a.layers()[1].events[1].frame == 12000);
+
+        CHECK(a.duplicate(1, 0, 1) == 1);
+        CHECK(a.layers()[1].clips == std::vector<int>({0, 1}));
+        CHECK(a.length() == 2 * U);
+        CHECK(a.arranged(1).size() == 4);                             // joined blocks: nothing added
+        CHECK(a.moveClip(1, 1, 3) == 1);
+        CHECK(a.layers()[1].clips == std::vector<int>({0, 3}));
+        CHECK(a.unitCount() == 4 && a.length() == 4 * U);             // a gap is kept
+        const auto arr = a.arranged(1);
+        bool forced = false, late = false;
+        for (const LoopEvent& e : arr) {
+            forced = forced || (e.frame == U - 1 && e.status == 0x82 && e.d1 == 64);
+            late = late || (e.frame == 3 * U + 12000 && e.status == 0x92);
+        }
+        CHECK(forced);                                                // released at the end of the lone block
+        CHECK(late);
+        CHECK(arr.size() == 5);                                       // the last block goes over the end to the first
+        CHECK(a.moveClip(1, 0, 3) == -1);                             // taken
+        CHECK(a.moveClip(1, 0, -1) == -1);
+        CHECK(a.moveClip(1, 0, Looper::kMaxUnits) == -1);
+
+        q.offs.clear();
+        CHECK(a.moveClip(1, 0, 1) == 0);                              // while playing: its notes stop
+        run(a, q, 100);
+        CHECK(std::find(q.offs.begin(), q.offs.end(), 2) != q.offs.end());
+        CHECK(a.duplicate(0, 0, 3) == 3);
+        CHECK(a.layers()[0].clips == std::vector<int>({0, 1, 2, 3}));
+
+        a.stop();
+        run(a, q, 100);
+        a.play();
+        const uint64_t s1 = q.frame;
+        q.log.clear();
+        run(a, q, 4 * U);
+        const auto piano = q.notesOn(0x91);
+        CHECK(piano.size() == 4);
+        for (size_t k = 0; k < piano.size(); ++k) CHECK(piano[k].frame == s1 + k * U);
+        const auto bass = q.notesOn(0x92);
+        CHECK(bass.size() == 2);
+        if (bass.size() == 2) CHECK(bass[0].frame == s1 + U + 12000 && bass[1].frame == s1 + 3 * U + 12000);
+
+        CHECK(a.removeClip(0, 3));
+        CHECK(a.length() == 4 * U);                                   // the bass still ends there
+        CHECK(a.removeClip(1, 1));
+        CHECK(a.length() == 3 * U);
+        CHECK(a.removeClip(1, 0));                                    // its last block: the layer goes
+        CHECK(a.layers().size() == 1);
+        CHECK(a.duplicate(0, 0, 100000) > 0 && a.unitCount() <= Looper::kMaxUnits);
+    }
+    // --- In bars, the unit is a bar.
+    {
+        Looper b;
+        b.setTiming(50000, 0);
+        LoopGrid g;
+        g.bars = true;
+        g.bpm = 120;
+        g.barCount = 2;
+        b.setGrid(g);
+        b.record(sound(0, "Piano"));
+        CHECK(b.unitFrames() == 100000.0);
+        CHECK(b.layers()[0].units == 2 && b.length() == 200000);
+    }
 
     std::printf("%d checks, %d failures\n", g_checks, g_failures);
     return g_failures == 0 ? 0 : 1;

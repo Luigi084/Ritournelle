@@ -5,9 +5,10 @@
 
 #include "audio/Looper.h"
 
-// The layers of the loop as tracks: one coloured band per layer, the instrument's name in it, the notes drawn
-// along the loop, the beats and bars of a loop in bars, and the play head. A click mutes or unmutes a layer,
-// a right click offers to remove it.
+// The layers of the loop as tracks: one lane per layer, the instrument's name in it, its blocks (the same
+// recording placed along the loop) with their notes, the beats and bars, and the play head.
+// Click: selects a block; drag it to move it (it snaps to a bar, or to the length of the first recording of a
+// free loop); double click: mutes or unmutes the layer; right click: duplicate, copy, paste, volume, remove.
 class TrackView : public QWidget {
     Q_OBJECT
 public:
@@ -18,18 +19,45 @@ public:
     QSize sizeHint() const override;
     QSize minimumSizeHint() const override;
 
+    // The selected block (layer and block indexes), false when there is none.
+    bool selection(int& layer, int& clip) const;
+    void select(int layer, int clip);
+    // Set by the panel: whether a block was copied (for the right-click menu).
+    void setCanPaste(bool can) { m_canPaste = can; }
+
 signals:
     void muteToggled(int layer);
     void removeRequested(int layer);
+    void clipMoved(int layer, int clip, int toUnit);
+    void duplicateRequested(int layer, int clip);
+    void copyRequested(int layer, int clip);
+    void pasteRequested();
+    void removeClipRequested(int layer, int clip);
+    void mixRequested(int layer);
 
 protected:
     void paintEvent(QPaintEvent*) override;
     void mousePressEvent(QMouseEvent* e) override;
+    void mouseMoveEvent(QMouseEvent* e) override;
+    void mouseReleaseEvent(QMouseEvent* e) override;
+    void mouseDoubleClickEvent(QMouseEvent* e) override;
     bool event(QEvent* e) override;   // tooltips
 
 private:
     QRect rowRect(int index) const;
     int rowAt(const QPoint& p) const;
+    double frames() const;                              // the length drawn
+    QRectF clipRect(int layer, int unit) const;         // a block of the layer starting at unit
+    bool clipAt(const QPoint& p, int& layer, int& clip) const;
+    void contextMenu(const QPoint& global, int layer, int clip);
 
     const rt::audio::Looper& m_looper;
+    // Selection and drag: by channel and starting unit (indexes change when blocks move).
+    int m_selChannel = -1;
+    int m_selUnit = -1;
+    bool m_pressed = false;
+    bool m_dragging = false;
+    int m_dragTo = -1;
+    QPoint m_pressPos;
+    bool m_canPaste = false;
 };

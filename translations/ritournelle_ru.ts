@@ -353,6 +353,54 @@
         <translation>Записать</translation>
     </message>
     <message>
+        <source>No room left for another block (the loop is at its longest).</source>
+        <translation>Нет места для ещё одного блока (луп достиг максимальной длины).</translation>
+    </message>
+    <message>
+        <source>Duplicate</source>
+        <translation>Дублировать</translation>
+    </message>
+    <message>
+        <source>How many copies of this block, placed one after the other after it?</source>
+        <translation>Сколько копий этого блока поставить одну за другой после него?</translation>
+    </message>
+    <message>
+        <source>%1 copies made out of %2: the loop is at its longest.</source>
+        <translation>Сделано копий: %1 из %2: луп достиг максимальной длины.</translation>
+    </message>
+    <message>
+        <source>Layer %1: %2</source>
+        <translation>Слой %1: %2</translation>
+    </message>
+    <message>
+        <source>&amp;Volume:</source>
+        <translation>&amp;Громкость:</translation>
+    </message>
+    <message>
+        <source>&amp;Pan:</source>
+        <translation>&amp;Панорама:</translation>
+    </message>
+    <message>
+        <source>OK</source>
+        <translation>OK</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Отмена</translation>
+    </message>
+    <message>
+        <source>centre</source>
+        <translation>центр</translation>
+    </message>
+    <message>
+        <source>left %1</source>
+        <translation>влево %1</translation>
+    </message>
+    <message>
+        <source>right %1</source>
+        <translation>вправо %1</translation>
+    </message>
+    <message>
         <source>Remove the whole loop and all its layers?</source>
         <translation>Удалить весь луп и все его слои?</translation>
     </message>
@@ -424,12 +472,12 @@
         <translation>Пэды</translation>
     </message>
     <message>
-        <source>Bank A: basic kit</source>
-        <translation>Банк A: основной набор</translation>
+        <source>Bank A: drums</source>
+        <translation>Банк A: ударные</translation>
     </message>
     <message>
-        <source>Bank B: extra drums</source>
-        <translation>Банк B: доп. ударные</translation>
+        <source>Bank B: loop layers</source>
+        <translation>Банк B: слои лупа</translation>
     </message>
     <message>
         <source>Knob %1</source>
@@ -506,6 +554,22 @@
     <message>
         <source>&amp;Clear the loop...</source>
         <translation>&amp;Очистить луп...</translation>
+    </message>
+    <message>
+        <source>Cop&amp;y the selected block</source>
+        <translation>&amp;Копировать выбранный блок</translation>
+    </message>
+    <message>
+        <source>P&amp;aste it after the copied block</source>
+        <translation>&amp;Вставить после скопированного блока</translation>
+    </message>
+    <message>
+        <source>Dup&amp;licate the selected block...</source>
+        <translation>&amp;Дублировать выбранный блок...</translation>
+    </message>
+    <message>
+        <source>Remove the selected &amp;block</source>
+        <translation>Удалить выбранный &amp;блок</translation>
     </message>
     <message>
         <source>&amp;Stop the loop</source>
@@ -949,6 +1013,22 @@
         <translation>Отсчёт...</translation>
     </message>
     <message>
+        <source>Duplicate this block...</source>
+        <translation>Дублировать этот блок...</translation>
+    </message>
+    <message>
+        <source>Copy this block</source>
+        <translation>Копировать этот блок</translation>
+    </message>
+    <message>
+        <source>Paste after the copied block</source>
+        <translation>Вставить после скопированного блока</translation>
+    </message>
+    <message>
+        <source>Volume and pan...</source>
+        <translation>Громкость и панорама...</translation>
+    </message>
+    <message>
         <source>Hear this layer</source>
         <translation>Включить этот слой</translation>
     </message>
@@ -957,12 +1037,16 @@
         <translation>Выключить этот слой</translation>
     </message>
     <message>
+        <source>Remove this block</source>
+        <translation>Удалить этот блок</translation>
+    </message>
+    <message>
         <source>Remove this layer</source>
         <translation>Удалить этот слой</translation>
     </message>
     <message>
-        <source>%1. Click: mute or hear it. Right click: more.</source>
-        <translation>%1. Щелчок: выключить или включить. Правый щелчок: ещё.</translation>
+        <source>%1. Drag a block to move it along the loop; double click: mute or hear the layer; right click: duplicate, copy, volume...</source>
+        <translation>%1. Перетащите блок, чтобы переместить его в лупе; двойной щелчок: выключить или включить слой; правый щелчок: дублировать, копировать, громкость...</translation>
     </message>
 </context>
 <context>

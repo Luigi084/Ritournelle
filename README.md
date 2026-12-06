@@ -11,7 +11,7 @@ Ritournelle wants to use **100 % of the MiniLab 3**: choose sounds from the keyb
 them, record in high quality (up to 24 bit / 192 kHz, FLAC and Ogg Opus), with the best free sound libraries.
 A kind of GarageBand made for a 25-key keyboard, open to everyone.
 
-## Status: alpha 0.07 — recording to FLAC, Ogg Opus or MP3
+## Status: alpha 0.08 — blocks along the loop, volume per layer
 
 What works today:
 
@@ -29,8 +29,10 @@ What works today:
   undoes the last layer; up to 8 layers (also keys R, Space, Ctrl+Z);
 - **loops in bars**: tempo (or tap tempo, Shift + Pad 8) and 1 to 8 bars; a bar of count-in, the loop closes by
   itself on time; metronome;
-- **tracks**: one coloured band per layer with the instrument's name and its notes, the play head, the beats;
-  click to mute, right click to remove; stereo output meter;
+- **tracks**: one lane per layer with the instrument's name and its notes, the play head, the beats; each layer
+  keeps the volume and pan it was recorded with (right click: Volume and pan...); its **blocks** can be copied
+  (Ctrl+C / Ctrl+V), duplicated N times and dragged along the loop, snapping to the bars; double click to mute;
+  stereo output meter;
 - **recording to a file**: Record (Ctrl+R) takes everything played, keys, pads and loop; Export (Ctrl+E) writes it
   as **FLAC** (24 bits / 48 kHz by default, 16 or 24 bits from 44.1 to 192 kHz), **Ogg Opus** or **MP3** 320 kbit/s;
   the loop alone can be exported too, played as many times as wanted (once: a seamless loop);
@@ -93,7 +95,7 @@ Ritournelle veut exploiter **100 % du MiniLab 3** : choisir les sons depuis le c
 boucler, enregistrer en haute qualité (jusqu'à 24 bits / 192 kHz, FLAC et Ogg Opus), avec les meilleures banques
 de sons libres. Une sorte de GarageBand pensé pour un clavier 25 touches, ouvert à tous.
 
-**État : alpha 0.07, enregistrement en FLAC, Ogg Opus ou MP3.** Branchez le MiniLab 3 et jouez : 274 sons et 13 kits de batterie (la
+**État : alpha 0.08, blocs dans la boucle, volume par couche.** Branchez le MiniLab 3 et jouez : 274 sons et 13 kits de batterie (la
 banque libre *GeneralUser GS*, fournie) sur la sortie son par défaut de l'ordinateur. L'encodeur principal change
 de son (tourner) ou de famille (appuyer), le nom s'affiche sur l'écran du MiniLab et la fenêtre liste tous les sons
 par famille. Les pads de la banque A jouent la batterie ; ceux de la banque B (Shift + Pad 2) portent les couches
@@ -104,9 +106,11 @@ encodeurs 1 et 2 le volume et le panoramique du clavier ; bandes tactiles et pé
 une nouvelle couche par-dessus avec le son du moment (batterie, basse, accords…) ; Shift + Pad 6 lit ou arrête,
 Shift + Pad 4 annule la dernière couche ; jusqu'à 8 couches, chacune entendue ou coupée depuis la fenêtre
 (aussi touches R, Espace, Ctrl+Z). **En mesures** : tempo (ou tap tempo, Shift + Pad 8) et 1 à 8 mesures,
-une mesure de décompte, la boucle se referme toute seule pile à la fin ; métronome. **Pistes** : une bande colorée
-par couche avec le nom de l'instrument et ses notes, la barre de lecture ; clic pour couper, clic droit pour
-effacer ; vumètre stéréo. **Enregistrement** : Enregistrer (Ctrl+R) prend tout ce qui est joué, clavier, pads
+une mesure de décompte, la boucle se referme toute seule pile à la fin ; métronome. **Pistes** : une ligne
+par couche avec le nom de l'instrument et ses notes, la barre de lecture ; chaque couche garde le volume et le
+panoramique de son enregistrement (clic droit : Volume et panoramique...) ; ses **blocs** se copient
+(Ctrl+C / Ctrl+V), se dupliquent N fois et se glissent le long de la boucle, calés sur les mesures ; double clic
+pour couper ; vumètre stéréo. **Enregistrement** : Enregistrer (Ctrl+R) prend tout ce qui est joué, clavier, pads
 et boucle ; Exporter (Ctrl+E) l'écrit en **FLAC** (24 bits / 48 kHz par défaut, 16 ou 24 bits de 44,1 à
 192 kHz), **Ogg Opus** ou **MP3** 320 kbit/s ; la boucle seule s'exporte aussi, jouée autant de fois que voulu
 (une fois : boucle sans blanc).

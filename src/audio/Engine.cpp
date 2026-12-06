@@ -64,6 +64,7 @@ Engine::Engine(QObject* parent) : QObject(parent) {
     for (int i = 0; i < LevelCount; ++i)
         m_levels[i] = std::clamp(s.value(QString::fromLatin1(keys[i]), m_levels[i]).toInt(), 0, 127);
     s.endGroup();
+    m_looper.setKeysMix(m_levels[KeysVolume], m_levels[KeysPan]);
     s.beginGroup(QStringLiteral("loop"));
     LoopGrid g;
     g.bars = s.value(QStringLiteral("bars"), false).toBool();
@@ -353,7 +354,7 @@ double Engine::takeSeconds() const { return m_recorder.seconds(m_tap.rendered.lo
 Performance Engine::loopTake(int turns, uint64_t& skip) {
     Performance p;
     skip = 0;
-    const uint32_t len = static_cast<uint32_t>(std::llround(m_looper.lengthSeconds() * m_looper.sampleRate()));
+    const uint32_t len = m_looper.length();
     if (!m_synth || len == 0 || m_looper.layers().empty()) return p;
     // The starting state, captured as for a take (nothing is recorded meanwhile: no take is running).
     const bool taking = m_recorder.recording();
@@ -365,10 +366,12 @@ Performance Engine::loopTake(int turns, uint64_t& skip) {
     turns = std::clamp(turns, 1, 64);
     // One turn more at the start, not written: its echoes and held notes are there from the first frame.
     const int total = turns + 1;
+    std::vector<std::vector<LoopEvent>> arranged;
+    for (int i = 0; i < static_cast<int>(m_looper.layers().size()); ++i)
+        arranged.push_back(m_looper.layers()[i].muted ? std::vector<LoopEvent>() : m_looper.arranged(i));
     for (int t = 0; t < total; ++t)
-        for (const LoopLayer& l : m_looper.layers()) {
-            if (l.muted) continue;
-            for (const LoopEvent& ev : l.events) {
+        for (const auto& events : arranged) {
+            for (const LoopEvent& ev : events) {
                 PerfEvent e;
                 e.frame = static_cast<uint64_t>(t) * len + ev.frame;
                 e.status = ev.status;
@@ -452,8 +455,8 @@ void Engine::applyLayers() {
     }
     for (const LoopLayer& l : m_looper.layers()) {
         doSelect(l.channel, l.sound);
-        doCC(l.channel, 7, 100);
-        doCC(l.channel, 10, 64);
+        doCC(l.channel, 7, l.volume);
+        doCC(l.channel, 10, l.pan);
         doCC(l.channel, 91, m_levels[Reverb]);
         doCC(l.channel, 93, m_levels[Chorus]);
     }
@@ -465,6 +468,33 @@ void Engine::loopRecord() {
     m_looper.record(keys);
     applyLayers();
     emit loopChanged();
+}
+
+void Engine::loopSetMix(int layer, int volume, int pan) {
+    const auto& layers = m_looper.layers();
+    if (layer < 0 || layer >= static_cast<int>(layers.size())) return;
+    m_looper.setMix(layer, volume, pan);
+    doCC(layers[layer].channel, 7, layers[layer].volume);
+    doCC(layers[layer].channel, 10, layers[layer].pan);
+    emit loopChanged();
+}
+
+int Engine::loopDuplicate(int layer, int clip, int times) {
+    const int made = m_looper.duplicate(layer, clip, times);
+    if (made) emit loopChanged();
+    return made;
+}
+
+int Engine::loopMoveClip(int layer, int clip, int toUnit) {
+    const int at = m_looper.moveClip(layer, clip, toUnit);
+    emit loopChanged();
+    return at;
+}
+
+bool Engine::loopRemoveClip(int layer, int clip) {
+    const bool done = m_looper.removeClip(layer, clip);
+    if (done) emit loopChanged();
+    return done;
 }
 
 void Engine::loopTogglePlay() {
@@ -568,11 +598,13 @@ void Engine::setLevel(Level l, int value) {
             doCC(kDrums, 7, value);
             break;
         case KeysVolume:
-            doCC(kKeys, 7, value);
+        case KeysPan: {
+            doCC(kKeys, l == KeysVolume ? 7 : 10, value);
+            // The layer being recorded sounds like the keys; the next ones will start so.
+            const int ch = m_looper.setKeysMix(m_levels[KeysVolume], m_levels[KeysPan]);
+            if (ch > 0) doCC(ch, l == KeysVolume ? 7 : 10, value);
             break;
-        case KeysPan:
-            doCC(kKeys, 10, value);
-            break;
+        }
         case LevelCount:
             break;
         }

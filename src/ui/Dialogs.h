@@ -14,4 +14,6 @@ public:
     static void warning(QWidget* parent, const QString& title, const QString& text);
     // A question with two answers: yes (the given text) or Cancel. True for yes.
     static bool confirm(QWidget* parent, const QString& title, const QString& text, const QString& yes);
+    // A whole number between min and max; false when cancelled.
+    static bool askNumber(QWidget* parent, const QString& title, const QString& label, int& value, int min, int max);
 };

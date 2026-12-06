@@ -84,6 +84,10 @@ private:
     QAction* m_loopPlay = nullptr;
     QAction* m_loopUndo = nullptr;
     QAction* m_loopClear = nullptr;
+    QAction* m_loopCopy = nullptr;
+    QAction* m_loopPaste = nullptr;
+    QAction* m_loopDuplicate = nullptr;
+    QAction* m_loopRemoveBlock = nullptr;
     QMenu* m_helpMenu = nullptr;
     QAction* m_quit = nullptr;
     QAction* m_takeAction = nullptr;

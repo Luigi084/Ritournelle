@@ -75,6 +75,12 @@ void SurfaceView::setPad(int pad, int velocity) {
     update();
 }
 
+void SurfaceView::setBank(int bank) {
+    if (bank != 0 && bank != 1) return;
+    m_bank = bank;
+    update();
+}
+
 void SurfaceView::setPadColor(int pad, const QColor& color) {
     if (pad < 0 || pad >= 16) return;
     m_padColor[pad] = color;

@@ -353,6 +353,54 @@
         <translation>录音</translation>
     </message>
     <message>
+        <source>No room left for another block (the loop is at its longest).</source>
+        <translation>没有空间放置另一个块了（循环已达最大长度）。</translation>
+    </message>
+    <message>
+        <source>Duplicate</source>
+        <translation>复制多份</translation>
+    </message>
+    <message>
+        <source>How many copies of this block, placed one after the other after it?</source>
+        <translation>要在它后面依次放置多少个该块的副本？</translation>
+    </message>
+    <message>
+        <source>%1 copies made out of %2: the loop is at its longest.</source>
+        <translation>已创建 %1 个副本（共 %2 个）：循环已达最大长度。</translation>
+    </message>
+    <message>
+        <source>Layer %1: %2</source>
+        <translation>第 %1 层：%2</translation>
+    </message>
+    <message>
+        <source>&amp;Volume:</source>
+        <translation>音量(&amp;V)：</translation>
+    </message>
+    <message>
+        <source>&amp;Pan:</source>
+        <translation>声像(&amp;P)：</translation>
+    </message>
+    <message>
+        <source>OK</source>
+        <translation>确定</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>取消</translation>
+    </message>
+    <message>
+        <source>centre</source>
+        <translation>居中</translation>
+    </message>
+    <message>
+        <source>left %1</source>
+        <translation>左 %1</translation>
+    </message>
+    <message>
+        <source>right %1</source>
+        <translation>右 %1</translation>
+    </message>
+    <message>
         <source>Remove the whole loop and all its layers?</source>
         <translation>清除整个循环及其所有层？</translation>
     </message>
@@ -424,12 +472,12 @@
         <translation>打击垫</translation>
     </message>
     <message>
-        <source>Bank A: basic kit</source>
-        <translation>A 组：基本鼓组</translation>
+        <source>Bank A: drums</source>
+        <translation>A 组：鼓</translation>
     </message>
     <message>
-        <source>Bank B: extra drums</source>
-        <translation>B 组：更多打击乐</translation>
+        <source>Bank B: loop layers</source>
+        <translation>B 组：循环层</translation>
     </message>
     <message>
         <source>Knob %1</source>
@@ -506,6 +554,22 @@
     <message>
         <source>&amp;Clear the loop...</source>
         <translation>清除循环(&amp;C)...</translation>
+    </message>
+    <message>
+        <source>Cop&amp;y the selected block</source>
+        <translation>复制所选块(&amp;Y)</translation>
+    </message>
+    <message>
+        <source>P&amp;aste it after the copied block</source>
+        <translation>粘贴到复制的块之后(&amp;A)</translation>
+    </message>
+    <message>
+        <source>Dup&amp;licate the selected block...</source>
+        <translation>复制多份所选块(&amp;L)...</translation>
+    </message>
+    <message>
+        <source>Remove the selected &amp;block</source>
+        <translation>删除所选块(&amp;B)</translation>
     </message>
     <message>
         <source>&amp;Stop the loop</source>
@@ -949,6 +1013,22 @@
         <translation>预备拍...</translation>
     </message>
     <message>
+        <source>Duplicate this block...</source>
+        <translation>复制多份此块...</translation>
+    </message>
+    <message>
+        <source>Copy this block</source>
+        <translation>复制此块</translation>
+    </message>
+    <message>
+        <source>Paste after the copied block</source>
+        <translation>粘贴到复制的块之后</translation>
+    </message>
+    <message>
+        <source>Volume and pan...</source>
+        <translation>音量和声像...</translation>
+    </message>
+    <message>
         <source>Hear this layer</source>
         <translation>播放此层</translation>
     </message>
@@ -957,12 +1037,16 @@
         <translation>静音此层</translation>
     </message>
     <message>
+        <source>Remove this block</source>
+        <translation>删除此块</translation>
+    </message>
+    <message>
         <source>Remove this layer</source>
         <translation>删除此层</translation>
     </message>
     <message>
-        <source>%1. Click: mute or hear it. Right click: more.</source>
-        <translation>%1。单击：静音或播放。右键：更多。</translation>
+        <source>%1. Drag a block to move it along the loop; double click: mute or hear the layer; right click: duplicate, copy, volume...</source>
+        <translation>%1。拖动块可在循环中移动它；双击：静音或开启该层；右键：复制多份、复制、音量...</translation>
     </message>
 </context>
 <context>

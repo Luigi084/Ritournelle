@@ -86,6 +86,12 @@ public:
     void loopClear();
     void loopMute(int layer, bool muted);
     void loopRemove(int layer);
+    // Volume (CC 7) and pan (CC 10) of a layer, kept by the layer.
+    void loopSetMix(int layer, int volume, int pan);
+    // Blocks of a layer along the loop (see Looper::duplicate, moveClip, removeClip).
+    int loopDuplicate(int layer, int clip, int times);
+    int loopMoveClip(int layer, int clip, int toUnit);
+    bool loopRemoveClip(int layer, int clip);
     // Pads 9 to 16 (bank B): one pad per layer (see Looper::padPress).
     Looper::PadAction loopPadPress(int slot);
     Looper::PadAction loopPadRelease(int slot, int heldMs);

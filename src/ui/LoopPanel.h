@@ -31,6 +31,12 @@ public:
     void toggleTake();
     void exportTake();
     void exportLoop();
+    // Blocks of the layers along the loop (also from the Loop menu): the selected block copied, pasted after
+    // the copied one (Ctrl+C / Ctrl+V), duplicated a number of times, removed.
+    void copySelection();
+    void paste();
+    void duplicateSelection();
+    void removeSelection();
 
 protected:
     void changeEvent(QEvent* e) override;
@@ -64,4 +70,8 @@ private:
     QPushButton* m_exportTake = nullptr;
     QPushButton* m_exportLoop = nullptr;
     void refreshTake();
+    void duplicate(int layer, int clip);
+    void editMix(int layer);
+    int m_copyChannel = -1;   // the copied block: its layer's channel and where it starts
+    int m_copyUnit = -1;
 };

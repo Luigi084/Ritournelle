@@ -16,6 +16,7 @@
 #include <QMenuBar>
 #include <QMessageBox>
 #include <QPushButton>
+#include <QSettings>
 #include <QSplitter>
 #include <QTimer>
 #include <QUrl>
@@ -104,9 +105,17 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     m_surface = new SurfaceView;
     split->addWidget(m_loop);
     split->addWidget(m_surface);
-    split->setStretchFactor(0, 3);
-    split->setStretchFactor(1, 2);
+    split->setStretchFactor(0, 4);
+    split->setStretchFactor(1, 1);
     split->setChildrenCollapsible(false);
+    split->setSizes({620, 230});
+    {
+        // Where the user left the border.
+        QSettings s;
+        const QByteArray state = s.value(QStringLiteral("window/split")).toByteArray();
+        if (!state.isEmpty()) split->restoreState(state);
+    }
+    connect(split, &QSplitter::splitterMoved, this, [split] { QSettings().setValue(QStringLiteral("window/split"), split->saveState()); });
     lay->addWidget(split, 1);
 
     m_hint = new QLabel;
@@ -169,7 +178,8 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
         }
     });
     connect(m_device, &MiniLabDevice::padBankChanged, this, [this](int bank) {
-        sendDisplay(oled(QT_TR_NOOP("Pads")), bank == 0 ? oled(QT_TR_NOOP("Bank A: basic kit")) : oled(QT_TR_NOOP("Bank B: extra drums")));
+        m_surface->setBank(bank);   // the drawing shows that bank's pads, in their colours, at once
+        sendDisplay(oled(QT_TR_NOOP("Pads")), bank == 0 ? oled(QT_TR_NOOP("Bank A: drums")) : oled(QT_TR_NOOP("Bank B: loop layers")));
         showBriefly();
     });
     connect(m_device, &MiniLabDevice::knobChanged, this, [this](int knob, int value, int) {
@@ -320,6 +330,14 @@ void MainWindow::buildMenus() {
     m_loopUndo->setShortcut(QKeySequence::Undo);
     m_loopMenu->addSeparator();
     m_loopClear = m_loopMenu->addAction(QString(), this, [this] { m_loop->askClear(); });
+    m_loopMenu->addSeparator();
+    m_loopCopy = m_loopMenu->addAction(QString(), this, [this] { m_loop->copySelection(); });
+    m_loopCopy->setShortcut(QKeySequence::Copy);
+    m_loopPaste = m_loopMenu->addAction(QString(), this, [this] { m_loop->paste(); });
+    m_loopPaste->setShortcut(QKeySequence::Paste);
+    m_loopDuplicate = m_loopMenu->addAction(QString(), this, [this] { m_loop->duplicateSelection(); });
+    m_loopRemoveBlock = m_loopMenu->addAction(QString(), this, [this] { m_loop->removeSelection(); });
+    m_loopRemoveBlock->setShortcut(QKeySequence::Delete);
 
     // Language: "Automatic" (the system's) then every language in its own name.
     m_languageMenu = menuBar()->addMenu(QString());
@@ -383,6 +401,10 @@ void MainWindow::retranslate() {
     m_loopRecord->setText(tr("&Record (loop, then a new layer)"));
     m_loopUndo->setText(tr("&Undo the last layer"));
     m_loopClear->setText(tr("&Clear the loop..."));
+    m_loopCopy->setText(tr("Cop&y the selected block"));
+    m_loopPaste->setText(tr("P&aste it after the copied block"));
+    m_loopDuplicate->setText(tr("Dup&licate the selected block..."));
+    m_loopRemoveBlock->setText(tr("Remove the selected &block"));
     m_loopPlay->setText(m_engine->looper().state() == rt::audio::Looper::State::Playing ? tr("&Stop the loop") : tr("&Play the loop"));
     m_languageMenu->setTitle(tr("&Language"));
     m_systemLanguage->setText(tr("Automatic (language of the system)"));

@@ -353,6 +353,54 @@
         <translation>録音</translation>
     </message>
     <message>
+        <source>No room left for another block (the loop is at its longest).</source>
+        <translation>別のブロックを置く場所がありません（ループが最大の長さです）。</translation>
+    </message>
+    <message>
+        <source>Duplicate</source>
+        <translation>複製</translation>
+    </message>
+    <message>
+        <source>How many copies of this block, placed one after the other after it?</source>
+        <translation>このブロックのコピーをいくつ、後ろに順に並べますか？</translation>
+    </message>
+    <message>
+        <source>%1 copies made out of %2: the loop is at its longest.</source>
+        <translation>%2 個のうち %1 個のコピーを作成しました：ループが最大の長さです。</translation>
+    </message>
+    <message>
+        <source>Layer %1: %2</source>
+        <translation>レイヤー %1：%2</translation>
+    </message>
+    <message>
+        <source>&amp;Volume:</source>
+        <translation>音量(&amp;V)：</translation>
+    </message>
+    <message>
+        <source>&amp;Pan:</source>
+        <translation>パン(&amp;P)：</translation>
+    </message>
+    <message>
+        <source>OK</source>
+        <translation>OK</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>キャンセル</translation>
+    </message>
+    <message>
+        <source>centre</source>
+        <translation>センター</translation>
+    </message>
+    <message>
+        <source>left %1</source>
+        <translation>左 %1</translation>
+    </message>
+    <message>
+        <source>right %1</source>
+        <translation>右 %1</translation>
+    </message>
+    <message>
         <source>Remove the whole loop and all its layers?</source>
         <translation>ループ全体とすべてのレイヤーを消去しますか？</translation>
     </message>
@@ -424,12 +472,12 @@
         <translation>パッド</translation>
     </message>
     <message>
-        <source>Bank A: basic kit</source>
-        <translation>バンク A：基本キット</translation>
+        <source>Bank A: drums</source>
+        <translation>バンク A：ドラム</translation>
     </message>
     <message>
-        <source>Bank B: extra drums</source>
-        <translation>バンク B：追加の打楽器</translation>
+        <source>Bank B: loop layers</source>
+        <translation>バンク B：ループのレイヤー</translation>
     </message>
     <message>
         <source>Knob %1</source>
@@ -506,6 +554,22 @@
     <message>
         <source>&amp;Clear the loop...</source>
         <translation>ループを消去(&amp;C)...</translation>
+    </message>
+    <message>
+        <source>Cop&amp;y the selected block</source>
+        <translation>選択したブロックをコピー(&amp;Y)</translation>
+    </message>
+    <message>
+        <source>P&amp;aste it after the copied block</source>
+        <translation>コピーしたブロックの後に貼り付け(&amp;A)</translation>
+    </message>
+    <message>
+        <source>Dup&amp;licate the selected block...</source>
+        <translation>選択したブロックを複製(&amp;L)...</translation>
+    </message>
+    <message>
+        <source>Remove the selected &amp;block</source>
+        <translation>選択したブロックを削除(&amp;B)</translation>
     </message>
     <message>
         <source>&amp;Stop the loop</source>
@@ -949,6 +1013,22 @@
         <translation>カウントイン...</translation>
     </message>
     <message>
+        <source>Duplicate this block...</source>
+        <translation>このブロックを複製...</translation>
+    </message>
+    <message>
+        <source>Copy this block</source>
+        <translation>このブロックをコピー</translation>
+    </message>
+    <message>
+        <source>Paste after the copied block</source>
+        <translation>コピーしたブロックの後に貼り付け</translation>
+    </message>
+    <message>
+        <source>Volume and pan...</source>
+        <translation>音量とパン...</translation>
+    </message>
+    <message>
         <source>Hear this layer</source>
         <translation>このレイヤーを再生</translation>
     </message>
@@ -957,12 +1037,16 @@
         <translation>このレイヤーをミュート</translation>
     </message>
     <message>
+        <source>Remove this block</source>
+        <translation>このブロックを削除</translation>
+    </message>
+    <message>
         <source>Remove this layer</source>
         <translation>このレイヤーを消去</translation>
     </message>
     <message>
-        <source>%1. Click: mute or hear it. Right click: more.</source>
-        <translation>%1。クリック：ミュート／再生。右クリック：その他。</translation>
+        <source>%1. Drag a block to move it along the loop; double click: mute or hear the layer; right click: duplicate, copy, volume...</source>
+        <translation>%1。ブロックをドラッグしてループ内で移動；ダブルクリック：レイヤーのミュート／オン；右クリック：複製、コピー、音量...</translation>
     </message>
 </context>
 <context>

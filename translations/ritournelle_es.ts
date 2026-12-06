@@ -353,6 +353,54 @@
         <translation>Grabar</translation>
     </message>
     <message>
+        <source>No room left for another block (the loop is at its longest).</source>
+        <translation>No queda sitio para otro bloque (el bucle está en su longitud máxima).</translation>
+    </message>
+    <message>
+        <source>Duplicate</source>
+        <translation>Duplicar</translation>
+    </message>
+    <message>
+        <source>How many copies of this block, placed one after the other after it?</source>
+        <translation>¿Cuántas copias de este bloque, colocadas una tras otra después de él?</translation>
+    </message>
+    <message>
+        <source>%1 copies made out of %2: the loop is at its longest.</source>
+        <translation>%1 copias hechas de %2: el bucle está en su longitud máxima.</translation>
+    </message>
+    <message>
+        <source>Layer %1: %2</source>
+        <translation>Capa %1: %2</translation>
+    </message>
+    <message>
+        <source>&amp;Volume:</source>
+        <translation>&amp;Volumen:</translation>
+    </message>
+    <message>
+        <source>&amp;Pan:</source>
+        <translation>&amp;Panorama:</translation>
+    </message>
+    <message>
+        <source>OK</source>
+        <translation>Aceptar</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Cancelar</translation>
+    </message>
+    <message>
+        <source>centre</source>
+        <translation>centro</translation>
+    </message>
+    <message>
+        <source>left %1</source>
+        <translation>izquierda %1</translation>
+    </message>
+    <message>
+        <source>right %1</source>
+        <translation>derecha %1</translation>
+    </message>
+    <message>
         <source>Remove the whole loop and all its layers?</source>
         <translation>¿Borrar todo el bucle y todas sus capas?</translation>
     </message>
@@ -424,12 +472,12 @@
         <translation>Pads</translation>
     </message>
     <message>
-        <source>Bank A: basic kit</source>
-        <translation>Banco A: kit básico</translation>
+        <source>Bank A: drums</source>
+        <translation>Banco A: batería</translation>
     </message>
     <message>
-        <source>Bank B: extra drums</source>
-        <translation>Banco B: más percusión</translation>
+        <source>Bank B: loop layers</source>
+        <translation>Banco B: capas</translation>
     </message>
     <message>
         <source>Knob %1</source>
@@ -506,6 +554,22 @@
     <message>
         <source>&amp;Clear the loop...</source>
         <translation>&amp;Borrar el bucle...</translation>
+    </message>
+    <message>
+        <source>Cop&amp;y the selected block</source>
+        <translation>Co&amp;piar el bloque seleccionado</translation>
+    </message>
+    <message>
+        <source>P&amp;aste it after the copied block</source>
+        <translation>Pe&amp;gar después del bloque copiado</translation>
+    </message>
+    <message>
+        <source>Dup&amp;licate the selected block...</source>
+        <translation>D&amp;uplicar el bloque seleccionado...</translation>
+    </message>
+    <message>
+        <source>Remove the selected &amp;block</source>
+        <translation>Quitar el &amp;bloque seleccionado</translation>
     </message>
     <message>
         <source>&amp;Stop the loop</source>
@@ -949,6 +1013,22 @@
         <translation>Cuenta atrás...</translation>
     </message>
     <message>
+        <source>Duplicate this block...</source>
+        <translation>Duplicar este bloque...</translation>
+    </message>
+    <message>
+        <source>Copy this block</source>
+        <translation>Copiar este bloque</translation>
+    </message>
+    <message>
+        <source>Paste after the copied block</source>
+        <translation>Pegar después del bloque copiado</translation>
+    </message>
+    <message>
+        <source>Volume and pan...</source>
+        <translation>Volumen y panorama...</translation>
+    </message>
+    <message>
         <source>Hear this layer</source>
         <translation>Oír esta capa</translation>
     </message>
@@ -957,12 +1037,16 @@
         <translation>Silenciar esta capa</translation>
     </message>
     <message>
+        <source>Remove this block</source>
+        <translation>Quitar este bloque</translation>
+    </message>
+    <message>
         <source>Remove this layer</source>
         <translation>Borrar esta capa</translation>
     </message>
     <message>
-        <source>%1. Click: mute or hear it. Right click: more.</source>
-        <translation>%1. Clic: silenciar u oír. Clic derecho: más.</translation>
+        <source>%1. Drag a block to move it along the loop; double click: mute or hear the layer; right click: duplicate, copy, volume...</source>
+        <translation>%1. Arrastra un bloque para moverlo en el bucle; doble clic: silenciar u oír la capa; clic derecho: duplicar, copiar, volumen...</translation>
     </message>
 </context>
 <context>

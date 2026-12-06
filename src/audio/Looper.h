@@ -21,14 +21,20 @@ struct LoopEvent {
     uint8_t d2 = 0;
 };
 
-// One layer of the loop: what was played during one recording, with the sound it was played with.
+// One layer of the loop: what was played during one recording, with the sound, volume and pan it was played
+// with. It can be placed several times along the loop (blocks: copies of the same recording), always on a
+// unit of the loop (a bar, or the length of the first recording for a free loop), never overlapping.
 struct LoopLayer {
     int channel = 1;              // synthesizer channel of its keys (2 to 9 in MIDI terms); drums stay on 10
     Sound sound;                  // the sound of the keys when the layer was recorded
+    int volume = 100;             // its channel's volume (CC 7): the keys' volume while it was recorded (knob 1)
+    int pan = 64;                 // its channel's pan (CC 10): knob 2 while it was recorded
     bool muted = false;
     bool hasKeys = false;         // notes played on the keys
     bool hasDrums = false;        // notes played on the pads
-    std::vector<LoopEvent> events;   // in time order
+    int units = 1;                // the length of one block, in units of the loop
+    std::vector<int> clips{0};    // where each block starts, in units, in order
+    std::vector<LoopEvent> events;   // one block, in time order (frames from the start of the block)
 };
 
 // How a loop gets its length: free (closed by Rec or Play, like a looper pedal) or a number of bars at a
@@ -75,9 +81,31 @@ public:
     int recordingLayer() const { return m_recLayer; }       // index in layers(), or -1
     const std::vector<LoopLayer>& layers() const { return m_layers; }
     bool full() const { return static_cast<int>(m_layers.size()) >= kMaxLayers; }
-    double lengthSeconds() const;
+    double lengthSeconds() const;                            // the whole loop, every block included
+    uint32_t length() const { return m_length; }             // frames
     double recordedSeconds() const;                          // RecordingFirst: time since the first note
     double position() const;                                 // 0..1 in the loop being played
+
+    // Arranging (Playing or Stopped, no layer being recorded): blocks of a layer duplicated, moved or removed,
+    // always on a unit of the loop: a bar for a loop in bars, the first recording's length for a free loop.
+    // The loop lasts until the end of its last block.
+    static constexpr int kMaxUnits = 512;
+    bool canArrange() const;
+    double unitFrames() const { return m_unit; }             // 0 before the loop's length is known
+    int unitCount() const;                                   // the loop's length in units
+    uint32_t unitFrame(int unit) const;
+    // times copies of a block, each after the previous one, on the first free places. Returns how many.
+    int duplicate(int layer, int clip, int times);
+    int moveClip(int layer, int clip, int toUnit);           // the block's new index, or -1 (place taken)
+    bool removeClip(int layer, int clip);                    // the last block removes the layer
+    // The layer as played: every block in place; a note still held at the end of a block that is not
+    // followed by another block of the layer is released there.
+    std::vector<LoopEvent> arranged(int layer) const;
+    // Volume and pan of a layer (the caller sets them on the synthesizer).
+    void setMix(int layer, int volume, int pan);
+    // The keys' volume and pan (knobs 1 and 2): kept by the layers recorded from now on, and followed by the
+    // one being recorded. Returns that layer's channel (the caller sets them on it), or -1.
+    int setKeysMix(int volume, int pan);
 
     // Free loops or bars: taken into account for the next loop (the current one keeps its own).
     void setGrid(const LoopGrid& grid);
@@ -133,6 +161,7 @@ private:
         std::vector<uint32_t> beats;    // loops in bars: the frame of every beat
         size_t beatsPerBar = 4;
         uint32_t barFrames = 0;         // the count-in
+        uint16_t silence = 0;           // channels whose notes stop when this version arrives (blocks moved)
     };
 
     int64_t audibleFrame() const;      // the frame being heard now, on the audio thread's clock
@@ -144,12 +173,20 @@ private:
     void finishOverdub();
     void releaseHeld(uint32_t frame);  // note-offs for the notes still held in the layer being recorded
     void publish();
+    void relength();                   // the loop's length from its blocks
+    bool fits(const LoopLayer& l, int start, int skipClip) const;
+    LoopLayer newLayer(const Sound& keysSound, int channel) const;
+    void silenceLayer(const LoopLayer& l);
     static void insertSorted(std::vector<LoopEvent>& v, const LoopEvent& e);
 
     // GUI thread
     State m_state = State::Empty;
     std::vector<LoopLayer> m_layers;
-    uint32_t m_length = 0;
+    uint32_t m_length = 0;             // the whole loop
+    double m_unit = 0;                 // frames of a unit: a bar, or the first recording of a free loop
+    int m_keysVolume = 100;
+    int m_keysPan = 64;
+    uint16_t m_silence = 0;            // for the next version
     int m_recLayer = -1;
     Sound m_armedSound;
     int m_armedChannel = -1;

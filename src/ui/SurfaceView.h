@@ -17,6 +17,7 @@ public:
     void setConnected(bool on);
     void setPad(int pad, int velocity);              // 0 = released
     void setPadColor(int pad, const QColor& color);
+    void setBank(int bank);                          // the bank chosen on the MiniLab (Shift + Pad 2): 0 = A, 1 = B
     void setKnob(int knob, int value);
     void setFader(int fader, int value);
     void encoderTurned(int steps);
@@ -29,8 +30,9 @@ public:
     void setTransport(const QString& name);          // last transport button pressed, shown a moment
     void clearPlaying();                             // all keys and pads released (device unplugged)
 
-    QSize sizeHint() const override { return {1000, 470}; }
-    QSize minimumSizeHint() const override { return {640, 300}; }
+    // Drawn to scale in whatever room it is given: small by default, the loop gets the room.
+    QSize sizeHint() const override { return {520, 245}; }
+    QSize minimumSizeHint() const override { return {300, 140}; }
 
 protected:
     void paintEvent(QPaintEvent*) override;
