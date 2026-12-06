@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #pragma once
+#include <atomic>
 #include <string>
 #include <vector>
 
@@ -42,7 +43,7 @@ public:
     void channelPressure(int channel, int value);
     void allNotesOff();                             // every channel: notes released, sustain lifted
     void allSoundsOff();                            // every channel: silence at once
-    void setGain(float gain);                       // master volume, 0..1 (FluidSynth gain 0..1.0)
+    void setGain(float gain);                       // master volume, 0..1, applied smoothly in render()
 
     // Interleaved stereo float, frames * 2 values, never past full scale (softLimit). Silence until a bank
     // is loaded.
@@ -58,6 +59,8 @@ private:
     _fluid_synth_t* m_synth = nullptr;
     double m_rate;
     int m_sfont = -1;
+    std::atomic<float> m_gain{0.5f};   // wanted master volume (any thread)
+    float m_appliedGain = 0.5f;        // audio thread only: ramps towards m_gain
     std::vector<Sound> m_sounds;
     std::vector<Sound> m_kits;
 };

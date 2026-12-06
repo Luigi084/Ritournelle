@@ -121,9 +121,10 @@ static void rendering(const char* bank) {
     synth.allSoundsOff();
     for (int i = 0; i < 10; ++i) synth.render(buf.data(), 4800);
     synth.setGain(0.0f);
+    synth.render(buf.data(), 4800);                // the volume reaches zero over this buffer
     synth.noteOn(0, 64, 127);
     synth.render(buf.data(), 4800);
-    CHECK(peak(buf) < 1e-4);                       // master volume at zero
+    CHECK(peak(buf) == 0.0);                       // master volume at zero
 
     // Loud: a full chord on every channel at the highest gain never goes past full scale.
     synth.setGain(1.0f);

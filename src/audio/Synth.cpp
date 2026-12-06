@@ -42,7 +42,9 @@ Synth::Synth(double sampleRate) : m_rate(sampleRate) {
     if (!m_settings) return;
     fluid_settings_setnum(m_settings, "synth.sample-rate", sampleRate);
     fluid_settings_setint(m_settings, "synth.polyphony", 256);
-    fluid_settings_setnum(m_settings, "synth.gain", 0.5);
+    // FluidSynth renders at unity gain; the master volume is applied in render() (same behaviour whatever the
+    // FluidSynth version, and without clicks).
+    fluid_settings_setnum(m_settings, "synth.gain", 1.0);
     // Reverb and chorus as the author of GeneralUser GS recommends for FluidSynth
     // (GeneralUser GS v2.0.3, support/FluidSynth).
     fluid_settings_setnum(m_settings, "synth.reverb.damp", 0.3);
@@ -145,9 +147,7 @@ void Synth::allSoundsOff() {
     for (int ch = 0; ch < 16; ++ch) fluid_synth_all_sounds_off(m_synth, ch);
 }
 
-void Synth::setGain(float gain) {
-    if (m_synth) fluid_synth_set_gain(m_synth, std::clamp(gain, 0.0f, 1.0f));
-}
+void Synth::setGain(float gain) { m_gain.store(std::clamp(gain, 0.0f, 1.0f), std::memory_order_relaxed); }
 
 void Synth::render(float* out, unsigned frames) {
     if (!m_synth || m_sfont < 0) {
@@ -155,6 +155,16 @@ void Synth::render(float* out, unsigned frames) {
         return;
     }
     fluid_synth_write_float(m_synth, static_cast<int>(frames), out, 0, 2, out, 1, 2);
+    // Master volume, moved linearly over the buffer when it changed (no click).
+    const float target = m_gain.load(std::memory_order_relaxed);
+    const float start = m_appliedGain;
+    const float step = frames ? (target - start) / static_cast<float>(frames) : 0.0f;
+    for (unsigned i = 0; i < frames; ++i) {
+        const float g = start + step * static_cast<float>(i + 1);
+        out[2 * i] *= g;
+        out[2 * i + 1] *= g;
+    }
+    m_appliedGain = target;
     softLimit(out, static_cast<size_t>(frames) * 2);
 }
 
