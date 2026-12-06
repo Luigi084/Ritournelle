@@ -10,6 +10,11 @@ It uses the following software, each under its own licence.
 | [RtMidi](https://github.com/thestk/rtmidi) by Gary P. Scavone | 6.0.0 | MIT-like (see `third_party/rtmidi/LICENSE`) | `third_party/rtmidi/` (unchanged) | MIDI ports (ALSA, CoreMIDI, Windows MM) |
 | [miniaudio](https://github.com/mackron/miniaudio) by David Reid | 0.11.26 | public domain or MIT-0 (see `third_party/miniaudio/LICENSE`) | `third_party/miniaudio/` (unchanged) | sound output (WASAPI, DirectSound, Core Audio, PulseAudio, ALSA) |
 | [FluidSynth](https://www.fluidsynth.org) | 2.6.3 (vcpkg, Windows and macOS); the distribution's on Linux | LGPL-2.1-or-later | linked dynamically | synthesizer (SoundFont 2 banks) |
+| [libsndfile](https://github.com/libsndfile/libsndfile) | 1.2.2 (vcpkg, Windows and macOS, with its codecs below); the distribution's on Linux | LGPL-2.1-or-later | linked dynamically | writing recordings (FLAC, Ogg Opus, MP3) |
+| [libFLAC / libogg](https://xiph.org) | vcpkg (Windows and macOS) | BSD-3-Clause | linked dynamically (through libsndfile) | FLAC files, Ogg container |
+| [Opus](https://opus-codec.org) and [libvorbis](https://xiph.org/vorbis/) | vcpkg (Windows and macOS) | BSD-3-Clause | linked dynamically (through libsndfile) | Ogg Opus files |
+| [LAME](https://lame.sourceforge.io) | vcpkg (Windows and macOS) | LGPL-2.0-or-later | linked dynamically (through libsndfile) | MP3 files |
+| [mpg123](https://www.mpg123.de) | vcpkg (Windows and macOS) | LGPL-2.1 | linked dynamically (through libsndfile) | MP3 reading (part of libsndfile's MP3 support) |
 | [GeneralUser GS](https://github.com/mrbumpy409/GeneralUser-GS) by S. Christian Collins | 2.0.3 (commit `684543d`) | GeneralUser GS licence v2.0 (free use, including in software; see `third_party/generaluser-gs/LICENSE.txt`) | downloaded at build time, shipped in `sounds/` with its licence | the sounds: 274 instruments, 13 drum kits |
 
 Tools used to build the packages (not shipped): [linuxdeploy](https://github.com/linuxdeploy/linuxdeploy) and its Qt

@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.25)
-project(Ritournelle VERSION 0.0.6 LANGUAGES C CXX)
+project(Ritournelle VERSION 0.0.7 LANGUAGES C CXX)
 # Label shown to the user (title, About, installer, file names). Raise both lines for each release.
-set(RITOURNELLE_VERSION_LABEL "alpha 0.06")
+set(RITOURNELLE_VERSION_LABEL "alpha 0.07")
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -82,6 +82,19 @@ else()
     message(STATUS "FluidSynth ${FLUIDSYNTH_VERSION} (pkg-config)")
 endif()
 
+# libsndfile (LGPL-2.1-or-later): writing recordings as FLAC, Ogg Opus and MP3 (with libFLAC, libogg, libopus,
+# LAME and mpg123). Windows and macOS: vcpkg's CMake package. Linux: pkg-config (Fedora: libsndfile-devel,
+# Ubuntu / Debian: libsndfile1-dev); a format the distribution's build lacks is shown as unavailable.
+if(WIN32 OR APPLE)
+    find_package(SndFile CONFIG REQUIRED)
+    set(RITOURNELLE_SNDFILE SndFile::sndfile)
+    message(STATUS "libsndfile ${SndFile_VERSION} (CMake package)")
+else()
+    pkg_check_modules(SNDFILE REQUIRED IMPORTED_TARGET sndfile>=1.1)
+    set(RITOURNELLE_SNDFILE PkgConfig::SNDFILE)
+    message(STATUS "libsndfile ${SNDFILE_VERSION} (pkg-config)")
+endif()
+
 # GeneralUser GS v2.0.3 by S. Christian Collins (free licence: third_party/generaluser-gs/LICENSE.txt): the sounds.
 # Downloaded once into the build folder from a fixed commit of its GitHub repository, checked by its SHA-256,
 # then copied next to the executable (sounds/) after each build; the packaging scripts take it from there.
@@ -142,9 +155,11 @@ add_library(rt_audio_core STATIC
     src/audio/Synth.cpp src/audio/Synth.h
     src/audio/Sounds.cpp src/audio/Sounds.h
     src/audio/AudioOutput.cpp src/audio/AudioOutput.h
-    src/audio/Looper.cpp src/audio/Looper.h src/audio/MidiTarget.h)
+    src/audio/Looper.cpp src/audio/Looper.h src/audio/MidiTarget.h
+    src/audio/Performance.cpp src/audio/Performance.h
+    src/audio/Exporter.cpp src/audio/Exporter.h)
 target_include_directories(rt_audio_core PUBLIC src)
-target_link_libraries(rt_audio_core PUBLIC miniaudio ${RITOURNELLE_FLUIDSYNTH})
+target_link_libraries(rt_audio_core PUBLIC miniaudio ${RITOURNELLE_FLUIDSYNTH} ${RITOURNELLE_SNDFILE})
 
 # --- The instrument seen by the application (Qt Core) ---
 add_library(rt_audio STATIC src/audio/Engine.cpp src/audio/Engine.h)
@@ -157,6 +172,7 @@ add_executable(ritournelle WIN32 MACOSX_BUNDLE
     src/ui/SurfaceView.cpp src/ui/SurfaceView.h
     src/ui/SoundPanel.cpp src/ui/SoundPanel.h
     src/ui/LoopPanel.cpp src/ui/LoopPanel.h
+    src/ui/ExportDialog.cpp src/ui/ExportDialog.h
     src/ui/TrackView.cpp src/ui/TrackView.h
     src/ui/VuMeter.cpp src/ui/VuMeter.h
     src/ui/DiagnosticDialog.cpp src/ui/DiagnosticDialog.h
@@ -224,6 +240,10 @@ add_test(NAME test_synth COMMAND test_synth ${GUGS_FILE})
 add_executable(test_looper tests/test_looper.cpp)
 target_link_libraries(test_looper PRIVATE rt_audio_core)
 add_test(NAME test_looper COMMAND test_looper)
+
+add_executable(test_export tests/test_export.cpp)
+target_link_libraries(test_export PRIVATE rt_audio_core)
+add_test(NAME test_export COMMAND test_export ${GUGS_FILE})
 
 add_executable(test_update tests/test_update.cpp)
 target_link_libraries(test_update PRIVATE rt_core Qt6::Test)

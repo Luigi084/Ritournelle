@@ -14,6 +14,7 @@
 #include <iterator>
 
 #include "Dialogs.h"
+#include "ExportDialog.h"
 #include "TrackView.h"
 #include "VuMeter.h"
 #include "device/OledText.h"
@@ -88,6 +89,27 @@ LoopPanel::LoopPanel(Engine* engine, QWidget* parent) : QWidget(parent), m_engin
     view->addWidget(m_meter);
     lay->addLayout(view, 1);
 
+    // Recording to a file: everything played, then written in the format chosen.
+    m_takeBox = new QGroupBox;
+    outer->addWidget(m_takeBox);
+    auto* takeRow = new QHBoxLayout(m_takeBox);
+    m_take = new QPushButton;
+    m_take->setFont(bold);
+    m_takeTime = new QLabel;
+    m_takeTime->setMinimumWidth(60);
+    m_exportTake = new QPushButton;
+    m_exportLoop = new QPushButton;
+    takeRow->addWidget(m_take);
+    takeRow->addWidget(m_takeTime);
+    takeRow->addWidget(m_exportTake);
+    takeRow->addWidget(m_exportLoop);
+    takeRow->addStretch(1);
+    connect(m_take, &QPushButton::clicked, this, &LoopPanel::toggleTake);
+    connect(m_exportTake, &QPushButton::clicked, this, &LoopPanel::exportTake);
+    connect(m_exportLoop, &QPushButton::clicked, this, &LoopPanel::exportLoop);
+    connect(m_engine, &Engine::takeChanged, this, &LoopPanel::refreshTake);
+    connect(m_engine, &Engine::stateChanged, this, &LoopPanel::refreshTake);
+
     connect(m_record, &QPushButton::clicked, m_engine, &Engine::loopRecord);
     connect(m_play, &QPushButton::clicked, m_engine, &Engine::loopTogglePlay);
     connect(m_undo, &QPushButton::clicked, m_engine, &Engine::loopUndo);
@@ -145,8 +167,15 @@ void LoopPanel::retranslate() {
     for (int b : kBarChoices) m_bars->addItem(b == 1 ? tr("1 bar") : tr("%1 bars").arg(b));
     m_metronome->setText(tr("&Metronome"));
     m_metronome->setToolTip(tr("A click on every beat while a loop in bars plays"));
+    m_takeBox->setTitle(tr("Recording to a file"));
+    m_take->setToolTip(tr("Records everything you play (keys, pads and loop) until you click again (Ctrl+R)"));
+    m_exportTake->setText(tr("Export the recording..."));
+    m_exportTake->setToolTip(tr("Writes the last recording as FLAC, Ogg Opus or MP3 (Ctrl+E)"));
+    m_exportLoop->setText(tr("Export the loop..."));
+    m_exportLoop->setToolTip(tr("Writes the loop, played a number of times, as FLAC, Ogg Opus or MP3"));
     m_updating = false;
     refresh();
+    refreshTake();
 }
 
 void LoopPanel::gridEdited() {
@@ -178,6 +207,33 @@ QString LoopPanel::stateLine(const Looper& looper, bool forDisplay) {
     return QString();
 }
 
+void LoopPanel::toggleTake() {
+    if (m_engine->takeRecording()) m_engine->stopTake();
+    else m_engine->startTake();
+    refreshTake();
+}
+
+void LoopPanel::exportTake() {
+    if (m_engine->takeRecording()) m_engine->stopTake();
+    ExportDialog::run(window(), m_engine, ExportDialog::Recording);
+}
+
+void LoopPanel::exportLoop() { ExportDialog::run(window(), m_engine, ExportDialog::Loop); }
+
+void LoopPanel::refreshTake() {
+    const bool on = m_engine->takeRecording();
+    m_take->setText(on ? tr("Stop recording") : tr("Record"));
+    m_take->setStyleSheet(on ? QStringLiteral("QPushButton { color: #d02020; }") : QString());
+    m_take->setEnabled(on || m_engine->state() == Engine::State::Ready);
+    double secs = 0;
+    if (on) secs = m_engine->takeSeconds();
+    else if (!m_engine->lastTake().empty()) secs = static_cast<double>(m_engine->lastTake().length) / m_engine->lastTake().rate;
+    const int t = static_cast<int>(secs);
+    m_takeTime->setText(on || secs > 0 ? QStringLiteral("%1:%2").arg(t / 60).arg(t % 60, 2, 10, QLatin1Char('0')) : QString());
+    m_exportTake->setEnabled(!m_engine->lastTake().empty() || on);
+    m_exportLoop->setEnabled(!m_engine->looper().layers().empty() && !on);
+}
+
 void LoopPanel::askClear() {
     if (m_engine->looper().state() == Looper::State::Empty) return;
     if (Dialogs::confirm(this, tr("Loop"), tr("Remove the whole loop and all its layers?"), tr("Remove")))
@@ -185,6 +241,7 @@ void LoopPanel::askClear() {
 }
 
 void LoopPanel::refresh() {
+    if (m_exportLoop) m_exportLoop->setEnabled(!m_engine->looper().layers().empty() && !m_engine->takeRecording());
     const Looper& lp = m_engine->looper();
     const bool playing = lp.state() == Looper::State::Playing;
     const bool empty = lp.state() == Looper::State::Empty;
@@ -254,4 +311,5 @@ void LoopPanel::tick() {
     float l = 0, r = 0;
     m_engine->takePeaks(l, r);
     m_meter->setPeaks(l, r);
+    if (m_engine->takeRecording()) refreshTake();
 }

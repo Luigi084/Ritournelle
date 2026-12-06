@@ -45,6 +45,9 @@ Engine::Engine(QObject* parent) : QObject(parent) {
     m_retry.setSingleShot(true);
     m_retry.setInterval(kRetryMs);
     connect(&m_retry, &QTimer::timeout, this, &Engine::openOutput);
+    m_tap.recorder = &m_recorder;
+    m_takeDrain.setInterval(100);
+    connect(&m_takeDrain, &QTimer::timeout, this, [this] { m_recorder.drain(); });
     m_loopPoll.setInterval(10);
     connect(&m_loopPoll, &QTimer::timeout, this, [this] {
         // The end of a loop's first recording in bars, and the end of a count-in, are told like any change.
@@ -150,14 +153,20 @@ void Engine::start() {
 void Engine::openOutput() {
     // No stream runs here (first start, or after a failure that closed it): the audio thread will see no
     // synthesizer until the end, so the synthesizer can be made again safely.
+    stopTake();   // a take is made on one output, at one rate
     if (m_output) m_output->close();
     m_live.store(nullptr, std::memory_order_release);
     if (!m_output) {
         m_output = std::make_unique<AudioOutput>(
             [this](float* out, unsigned frames) {
                 Synth* s = m_live.load(std::memory_order_acquire);
-                if (s) m_looper.render(*s, out, frames);   // the loop's messages, then the synthesizer
-                else std::memset(out, 0, sizeof(float) * frames * 2);
+                if (s) {
+                    m_tap.synth = s;
+                    m_looper.render(m_tap, out, frames);   // the loop's messages, then the synthesizer
+                } else {
+                    std::memset(out, 0, sizeof(float) * frames * 2);
+                    m_tap.render(nullptr, frames);         // the clock goes on
+                }
                 // Peaks for the meter (the GUI takes them, see takePeaks).
                 float l = 0.0f, r = 0.0f;
                 for (unsigned i = 0; i < frames; ++i) {
@@ -233,10 +242,149 @@ bool Engine::loadBank(unsigned rate) {
 
 void Engine::applyAll() {
     if (!m_synth) return;
-    if (m_sound >= 0) m_synth->select(kKeys, m_synth->sounds()[m_sound]);
-    if (m_kit >= 0) m_synth->select(kDrums, m_synth->drumKits()[m_kit]);
+    if (m_sound >= 0) doSelect(kKeys, m_synth->sounds()[m_sound]);
+    if (m_kit >= 0) doSelect(kDrums, m_synth->drumKits()[m_kit]);
     for (int i = 0; i < LevelCount; ++i) setLevel(static_cast<Level>(i), m_levels[i]);
     applyLayers();
+}
+
+void Engine::Tap::send(uint8_t status, uint8_t d1, uint8_t d2) {
+    synth->send(status, d1, d2);
+    if (recorder->recording()) {
+        PerfEvent e;
+        e.frame = frame;
+        e.status = status;
+        e.d1 = d1;
+        e.d2 = d2;
+        recorder->logAudio(e);
+    }
+}
+
+void Engine::Tap::channelOff(int channel) {
+    synth->channelOff(channel);
+    if (recorder->recording()) {
+        PerfEvent e;
+        e.frame = frame;
+        e.kind = PerfEvent::ChannelOff;
+        e.d1 = static_cast<uint8_t>(channel);
+        recorder->logAudio(e);
+    }
+}
+
+void Engine::Tap::render(float* out, unsigned frames) {
+    if (out && synth) synth->render(out, frames);
+    frame += frames;
+    rendered.store(frame, std::memory_order_release);
+}
+
+void Engine::logTake(const PerfEvent& e) {
+    if (m_recorder.recording() || m_recorder.capturingSetup()) m_recorder.log(e, m_tap.rendered.load(std::memory_order_acquire));
+}
+
+void Engine::doMidi(uint8_t status, uint8_t d1, uint8_t d2) {
+    if (!m_synth) return;
+    m_synth->send(status, d1, d2);
+    PerfEvent e;
+    e.status = status;
+    e.d1 = d1;
+    e.d2 = d2;
+    logTake(e);
+}
+
+void Engine::doCC(int channel, int controller, int value) {
+    doMidi(static_cast<uint8_t>(0xB0 | (channel & 0x0F)), static_cast<uint8_t>(controller), static_cast<uint8_t>(value));
+}
+
+void Engine::doSelect(int channel, const Sound& snd) {
+    if (!m_synth) return;
+    m_synth->select(channel, snd);
+    PerfEvent e;
+    e.kind = PerfEvent::Select;
+    e.d1 = static_cast<uint8_t>(channel);
+    e.bank = snd.bank;
+    e.program = snd.program;
+    logTake(e);
+}
+
+void Engine::doGain(float gain) {
+    if (!m_synth) return;
+    m_synth->setGain(gain);
+    PerfEvent e;
+    e.kind = PerfEvent::Gain;
+    e.gain = gain;
+    logTake(e);
+}
+
+void Engine::doAllNotesOff() {
+    if (!m_synth) return;
+    m_synth->allNotesOff();
+    PerfEvent e;
+    e.kind = PerfEvent::AllNotesOff;
+    logTake(e);
+}
+
+void Engine::doAllSoundsOff() {
+    if (!m_synth) return;
+    m_synth->allSoundsOff();
+    PerfEvent e;
+    e.kind = PerfEvent::AllSoundsOff;
+    logTake(e);
+}
+
+void Engine::startTake() {
+    if (m_recorder.recording() || !m_synth || !m_output || !m_output->isOpen()) return;
+    // The state at the start: the same calls as when the synthesizer is set up, logged as the setup.
+    m_recorder.beginSetup();
+    applyAll();
+    m_recorder.start(m_output->sampleRate(), m_tap.rendered.load(std::memory_order_acquire));
+    m_takeDrain.start();
+    emit takeChanged();
+}
+
+void Engine::stopTake() {
+    if (!m_recorder.recording()) return;
+    m_takeDrain.stop();
+    m_lastTake = m_recorder.stop(m_tap.rendered.load(std::memory_order_acquire));
+    emit takeChanged();
+}
+
+double Engine::takeSeconds() const { return m_recorder.seconds(m_tap.rendered.load(std::memory_order_acquire)); }
+
+Performance Engine::loopTake(int turns, uint64_t& skip) {
+    Performance p;
+    skip = 0;
+    const uint32_t len = static_cast<uint32_t>(std::llround(m_looper.lengthSeconds() * m_looper.sampleRate()));
+    if (!m_synth || len == 0 || m_looper.layers().empty()) return p;
+    // The starting state, captured as for a take (nothing is recorded meanwhile: no take is running).
+    const bool taking = m_recorder.recording();
+    if (taking) return p;
+    m_recorder.beginSetup();
+    applyAll();
+    p.setup = m_recorder.endSetup();
+    p.rate = m_looper.sampleRate();
+    turns = std::clamp(turns, 1, 64);
+    // One turn more at the start, not written: its echoes and held notes are there from the first frame.
+    const int total = turns + 1;
+    for (int t = 0; t < total; ++t)
+        for (const LoopLayer& l : m_looper.layers()) {
+            if (l.muted) continue;
+            for (const LoopEvent& ev : l.events) {
+                PerfEvent e;
+                e.frame = static_cast<uint64_t>(t) * len + ev.frame;
+                e.status = ev.status;
+                e.d1 = ev.d1;
+                e.d2 = ev.d2;
+                p.events.push_back(e);
+            }
+        }
+    std::stable_sort(p.events.begin(), p.events.end(), [](const PerfEvent& a, const PerfEvent& b) { return a.frame < b.frame; });
+    PerfEvent off;
+    off.kind = PerfEvent::AllNotesOff;
+    off.frame = static_cast<uint64_t>(total) * len;
+    p.events.push_back(off);
+    p.length = static_cast<uint64_t>(total) * len;
+    skip = len;
+    return p;
 }
 
 void Engine::takePeaks(float& left, float& right) {
@@ -298,16 +446,16 @@ void Engine::applyLayers() {
     if (!m_synth) return;
     // The metronome: wood blocks of the first drum kit, on a channel of its own.
     if (!m_synth->drumKits().empty()) {
-        m_synth->select(Looper::kClickChannel, m_synth->drumKits().front());
-        m_synth->controlChange(Looper::kClickChannel, 7, 100);
-        m_synth->controlChange(Looper::kClickChannel, 91, 0);
+        doSelect(Looper::kClickChannel, m_synth->drumKits().front());
+        doCC(Looper::kClickChannel, 7, 100);
+        doCC(Looper::kClickChannel, 91, 0);
     }
     for (const LoopLayer& l : m_looper.layers()) {
-        m_synth->select(l.channel, l.sound);
-        m_synth->controlChange(l.channel, 7, 100);
-        m_synth->controlChange(l.channel, 10, 64);
-        m_synth->controlChange(l.channel, 91, m_levels[Reverb]);
-        m_synth->controlChange(l.channel, 93, m_levels[Chorus]);
+        doSelect(l.channel, l.sound);
+        doCC(l.channel, 7, 100);
+        doCC(l.channel, 10, 64);
+        doCC(l.channel, 91, m_levels[Reverb]);
+        doCC(l.channel, 93, m_levels[Chorus]);
     }
 }
 
@@ -348,7 +496,8 @@ void Engine::loopMute(int layer, bool muted) {
 void Engine::streamProblem(const QString& text) {
     // The output was lost (device unplugged, driver error): every note stops, and the default output is
     // opened again in a moment.
-    if (m_synth) m_synth->allSoundsOff();
+    doAllSoundsOff();
+    stopTake();
     if (m_output) m_output->close();
     setState(State::DeviceError, text);
     m_retry.start();
@@ -371,7 +520,7 @@ void Engine::selectSound(int index) {
     const auto& list = sounds();
     if (index < 0 || index >= static_cast<int>(list.size())) return;
     m_sound = index;
-    m_synth->select(kKeys, list[index]);
+    doSelect(kKeys, list[index]);
     save();
     emit soundChanged(index);
 }
@@ -391,7 +540,7 @@ void Engine::selectKit(int index) {
     const auto& list = drumKits();
     if (index < 0 || index >= static_cast<int>(list.size())) return;
     m_kit = index;
-    m_synth->select(kDrums, list[index]);
+    doSelect(kDrums, list[index]);
     save();
     emit kitChanged(index);
 }
@@ -404,25 +553,25 @@ void Engine::setLevel(Level l, int value) {
     if (m_synth) {
         switch (l) {
         case Master:
-            m_synth->setGain(0.9f * static_cast<float>(value) / 127.0f);
+            doGain(0.9f * static_cast<float>(value) / 127.0f);
             break;
         case Reverb:
-            m_synth->controlChange(kKeys, 91, value);
-            m_synth->controlChange(kDrums, 91, value);
-            for (const LoopLayer& layer : m_looper.layers()) m_synth->controlChange(layer.channel, 91, value);
+            doCC(kKeys, 91, value);
+            doCC(kDrums, 91, value);
+            for (const LoopLayer& layer : m_looper.layers()) doCC(layer.channel, 91, value);
             break;
         case Chorus:
-            m_synth->controlChange(kKeys, 93, value);
-            for (const LoopLayer& layer : m_looper.layers()) m_synth->controlChange(layer.channel, 93, value);
+            doCC(kKeys, 93, value);
+            for (const LoopLayer& layer : m_looper.layers()) doCC(layer.channel, 93, value);
             break;
         case Drums:
-            m_synth->controlChange(kDrums, 7, value);
+            doCC(kDrums, 7, value);
             break;
         case KeysVolume:
-            m_synth->controlChange(kKeys, 7, value);
+            doCC(kKeys, 7, value);
             break;
         case KeysPan:
-            m_synth->controlChange(kKeys, 10, value);
+            doCC(kKeys, 10, value);
             break;
         case LevelCount:
             break;
@@ -438,29 +587,27 @@ void Engine::setLevel(Level l, int value) {
 
 void Engine::keyNote(int note, int velocity) {
     if (!m_synth) return;
-    if (velocity > 0) m_synth->noteOn(kKeys, note, velocity);
-    else m_synth->noteOff(kKeys, note);
+    doMidi(static_cast<uint8_t>((velocity > 0 ? 0x90 : 0x80) | kKeys), static_cast<uint8_t>(note), static_cast<uint8_t>(velocity));
     toLoop(static_cast<uint8_t>(velocity > 0 ? 0x90 : 0x80), static_cast<uint8_t>(note), static_cast<uint8_t>(velocity));
 }
 
 void Engine::pad(int pad, int velocity) {
     if (!m_synth) return;
     const int note = padDrumNote(pad);
-    if (velocity > 0) m_synth->noteOn(kDrums, note, velocity);
-    else m_synth->noteOff(kDrums, note);
+    doMidi(static_cast<uint8_t>((velocity > 0 ? 0x90 : 0x80) | kDrums), static_cast<uint8_t>(note), static_cast<uint8_t>(velocity));
     toLoop(static_cast<uint8_t>((velocity > 0 ? 0x90 : 0x80) | kDrums), static_cast<uint8_t>(note), static_cast<uint8_t>(velocity));
 }
 
 void Engine::pitchBend(int value) {
     if (!m_synth) return;
-    m_synth->pitchBend(kKeys, value);
     const int v = std::clamp(value + 8192, 0, 16383);
+    doMidi(static_cast<uint8_t>(0xE0 | kKeys), static_cast<uint8_t>(v & 0x7F), static_cast<uint8_t>(v >> 7));
     toLoop(0xE0, static_cast<uint8_t>(v & 0x7F), static_cast<uint8_t>(v >> 7));
 }
 
 void Engine::control(int controller, int value) {
     if (!m_synth || (controller != 1 && controller != 64)) return;
-    m_synth->controlChange(kKeys, controller, value);
+    doCC(kKeys, controller, value);
     toLoop(0xB0, static_cast<uint8_t>(controller), static_cast<uint8_t>(value));
 }
 
@@ -473,7 +620,7 @@ void Engine::toLoop(uint8_t status, uint8_t d1, uint8_t d2) {
 }
 
 void Engine::allNotesOff() {
-    if (m_synth) m_synth->allNotesOff();
+    doAllNotesOff();
 }
 
 } // namespace rt::audio

@@ -68,6 +68,145 @@
     </message>
 </context>
 <context>
+    <name>ExportDialog</name>
+    <message>
+        <source>Export the loop</source>
+        <translation>导出循环</translation>
+    </message>
+    <message>
+        <source>Export the recording</source>
+        <translation>导出录音</translation>
+    </message>
+    <message>
+        <source>FLAC (lossless)</source>
+        <translation>FLAC（无损）</translation>
+    </message>
+    <message>
+        <source>Ogg Opus (compressed, very good)</source>
+        <translation>Ogg Opus（压缩，音质很好）</translation>
+    </message>
+    <message>
+        <source>MP3 (compressed, plays everywhere)</source>
+        <translation>MP3（压缩，到处都能播放）</translation>
+    </message>
+    <message>
+        <source>%1, not available on this computer</source>
+        <translation>%1，此电脑上不可用</translation>
+    </message>
+    <message>
+        <source>&amp;Format:</source>
+        <translation>格式(&amp;F)：</translation>
+    </message>
+    <message>
+        <source>24 bits</source>
+        <translation>24 位</translation>
+    </message>
+    <message>
+        <source>16 bits (CD)</source>
+        <translation>16 位（CD）</translation>
+    </message>
+    <message>
+        <source>&amp;Resolution:</source>
+        <translation>位深(&amp;R)：</translation>
+    </message>
+    <message>
+        <source>&amp;Sample rate:</source>
+        <translation>采样率(&amp;S)：</translation>
+    </message>
+    <message>
+        <source>How many times the loop is played in the file. With 1, the file loops without a gap.</source>
+        <translation>循环在文件中播放的次数。为 1 时，文件可无缝循环播放。</translation>
+    </message>
+    <message>
+        <source>&amp;Times round:</source>
+        <translation>循环次数(&amp;T)：</translation>
+    </message>
+    <message>
+        <source>&amp;Browse...</source>
+        <translation>浏览(&amp;B)...</translation>
+    </message>
+    <message>
+        <source>&amp;File:</source>
+        <translation>文件(&amp;F)：</translation>
+    </message>
+    <message>
+        <source>Export</source>
+        <translation>导出</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>取消</translation>
+    </message>
+    <message>
+        <source>Loop</source>
+        <translation>循环</translation>
+    </message>
+    <message>
+        <source>Recording</source>
+        <translation>录音</translation>
+    </message>
+    <message>
+        <source>%1 kHz</source>
+        <translation>%1 kHz</translation>
+    </message>
+    <message>
+        <source>Exactly the sound played, about 5 to 10 MB a minute at 24 bits / 48 kHz. 16 bits / 44.1 kHz is CD quality.</source>
+        <translation>与演奏的声音完全一致，24 位 / 48 kHz 时每分钟约 5 到 10 MB。16 位 / 44.1 kHz 为 CD 音质。</translation>
+    </message>
+    <message>
+        <source>About 260 kbit/s: hard to tell from the original, smaller than MP3 at the same quality. Always 48 kHz.</source>
+        <translation>约 260 kbit/s：与原声几乎无法区分，同等音质下比 MP3 更小。固定 48 kHz。</translation>
+    </message>
+    <message>
+        <source>320 kbit/s, the highest quality of MP3; reads on any player, car radio or phone.</source>
+        <translation>320 kbit/s，MP3 的最高音质；任何播放器、车载音响或手机都能播放。</translation>
+    </message>
+    <message>
+        <source>%1 files (*.%2)</source>
+        <translation>%1 文件 (*.%2)</translation>
+    </message>
+    <message>
+        <source>The folder %1 cannot be created.</source>
+        <translation>无法创建文件夹 %1。</translation>
+    </message>
+    <message>
+        <source>%1 already exists. Replace it?</source>
+        <translation>%1 已存在。要替换吗？</translation>
+    </message>
+    <message>
+        <source>Replace</source>
+        <translation>替换</translation>
+    </message>
+    <message>
+        <source>Nothing recorded yet: click Record (Ctrl+R), play, then Stop.</source>
+        <translation>还没有录音：点击“录音”（Ctrl+R），演奏，然后停止。</translation>
+    </message>
+    <message>
+        <source>There is no loop to export.</source>
+        <translation>没有可导出的循环。</translation>
+    </message>
+    <message>
+        <source>The loop cannot be exported now (a recording is running?).</source>
+        <translation>现在无法导出循环（是否正在录音？）。</translation>
+    </message>
+    <message>
+        <source>Writing %1...</source>
+        <translation>正在写入 %1...</translation>
+    </message>
+    <message>
+        <source>The file could not be written: %1</source>
+        <translation>无法写入文件：%1</translation>
+    </message>
+    <message>
+        <source>Saved: %1</source>
+        <translation>已保存：%1</translation>
+    </message>
+    <message>
+        <source>Show in folder</source>
+        <translation>在文件夹中显示</translation>
+    </message>
+</context>
+<context>
     <name>LoopPanel</name>
     <message>
         <source>Loop</source>
@@ -154,6 +293,30 @@
         <translation>按小节的循环播放时每拍一声</translation>
     </message>
     <message>
+        <source>Recording to a file</source>
+        <translation>录音到文件</translation>
+    </message>
+    <message>
+        <source>Records everything you play (keys, pads and loop) until you click again (Ctrl+R)</source>
+        <translation>录下你演奏的全部内容（键盘、打击垫和循环），直到再次点击（Ctrl+R）</translation>
+    </message>
+    <message>
+        <source>Export the recording...</source>
+        <translation>导出录音...</translation>
+    </message>
+    <message>
+        <source>Writes the last recording as FLAC, Ogg Opus or MP3 (Ctrl+E)</source>
+        <translation>将最近一次录音保存为 FLAC、Ogg Opus 或 MP3（Ctrl+E）</translation>
+    </message>
+    <message>
+        <source>Export the loop...</source>
+        <translation>导出循环...</translation>
+    </message>
+    <message>
+        <source>Writes the loop, played a number of times, as FLAC, Ogg Opus or MP3</source>
+        <translation>将循环按设定次数播放并保存为 FLAC、Ogg Opus 或 MP3</translation>
+    </message>
+    <message>
         <source>No loop</source>
         <translation>没有循环</translation>
     </message>
@@ -180,6 +343,14 @@
     <message>
         <source>Stopped, layers: %1</source>
         <translation>已停止，层数：%1</translation>
+    </message>
+    <message>
+        <source>Stop recording</source>
+        <translation>停止录音</translation>
+    </message>
+    <message>
+        <source>Record</source>
+        <translation>录音</translation>
     </message>
     <message>
         <source>Remove the whole loop and all its layers?</source>
@@ -291,6 +462,18 @@
     <message>
         <source>&amp;File</source>
         <translation>文件(&amp;F)</translation>
+    </message>
+    <message>
+        <source>&amp;Record / stop recording</source>
+        <translation>录音 / 停止录音(&amp;R)</translation>
+    </message>
+    <message>
+        <source>&amp;Export the recording...</source>
+        <translation>导出录音(&amp;E)...</translation>
+    </message>
+    <message>
+        <source>Export the &amp;loop...</source>
+        <translation>导出循环(&amp;L)...</translation>
     </message>
     <message>
         <source>&amp;Quit</source>

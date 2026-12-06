@@ -11,7 +11,7 @@ Ritournelle wants to use **100 % of the MiniLab 3**: choose sounds from the keyb
 them, record in high quality (up to 24 bit / 192 kHz, FLAC and Ogg Opus), with the best free sound libraries.
 A kind of GarageBand made for a 25-key keyboard, open to everyone.
 
-## Status: alpha 0.06 — the loop, free or in bars, on the pads
+## Status: alpha 0.07 — recording to FLAC, Ogg Opus or MP3
 
 What works today:
 
@@ -31,11 +31,13 @@ What works today:
   itself on time; metronome;
 - **tracks**: one coloured band per layer with the instrument's name and its notes, the play head, the beats;
   click to mute, right click to remove; stereo output meter;
+- **recording to a file**: Record (Ctrl+R) takes everything played, keys, pads and loop; Export (Ctrl+E) writes it
+  as **FLAC** (24 bits / 48 kHz by default, 16 or 24 bits from 44.1 to 192 kHz), **Ogg Opus** or **MP3** 320 kbit/s;
+  the loop alone can be exported too, played as many times as wanted (once: a seamless loop);
 - the MiniLab 3 is found automatically and followed when it is plugged in or out, drawn live in the window;
 - MIDI diagnostic window, 9 languages, automatic updates.
 
-Coming next (see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)): saving loops,
-recording to FLAC / Ogg Opus, choice of the sound output and latency, more sound libraries (SFZ).
+Coming next (see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)): saving loops, choice of the sound output and latency, more sound libraries (SFZ).
 
 ### The MiniLab 3 must be in DAW mode
 
@@ -62,8 +64,8 @@ no programming needed.
 
 ## Build from source
 
-- **Linux (Fedora)**: `sudo dnf install cmake ninja-build gcc-c++ qt6-qtbase-devel alsa-lib-devel fluidsynth-devel pkgconf python3` then `./build_linux.sh`
-- **Linux (Ubuntu/Debian)**: `sudo apt install cmake ninja-build g++ qt6-base-dev libasound2-dev libfluidsynth-dev pkg-config python3` then `./build_linux.sh`
+- **Linux (Fedora)**: `sudo dnf install cmake ninja-build gcc-c++ qt6-qtbase-devel alsa-lib-devel fluidsynth-devel libsndfile-devel pkgconf python3` then `./build_linux.sh`
+- **Linux (Ubuntu/Debian)**: `sudo apt install cmake ninja-build g++ qt6-base-dev libasound2-dev libfluidsynth-dev libsndfile1-dev pkg-config python3` then `./build_linux.sh`
 - **macOS**: vcpkg, then `VCPKG_ROOT=~/vcpkg ./build_macos.sh`
 - **Windows**: Visual Studio 2022 and vcpkg, then `build_windows.bat`
 
@@ -91,7 +93,7 @@ Ritournelle veut exploiter **100 % du MiniLab 3** : choisir les sons depuis le c
 boucler, enregistrer en haute qualité (jusqu'à 24 bits / 192 kHz, FLAC et Ogg Opus), avec les meilleures banques
 de sons libres. Une sorte de GarageBand pensé pour un clavier 25 touches, ouvert à tous.
 
-**État : alpha 0.06, la boucle libre ou en mesures, sur les pads.** Branchez le MiniLab 3 et jouez : 274 sons et 13 kits de batterie (la
+**État : alpha 0.07, enregistrement en FLAC, Ogg Opus ou MP3.** Branchez le MiniLab 3 et jouez : 274 sons et 13 kits de batterie (la
 banque libre *GeneralUser GS*, fournie) sur la sortie son par défaut de l'ordinateur. L'encodeur principal change
 de son (tourner) ou de famille (appuyer), le nom s'affiche sur l'écran du MiniLab et la fenêtre liste tous les sons
 par famille. Les pads de la banque A jouent la batterie ; ceux de la banque B (Shift + Pad 2) portent les couches
@@ -104,9 +106,12 @@ Shift + Pad 4 annule la dernière couche ; jusqu'à 8 couches, chacune entendue 
 (aussi touches R, Espace, Ctrl+Z). **En mesures** : tempo (ou tap tempo, Shift + Pad 8) et 1 à 8 mesures,
 une mesure de décompte, la boucle se referme toute seule pile à la fin ; métronome. **Pistes** : une bande colorée
 par couche avec le nom de l'instrument et ses notes, la barre de lecture ; clic pour couper, clic droit pour
-effacer ; vumètre stéréo.
+effacer ; vumètre stéréo. **Enregistrement** : Enregistrer (Ctrl+R) prend tout ce qui est joué, clavier, pads
+et boucle ; Exporter (Ctrl+E) l'écrit en **FLAC** (24 bits / 48 kHz par défaut, 16 ou 24 bits de 44,1 à
+192 kHz), **Ogg Opus** ou **MP3** 320 kbit/s ; la boucle seule s'exporte aussi, jouée autant de fois que voulu
+(une fois : boucle sans blanc).
 Détection automatique, clavier dessiné en direct, diagnostic MIDI, 9 langues, mises à jour automatiques.
-À venir : sauvegarde des boucles, enregistrement FLAC / Ogg Opus, choix de la
+À venir : sauvegarde des boucles, choix de la
 sortie son et de la latence, banques SFZ.
 
 **Le MiniLab 3 doit être en mode DAW** : appuyez sur **Shift + Pad 3** jusqu'à ce que l'écran affiche **DAW**

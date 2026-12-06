@@ -27,6 +27,10 @@ public:
     static QString stateLine(const rt::audio::Looper& looper, bool forDisplay);
     // Asks, then clears the loop (also from the menu).
     void askClear();
+    // Recording what is played (keys, pads, loop) to write it as a file afterwards.
+    void toggleTake();
+    void exportTake();
+    void exportLoop();
 
 protected:
     void changeEvent(QEvent* e) override;
@@ -54,4 +58,10 @@ private:
     VuMeter* m_meter = nullptr;
     QTimer* m_timer = nullptr;
     bool m_updating = false;
+    QGroupBox* m_takeBox = nullptr;
+    QPushButton* m_take = nullptr;
+    QLabel* m_takeTime = nullptr;
+    QPushButton* m_exportTake = nullptr;
+    QPushButton* m_exportLoop = nullptr;
+    void refreshTake();
 };

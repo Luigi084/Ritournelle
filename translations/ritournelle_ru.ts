@@ -68,6 +68,145 @@
     </message>
 </context>
 <context>
+    <name>ExportDialog</name>
+    <message>
+        <source>Export the loop</source>
+        <translation>Экспорт лупа</translation>
+    </message>
+    <message>
+        <source>Export the recording</source>
+        <translation>Экспорт записи</translation>
+    </message>
+    <message>
+        <source>FLAC (lossless)</source>
+        <translation>FLAC (без потерь)</translation>
+    </message>
+    <message>
+        <source>Ogg Opus (compressed, very good)</source>
+        <translation>Ogg Opus (сжатие, очень хорошо)</translation>
+    </message>
+    <message>
+        <source>MP3 (compressed, plays everywhere)</source>
+        <translation>MP3 (сжатие, играет везде)</translation>
+    </message>
+    <message>
+        <source>%1, not available on this computer</source>
+        <translation>%1, недоступно на этом компьютере</translation>
+    </message>
+    <message>
+        <source>&amp;Format:</source>
+        <translation>&amp;Формат:</translation>
+    </message>
+    <message>
+        <source>24 bits</source>
+        <translation>24 бита</translation>
+    </message>
+    <message>
+        <source>16 bits (CD)</source>
+        <translation>16 бит (CD)</translation>
+    </message>
+    <message>
+        <source>&amp;Resolution:</source>
+        <translation>&amp;Разрядность:</translation>
+    </message>
+    <message>
+        <source>&amp;Sample rate:</source>
+        <translation>&amp;Частота дискретизации:</translation>
+    </message>
+    <message>
+        <source>How many times the loop is played in the file. With 1, the file loops without a gap.</source>
+        <translation>Сколько раз луп звучит в файле. При 1 файл зацикливается без паузы.</translation>
+    </message>
+    <message>
+        <source>&amp;Times round:</source>
+        <translation>&amp;Повторов:</translation>
+    </message>
+    <message>
+        <source>&amp;Browse...</source>
+        <translation>&amp;Обзор...</translation>
+    </message>
+    <message>
+        <source>&amp;File:</source>
+        <translation>&amp;Файл:</translation>
+    </message>
+    <message>
+        <source>Export</source>
+        <translation>Экспорт</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Отмена</translation>
+    </message>
+    <message>
+        <source>Loop</source>
+        <translation>Луп</translation>
+    </message>
+    <message>
+        <source>Recording</source>
+        <translation>Запись</translation>
+    </message>
+    <message>
+        <source>%1 kHz</source>
+        <translation>%1 кГц</translation>
+    </message>
+    <message>
+        <source>Exactly the sound played, about 5 to 10 MB a minute at 24 bits / 48 kHz. 16 bits / 44.1 kHz is CD quality.</source>
+        <translation>Точно сыгранный звук, примерно 5–10 МБ в минуту при 24 битах / 48 кГц. 16 бит / 44,1 кГц — качество CD.</translation>
+    </message>
+    <message>
+        <source>About 260 kbit/s: hard to tell from the original, smaller than MP3 at the same quality. Always 48 kHz.</source>
+        <translation>Около 260 кбит/с: трудно отличить от оригинала, меньше MP3 того же качества. Всегда 48 кГц.</translation>
+    </message>
+    <message>
+        <source>320 kbit/s, the highest quality of MP3; reads on any player, car radio or phone.</source>
+        <translation>320 кбит/с, наивысшее качество MP3; играет на любом плеере, автомагнитоле или телефоне.</translation>
+    </message>
+    <message>
+        <source>%1 files (*.%2)</source>
+        <translation>Файлы %1 (*.%2)</translation>
+    </message>
+    <message>
+        <source>The folder %1 cannot be created.</source>
+        <translation>Не удаётся создать папку %1.</translation>
+    </message>
+    <message>
+        <source>%1 already exists. Replace it?</source>
+        <translation>%1 уже существует. Заменить?</translation>
+    </message>
+    <message>
+        <source>Replace</source>
+        <translation>Заменить</translation>
+    </message>
+    <message>
+        <source>Nothing recorded yet: click Record (Ctrl+R), play, then Stop.</source>
+        <translation>Ещё ничего не записано: нажмите «Записать» (Ctrl+R), сыграйте, затем остановите.</translation>
+    </message>
+    <message>
+        <source>There is no loop to export.</source>
+        <translation>Нет лупа для экспорта.</translation>
+    </message>
+    <message>
+        <source>The loop cannot be exported now (a recording is running?).</source>
+        <translation>Луп сейчас нельзя экспортировать (идёт запись?).</translation>
+    </message>
+    <message>
+        <source>Writing %1...</source>
+        <translation>Запись %1...</translation>
+    </message>
+    <message>
+        <source>The file could not be written: %1</source>
+        <translation>Не удалось записать файл: %1</translation>
+    </message>
+    <message>
+        <source>Saved: %1</source>
+        <translation>Сохранено: %1</translation>
+    </message>
+    <message>
+        <source>Show in folder</source>
+        <translation>Показать в папке</translation>
+    </message>
+</context>
+<context>
     <name>LoopPanel</name>
     <message>
         <source>Loop</source>
@@ -154,6 +293,30 @@
         <translation>Щелчок на каждую долю, пока играет луп в тактах</translation>
     </message>
     <message>
+        <source>Recording to a file</source>
+        <translation>Запись в файл</translation>
+    </message>
+    <message>
+        <source>Records everything you play (keys, pads and loop) until you click again (Ctrl+R)</source>
+        <translation>Записывает всё, что вы играете (клавиши, пэды и луп), до следующего нажатия (Ctrl+R)</translation>
+    </message>
+    <message>
+        <source>Export the recording...</source>
+        <translation>Экспорт записи...</translation>
+    </message>
+    <message>
+        <source>Writes the last recording as FLAC, Ogg Opus or MP3 (Ctrl+E)</source>
+        <translation>Сохраняет последнюю запись в FLAC, Ogg Opus или MP3 (Ctrl+E)</translation>
+    </message>
+    <message>
+        <source>Export the loop...</source>
+        <translation>Экспорт лупа...</translation>
+    </message>
+    <message>
+        <source>Writes the loop, played a number of times, as FLAC, Ogg Opus or MP3</source>
+        <translation>Сохраняет луп, сыгранный несколько раз, в FLAC, Ogg Opus или MP3</translation>
+    </message>
+    <message>
         <source>No loop</source>
         <translation>Нет лупа</translation>
     </message>
@@ -180,6 +343,14 @@
     <message>
         <source>Stopped, layers: %1</source>
         <translation>Стоп, слоёв: %1</translation>
+    </message>
+    <message>
+        <source>Stop recording</source>
+        <translation>Остановить запись</translation>
+    </message>
+    <message>
+        <source>Record</source>
+        <translation>Записать</translation>
     </message>
     <message>
         <source>Remove the whole loop and all its layers?</source>
@@ -291,6 +462,18 @@
     <message>
         <source>&amp;File</source>
         <translation>&amp;Файл</translation>
+    </message>
+    <message>
+        <source>&amp;Record / stop recording</source>
+        <translation>&amp;Записать / остановить запись</translation>
+    </message>
+    <message>
+        <source>&amp;Export the recording...</source>
+        <translation>&amp;Экспорт записи...</translation>
+    </message>
+    <message>
+        <source>Export the &amp;loop...</source>
+        <translation>Экспорт &amp;лупа...</translation>
     </message>
     <message>
         <source>&amp;Quit</source>

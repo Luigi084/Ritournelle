@@ -31,6 +31,11 @@ src/
     AudioOutput    miniaudio : sortie par défaut du système (la suit si elle change), flux stéréo flottant,
                    mesures du fil audio pour le diagnostic (C++ pur)
     Looper         la boucle : couches MIDI, instantanés passés au fil audio sans attente (C++ pur, testé)
+    Performance    une prise : ce que le synthétiseur a reçu (messages MIDI, sons, volume) depuis un état de
+                   départ ; collectée sans verrou depuis le fil audio (anneau SPSC) et l'interface (C++ pur, testé)
+    Exporter       rejoue une prise hors temps réel sur un synthétiseur à part, à la fréquence du fichier
+                   (au-delà de 96 kHz : moitié puis suréchantillonnage ×2, sinc fenêtré Kaiser), écrit FLAC 16/24
+                   (tramage TPDF en 16), Ogg Opus, MP3 avec libsndfile (C++ pur, testé)
     Engine         QObject : l'instrument (son du clavier, kit des pads, niveaux, boucle, reprise si la sortie
                    disparaît)
   core/      Sans interface (Qt Core)
@@ -81,8 +86,9 @@ pas empaqueté.
    transport sur Shift + Pads 4-7. **alpha 0.05** (fait) : boucles en mesures (tempo, tap tempo Shift + Pad 8,
    décompte d'une mesure, fermeture automatique, métronome dans le fil audio), vue des pistes, vumètre.
    **Suite** : quantification, sauvegarde (fichier MIDI), couches audio.
-5. **Enregistrement** : rendu interne 24 bits jusqu'à 192 kHz, FLAC (libFLAC) et Ogg Opus (libopus /
-   libopusenc), normalisation, nommage automatique.
+5. **Enregistrement** — **alpha 0.07** (fait) : prises rejouées hors temps réel (pas de capture de la carte son),
+   FLAC 16/24 bits de 44,1 à 192 kHz, Ogg Opus, MP3 (libsndfile), export de la boucle sans blanc, nommage
+   automatique. **Suite** : normalisation, export piste par piste.
 6. **Réglages du clavier** : programmes User (protocole établi par sysex-controls), courbes de vélocité.
 7. **Plus tard** : Ableton Link, effets (réverbération, délai), autres claviers Arturia gérés par labsupport
    (KeyLab), arabe (écriture de droite à gauche), chinois traditionnel.

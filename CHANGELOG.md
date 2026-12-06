@@ -3,6 +3,25 @@
 Each section `## <label> — <date>` becomes the text of the GitHub release and of the "Update available"
 window. / Chaque section devient le texte de la version sur GitHub et de la fenêtre « Mise à jour disponible ».
 
+## alpha 0.07 — 2026-12-06
+
+- Recording to a file: Record (button, or File menu, Ctrl+R) takes everything you play — keys, pads, loop, sound
+  changes, levels — until you click again; Export the recording (Ctrl+E) writes it as FLAC, Ogg Opus or MP3. /
+  Enregistrement dans un fichier : Enregistrer (bouton, ou menu Fichier, Ctrl+R) prend tout ce que vous jouez —
+  clavier, pads, boucle, changements de son, niveaux — jusqu'au clic suivant ; Exporter l'enregistrement (Ctrl+E)
+  l'écrit en FLAC, Ogg Opus ou MP3.
+- FLAC 24 bits / 48 kHz by default; 16 or 24 bits, from 44.1 to 192 kHz. Ogg Opus about 260 kbit/s (48 kHz),
+  MP3 320 kbit/s (44.1 or 48 kHz). The sound is computed again for the file at its own rate, not captured from the
+  sound card: no crackle, even when the computer is busy; 16 bits is dithered. The choices are kept. / FLAC 24 bits
+  / 48 kHz par défaut ; 16 ou 24 bits, de 44,1 à 192 kHz. Ogg Opus environ 260 kbit/s (48 kHz), MP3 320 kbit/s
+  (44,1 ou 48 kHz). Le son est recalculé pour le fichier à sa propre fréquence, pas capté sur la carte son : aucun
+  craquement, même si l'ordinateur est occupé ; le 16 bits est tramé (dither). Les choix sont retenus.
+- Export the loop: played as many times as you want; once, it loops without a gap (the echoes of the end are at
+  the start). / Exporter la boucle : jouée autant de fois que voulu ; une seule fois, elle boucle sans blanc (les
+  échos de la fin sont au début).
+- Files go to Music/Ritournelle by default, named with the date; "Show in folder" at the end. / Les fichiers vont
+  dans Musique/Ritournelle par défaut, nommés avec la date ; « Afficher dans le dossier » à la fin.
+
 ## alpha 0.06 — 2026-12-06
 
 - Pads of bank B (Shift + Pad 2): one pad per layer of the loop, lit in the colour of its track. An empty pad

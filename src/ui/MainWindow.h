@@ -86,6 +86,9 @@ private:
     QAction* m_loopClear = nullptr;
     QMenu* m_helpMenu = nullptr;
     QAction* m_quit = nullptr;
+    QAction* m_takeAction = nullptr;
+    QAction* m_exportTake = nullptr;
+    QAction* m_exportLoop = nullptr;
     QAction* m_reconnectAction = nullptr;
     QAction* m_diagnosticAction = nullptr;
     QAction* m_systemLanguage = nullptr;

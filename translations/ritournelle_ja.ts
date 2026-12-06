@@ -68,6 +68,145 @@
     </message>
 </context>
 <context>
+    <name>ExportDialog</name>
+    <message>
+        <source>Export the loop</source>
+        <translation>ループを書き出す</translation>
+    </message>
+    <message>
+        <source>Export the recording</source>
+        <translation>録音を書き出す</translation>
+    </message>
+    <message>
+        <source>FLAC (lossless)</source>
+        <translation>FLAC（ロスレス）</translation>
+    </message>
+    <message>
+        <source>Ogg Opus (compressed, very good)</source>
+        <translation>Ogg Opus（圧縮、高音質）</translation>
+    </message>
+    <message>
+        <source>MP3 (compressed, plays everywhere)</source>
+        <translation>MP3（圧縮、どこでも再生可）</translation>
+    </message>
+    <message>
+        <source>%1, not available on this computer</source>
+        <translation>%1、このコンピューターでは使用できません</translation>
+    </message>
+    <message>
+        <source>&amp;Format:</source>
+        <translation>形式(&amp;F)：</translation>
+    </message>
+    <message>
+        <source>24 bits</source>
+        <translation>24 ビット</translation>
+    </message>
+    <message>
+        <source>16 bits (CD)</source>
+        <translation>16 ビット（CD）</translation>
+    </message>
+    <message>
+        <source>&amp;Resolution:</source>
+        <translation>ビット深度(&amp;R)：</translation>
+    </message>
+    <message>
+        <source>&amp;Sample rate:</source>
+        <translation>サンプリング周波数(&amp;S)：</translation>
+    </message>
+    <message>
+        <source>How many times the loop is played in the file. With 1, the file loops without a gap.</source>
+        <translation>ファイル内でループを再生する回数。1 にすると、ファイルが途切れずにループします。</translation>
+    </message>
+    <message>
+        <source>&amp;Times round:</source>
+        <translation>回数(&amp;T)：</translation>
+    </message>
+    <message>
+        <source>&amp;Browse...</source>
+        <translation>参照(&amp;B)...</translation>
+    </message>
+    <message>
+        <source>&amp;File:</source>
+        <translation>ファイル(&amp;F)：</translation>
+    </message>
+    <message>
+        <source>Export</source>
+        <translation>書き出す</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>キャンセル</translation>
+    </message>
+    <message>
+        <source>Loop</source>
+        <translation>ループ</translation>
+    </message>
+    <message>
+        <source>Recording</source>
+        <translation>録音</translation>
+    </message>
+    <message>
+        <source>%1 kHz</source>
+        <translation>%1 kHz</translation>
+    </message>
+    <message>
+        <source>Exactly the sound played, about 5 to 10 MB a minute at 24 bits / 48 kHz. 16 bits / 44.1 kHz is CD quality.</source>
+        <translation>演奏したとおりの音。24 ビット / 48 kHz で 1 分あたり約 5〜10 MB。16 ビット / 44.1 kHz は CD 品質です。</translation>
+    </message>
+    <message>
+        <source>About 260 kbit/s: hard to tell from the original, smaller than MP3 at the same quality. Always 48 kHz.</source>
+        <translation>約 260 kbit/s：原音とほとんど区別できず、同じ音質の MP3 より小さいファイル。常に 48 kHz。</translation>
+    </message>
+    <message>
+        <source>320 kbit/s, the highest quality of MP3; reads on any player, car radio or phone.</source>
+        <translation>320 kbit/s、MP3 の最高音質。どのプレーヤー、カーオーディオ、スマートフォンでも再生できます。</translation>
+    </message>
+    <message>
+        <source>%1 files (*.%2)</source>
+        <translation>%1 ファイル (*.%2)</translation>
+    </message>
+    <message>
+        <source>The folder %1 cannot be created.</source>
+        <translation>フォルダー %1 を作成できません。</translation>
+    </message>
+    <message>
+        <source>%1 already exists. Replace it?</source>
+        <translation>%1 は既に存在します。置き換えますか？</translation>
+    </message>
+    <message>
+        <source>Replace</source>
+        <translation>置き換える</translation>
+    </message>
+    <message>
+        <source>Nothing recorded yet: click Record (Ctrl+R), play, then Stop.</source>
+        <translation>まだ何も録音されていません：「録音」（Ctrl+R）をクリックして演奏し、停止してください。</translation>
+    </message>
+    <message>
+        <source>There is no loop to export.</source>
+        <translation>書き出すループがありません。</translation>
+    </message>
+    <message>
+        <source>The loop cannot be exported now (a recording is running?).</source>
+        <translation>今はループを書き出せません（録音中ですか？）。</translation>
+    </message>
+    <message>
+        <source>Writing %1...</source>
+        <translation>%1 を書き込み中...</translation>
+    </message>
+    <message>
+        <source>The file could not be written: %1</source>
+        <translation>ファイルを書き込めませんでした：%1</translation>
+    </message>
+    <message>
+        <source>Saved: %1</source>
+        <translation>保存しました：%1</translation>
+    </message>
+    <message>
+        <source>Show in folder</source>
+        <translation>フォルダーで表示</translation>
+    </message>
+</context>
+<context>
     <name>LoopPanel</name>
     <message>
         <source>Loop</source>
@@ -154,6 +293,30 @@
         <translation>小節単位のループの再生中、毎拍クリック</translation>
     </message>
     <message>
+        <source>Recording to a file</source>
+        <translation>ファイルへの録音</translation>
+    </message>
+    <message>
+        <source>Records everything you play (keys, pads and loop) until you click again (Ctrl+R)</source>
+        <translation>演奏したすべて（鍵盤、パッド、ループ）を、もう一度クリックするまで録音します（Ctrl+R）</translation>
+    </message>
+    <message>
+        <source>Export the recording...</source>
+        <translation>録音を書き出す...</translation>
+    </message>
+    <message>
+        <source>Writes the last recording as FLAC, Ogg Opus or MP3 (Ctrl+E)</source>
+        <translation>最後の録音を FLAC、Ogg Opus、MP3 で保存します（Ctrl+E）</translation>
+    </message>
+    <message>
+        <source>Export the loop...</source>
+        <translation>ループを書き出す...</translation>
+    </message>
+    <message>
+        <source>Writes the loop, played a number of times, as FLAC, Ogg Opus or MP3</source>
+        <translation>ループを指定回数再生して FLAC、Ogg Opus、MP3 で保存します</translation>
+    </message>
+    <message>
         <source>No loop</source>
         <translation>ループなし</translation>
     </message>
@@ -180,6 +343,14 @@
     <message>
         <source>Stopped, layers: %1</source>
         <translation>停止中、レイヤー：%1</translation>
+    </message>
+    <message>
+        <source>Stop recording</source>
+        <translation>録音を停止</translation>
+    </message>
+    <message>
+        <source>Record</source>
+        <translation>録音</translation>
     </message>
     <message>
         <source>Remove the whole loop and all its layers?</source>
@@ -291,6 +462,18 @@
     <message>
         <source>&amp;File</source>
         <translation>ファイル(&amp;F)</translation>
+    </message>
+    <message>
+        <source>&amp;Record / stop recording</source>
+        <translation>録音 / 録音を停止(&amp;R)</translation>
+    </message>
+    <message>
+        <source>&amp;Export the recording...</source>
+        <translation>録音を書き出す(&amp;E)...</translation>
+    </message>
+    <message>
+        <source>Export the &amp;loop...</source>
+        <translation>ループを書き出す(&amp;L)...</translation>
     </message>
     <message>
         <source>&amp;Quit</source>

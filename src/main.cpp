@@ -20,6 +20,7 @@
 #include <vector>
 
 #include "audio/Engine.h"
+#include "audio/Exporter.h"
 #include "audio/Sounds.h"
 #include "audio/Synth.h"
 #include "core/Languages.h"
@@ -162,6 +163,27 @@ int selfTest(int argc, char* argv[]) {
                              .arg(bank).arg(synth.sounds().size()).arg(synth.drumKits().size()).arg(peak, 0, 'f', 3));
                 }
             }
+        }
+        // Files: the formats this libsndfile can write. The Windows and macOS packages ship all three.
+        {
+            using rt::audio::ExportOptions;
+            using rt::audio::Exporter;
+            QStringList have, missing;
+            for (auto f : {ExportOptions::Flac, ExportOptions::OggOpus, ExportOptions::Mp3})
+                (Exporter::available(f) ? have : missing) << QString::fromLatin1(Exporter::extension(f));
+            line(QStringLiteral("Export: %1%2").arg(have.join(QStringLiteral(", ")),
+                                                     missing.isEmpty() ? QString() : QStringLiteral(" (not available: %1)").arg(missing.join(QStringLiteral(", ")))));
+#if defined(_WIN32) || defined(__APPLE__)
+            if (!missing.isEmpty()) {
+                line(QStringLiteral("ERROR: export formats missing"));
+                code = 10;
+            }
+#else
+            if (have.isEmpty()) {
+                line(QStringLiteral("ERROR: no export format"));
+                code = 10;
+            }
+#endif
         }
         if (splashPixmap().isNull() || QIcon(QStringLiteral(":/images/ritournelle.png")).isNull()) {
             line(QStringLiteral("ERROR: images (splash screen, icon) missing"));

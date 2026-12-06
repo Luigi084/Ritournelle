@@ -68,6 +68,145 @@
     </message>
 </context>
 <context>
+    <name>ExportDialog</name>
+    <message>
+        <source>Export the loop</source>
+        <translation>Esporta il loop</translation>
+    </message>
+    <message>
+        <source>Export the recording</source>
+        <translation>Esporta la registrazione</translation>
+    </message>
+    <message>
+        <source>FLAC (lossless)</source>
+        <translation>FLAC (senza perdita)</translation>
+    </message>
+    <message>
+        <source>Ogg Opus (compressed, very good)</source>
+        <translation>Ogg Opus (compresso, ottimo)</translation>
+    </message>
+    <message>
+        <source>MP3 (compressed, plays everywhere)</source>
+        <translation>MP3 (compresso, si ascolta ovunque)</translation>
+    </message>
+    <message>
+        <source>%1, not available on this computer</source>
+        <translation>%1, non disponibile su questo computer</translation>
+    </message>
+    <message>
+        <source>&amp;Format:</source>
+        <translation>&amp;Formato:</translation>
+    </message>
+    <message>
+        <source>24 bits</source>
+        <translation>24 bit</translation>
+    </message>
+    <message>
+        <source>16 bits (CD)</source>
+        <translation>16 bit (CD)</translation>
+    </message>
+    <message>
+        <source>&amp;Resolution:</source>
+        <translation>&amp;Risoluzione:</translation>
+    </message>
+    <message>
+        <source>&amp;Sample rate:</source>
+        <translation>&amp;Frequenza di campionamento:</translation>
+    </message>
+    <message>
+        <source>How many times the loop is played in the file. With 1, the file loops without a gap.</source>
+        <translation>Quante volte il loop viene suonato nel file. Con 1, il file si ripete senza pause.</translation>
+    </message>
+    <message>
+        <source>&amp;Times round:</source>
+        <translation>&amp;Giri:</translation>
+    </message>
+    <message>
+        <source>&amp;Browse...</source>
+        <translation>&amp;Sfoglia...</translation>
+    </message>
+    <message>
+        <source>&amp;File:</source>
+        <translation>&amp;File:</translation>
+    </message>
+    <message>
+        <source>Export</source>
+        <translation>Esporta</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Annulla</translation>
+    </message>
+    <message>
+        <source>Loop</source>
+        <translation>Loop</translation>
+    </message>
+    <message>
+        <source>Recording</source>
+        <translation>Registrazione</translation>
+    </message>
+    <message>
+        <source>%1 kHz</source>
+        <translation>%1 kHz</translation>
+    </message>
+    <message>
+        <source>Exactly the sound played, about 5 to 10 MB a minute at 24 bits / 48 kHz. 16 bits / 44.1 kHz is CD quality.</source>
+        <translation>Esattamente il suono suonato, circa 5-10 MB al minuto a 24 bit / 48 kHz. 16 bit / 44,1 kHz è la qualità CD.</translation>
+    </message>
+    <message>
+        <source>About 260 kbit/s: hard to tell from the original, smaller than MP3 at the same quality. Always 48 kHz.</source>
+        <translation>Circa 260 kbit/s: difficile da distinguere dall'originale, più piccolo di un MP3 della stessa qualità. Sempre 48 kHz.</translation>
+    </message>
+    <message>
+        <source>320 kbit/s, the highest quality of MP3; reads on any player, car radio or phone.</source>
+        <translation>320 kbit/s, la qualità più alta dell'MP3; si ascolta su qualsiasi lettore, autoradio o telefono.</translation>
+    </message>
+    <message>
+        <source>%1 files (*.%2)</source>
+        <translation>File %1 (*.%2)</translation>
+    </message>
+    <message>
+        <source>The folder %1 cannot be created.</source>
+        <translation>Impossibile creare la cartella %1.</translation>
+    </message>
+    <message>
+        <source>%1 already exists. Replace it?</source>
+        <translation>%1 esiste già. Sostituirlo?</translation>
+    </message>
+    <message>
+        <source>Replace</source>
+        <translation>Sostituisci</translation>
+    </message>
+    <message>
+        <source>Nothing recorded yet: click Record (Ctrl+R), play, then Stop.</source>
+        <translation>Ancora niente registrato: fai clic su Registra (Ctrl+R), suona, poi ferma.</translation>
+    </message>
+    <message>
+        <source>There is no loop to export.</source>
+        <translation>Non c'è nessun loop da esportare.</translation>
+    </message>
+    <message>
+        <source>The loop cannot be exported now (a recording is running?).</source>
+        <translation>Il loop non può essere esportato ora (è in corso una registrazione?).</translation>
+    </message>
+    <message>
+        <source>Writing %1...</source>
+        <translation>Scrittura di %1...</translation>
+    </message>
+    <message>
+        <source>The file could not be written: %1</source>
+        <translation>Impossibile scrivere il file: %1</translation>
+    </message>
+    <message>
+        <source>Saved: %1</source>
+        <translation>Salvato: %1</translation>
+    </message>
+    <message>
+        <source>Show in folder</source>
+        <translation>Mostra nella cartella</translation>
+    </message>
+</context>
+<context>
     <name>LoopPanel</name>
     <message>
         <source>Loop</source>
@@ -154,6 +293,30 @@
         <translation>Un clic su ogni battito mentre suona un loop a battute</translation>
     </message>
     <message>
+        <source>Recording to a file</source>
+        <translation>Registrazione su file</translation>
+    </message>
+    <message>
+        <source>Records everything you play (keys, pads and loop) until you click again (Ctrl+R)</source>
+        <translation>Registra tutto ciò che suoni (tastiera, pad e loop) fino al clic successivo (Ctrl+R)</translation>
+    </message>
+    <message>
+        <source>Export the recording...</source>
+        <translation>Esporta la registrazione...</translation>
+    </message>
+    <message>
+        <source>Writes the last recording as FLAC, Ogg Opus or MP3 (Ctrl+E)</source>
+        <translation>Scrive l'ultima registrazione in FLAC, Ogg Opus o MP3 (Ctrl+E)</translation>
+    </message>
+    <message>
+        <source>Export the loop...</source>
+        <translation>Esporta il loop...</translation>
+    </message>
+    <message>
+        <source>Writes the loop, played a number of times, as FLAC, Ogg Opus or MP3</source>
+        <translation>Scrive il loop, suonato più volte, in FLAC, Ogg Opus o MP3</translation>
+    </message>
+    <message>
         <source>No loop</source>
         <translation>Nessun loop</translation>
     </message>
@@ -180,6 +343,14 @@
     <message>
         <source>Stopped, layers: %1</source>
         <translation>Fermo, livelli: %1</translation>
+    </message>
+    <message>
+        <source>Stop recording</source>
+        <translation>Ferma la registrazione</translation>
+    </message>
+    <message>
+        <source>Record</source>
+        <translation>Registra</translation>
     </message>
     <message>
         <source>Remove the whole loop and all its layers?</source>
@@ -291,6 +462,18 @@
     <message>
         <source>&amp;File</source>
         <translation>&amp;File</translation>
+    </message>
+    <message>
+        <source>&amp;Record / stop recording</source>
+        <translation>&amp;Registra / ferma la registrazione</translation>
+    </message>
+    <message>
+        <source>&amp;Export the recording...</source>
+        <translation>&amp;Esporta la registrazione...</translation>
+    </message>
+    <message>
+        <source>Export the &amp;loop...</source>
+        <translation>Esporta il &amp;loop...</translation>
     </message>
     <message>
         <source>&amp;Quit</source>

@@ -9,6 +9,7 @@
 #include <vector>
 
 #include "audio/Looper.h"
+#include "audio/Performance.h"
 #include "audio/Sounds.h"
 
 namespace rt::audio {
@@ -94,10 +95,22 @@ public:
     // Tap tempo (Shift + Pad 8): the tempo of the next loop from the last taps. Returns the tempo set, or 0.
     int tapTempo();
 
+    // Takes: everything played (keys, pads, loop, sounds, levels) from start to stop, to be written as a file
+    // later in any format (Exporter). The last take stays until the next one.
+    void startTake();
+    void stopTake();
+    bool takeRecording() const { return m_recorder.recording(); }
+    double takeSeconds() const;
+    const Performance& lastTake() const { return m_lastTake; }
+    // The loop as a take: turns times round, from the current state; skip: a turn before, for its echoes
+    // (to give to ExportOptions::skip for a seamless loop).
+    Performance loopTake(int turns, uint64_t& skip);
+
     // Output level since the last call (audio thread measures, the meter reads): peak of each side, 0..1.
     void takePeaks(float& left, float& right);
 
 signals:
+    void takeChanged();                                    // a take started or stopped
     void stateChanged(State state);
     void soundChanged(int index);
     void kitChanged(int index);
@@ -111,6 +124,14 @@ private:
     void applyAll();
     void applyLayers();     // each layer's sound and the shared levels on its channel
     void toLoop(uint8_t status, uint8_t d1, uint8_t d2);
+    // Every change of the sound goes through these: the synthesizer, and the take being recorded.
+    void doMidi(uint8_t status, uint8_t d1, uint8_t d2);
+    void doCC(int channel, int controller, int value);
+    void doSelect(int channel, const Sound& s);
+    void doGain(float gain);
+    void doAllNotesOff();
+    void doAllSoundsOff();
+    void logTake(const PerfEvent& e);
     void setState(State s, const QString& detail = QString());
     void streamProblem(const QString& text);
     void save() const;
@@ -124,6 +145,20 @@ private:
     bool m_wasCountingIn = false;
     std::vector<qint64> m_taps;               // tap tempo: when (ms)
     Looper m_looper;                          // render() on the audio thread, the rest here
+    PerformanceRecorder m_recorder;
+    Performance m_lastTake;
+    QTimer m_takeDrain;
+    // Between the looper and the synthesizer on the audio thread: counts the frames rendered and logs, during
+    // a take, what the loop plays.
+    struct Tap : MidiTarget {
+        Synth* synth = nullptr;
+        PerformanceRecorder* recorder = nullptr;
+        uint64_t frame = 0;                       // audio thread
+        std::atomic<uint64_t> rendered{0};        // read by the GUI
+        void send(uint8_t status, uint8_t d1, uint8_t d2) override;
+        void channelOff(int channel) override;
+        void render(float* out, unsigned frames) override;
+    } m_tap;
     QTimer m_retry;
     State m_state = State::Off;
     QString m_detail;

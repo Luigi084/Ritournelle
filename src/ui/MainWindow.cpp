@@ -295,6 +295,12 @@ void MainWindow::startDevice() {
 
 void MainWindow::buildMenus() {
     m_fileMenu = menuBar()->addMenu(QString());
+    m_takeAction = m_fileMenu->addAction(QString(), this, [this] { m_loop->toggleTake(); });
+    m_takeAction->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_R));
+    m_exportTake = m_fileMenu->addAction(QString(), this, [this] { m_loop->exportTake(); });
+    m_exportTake->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_E));
+    m_exportLoop = m_fileMenu->addAction(QString(), this, [this] { m_loop->exportLoop(); });
+    m_fileMenu->addSeparator();
     m_quit = m_fileMenu->addAction(QString(), this, [] { QApplication::closeAllWindows(); });
     m_quit->setShortcut(QKeySequence::Quit);
     m_quit->setMenuRole(QAction::QuitRole);
@@ -366,6 +372,9 @@ void MainWindow::retranslate() {
                        "pads of bank B (Shift + Pad 2): one pad per layer, press to record, mute or hear, hold to remove. "
                        "Notes repeating by themselves? The MiniLab's arpeggiator is on: Shift + Pad 1 turns it off."));
     m_fileMenu->setTitle(tr("&File"));
+    m_takeAction->setText(tr("&Record / stop recording"));
+    m_exportTake->setText(tr("&Export the recording..."));
+    m_exportLoop->setText(tr("Export the &loop..."));
     m_quit->setText(tr("&Quit"));
     m_keyboardMenu->setTitle(tr("&Keyboard"));
     m_reconnectAction->setText(tr("&Reconnect"));
