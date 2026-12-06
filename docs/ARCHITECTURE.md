@@ -38,7 +38,7 @@ src/
     Languages      langues proposées, choix selon la langue du système
     TsTranslator   lit directement les fichiers .ts (pas d'étape lrelease sur aucune plateforme)
   ui/        Interface (Qt Widgets)
-    MainWindow, SoundPanel (sons, kit, niveaux), LoopPanel (boucle), SurfaceView (le MiniLab dessiné en direct), DiagnosticDialog,
+    MainWindow, SoundPanel (sons, kit, niveaux), LoopPanel (boucle), TrackView (pistes), VuMeter, SurfaceView (le MiniLab dessiné en direct), DiagnosticDialog,
     Updater, Dialogs, Translation
 third_party/
   labsupport     protocole du MiniLab 3 et des KeyLab (BSD-2-Clause), inchangé
@@ -78,8 +78,9 @@ pas empaqueté.
 4. **Looper** — **alpha 0.03** (fait) : boucle MIDI de longueur libre (démarrée par la première note, fermée par
    Rec ou Play), jusqu'à 8 couches superposées, chacune avec son son, coupables, annuler ; rendu précis à
    l'échantillon dans le fil audio, notes placées là où elles ont été entendues (latence de sortie retirée) ;
-   transport sur Shift + Pads 4-7. **Suite** : métronome, tempo et tap tempo (Shift + Pad 8), boucle calée sur
-   des mesures, quantification, sauvegarde (fichier MIDI), couches audio.
+   transport sur Shift + Pads 4-7. **alpha 0.05** (fait) : boucles en mesures (tempo, tap tempo Shift + Pad 8,
+   décompte d'une mesure, fermeture automatique, métronome dans le fil audio), vue des pistes, vumètre.
+   **Suite** : quantification, sauvegarde (fichier MIDI), couches audio.
 5. **Enregistrement** : rendu interne 24 bits jusqu'à 192 kHz, FLAC (libFLAC) et Ogg Opus (libopus /
    libopusenc), normalisation, nommage automatique.
 6. **Réglages du clavier** : programmes User (protocole établi par sysex-controls), courbes de vélocité.

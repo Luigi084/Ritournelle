@@ -6,14 +6,17 @@
 #include "audio/Engine.h"
 
 class QCheckBox;
+class QComboBox;
 class QGroupBox;
 class QLabel;
-class QProgressBar;
 class QPushButton;
+class QSpinBox;
 class QTimer;
+class TrackView;
+class VuMeter;
 
-// The loop: Rec, Play / Stop, Undo and Clear (also on the MiniLab: Shift + Pads 4 to 7), where the loop
-// is, and its layers, each one heard or not.
+// The loop: Rec, Play / Stop, Undo and Clear (also on the MiniLab: Shift + Pads 4 to 7), free or in bars
+// (tempo, number of bars, metronome), its layers as coloured tracks with the play head, and the output meter.
 class LoopPanel : public QWidget {
     Q_OBJECT
 public:
@@ -32,7 +35,7 @@ private:
     void retranslate();
     void refresh();
     void tick();
-    QString layerName(int index) const;
+    void gridEdited();
 
     rt::audio::Engine* m_engine;
     QGroupBox* m_box = nullptr;
@@ -40,10 +43,15 @@ private:
     QPushButton* m_play = nullptr;
     QPushButton* m_undo = nullptr;
     QPushButton* m_clear = nullptr;
+    QLabel* m_modeLabel = nullptr;
+    QComboBox* m_mode = nullptr;
+    QLabel* m_tempoLabel = nullptr;
+    QSpinBox* m_tempo = nullptr;
+    QComboBox* m_bars = nullptr;
+    QCheckBox* m_metronome = nullptr;
     QLabel* m_state = nullptr;
-    QProgressBar* m_position = nullptr;
-    QLabel* m_layersLabel = nullptr;
-    QCheckBox* m_layers[rt::audio::Looper::kMaxLayers] = {};
+    TrackView* m_tracks = nullptr;
+    VuMeter* m_meter = nullptr;
     QTimer* m_timer = nullptr;
     bool m_updating = false;
 };

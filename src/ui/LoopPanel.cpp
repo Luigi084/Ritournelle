@@ -2,19 +2,24 @@
 #include "LoopPanel.h"
 
 #include <QCheckBox>
+#include <QComboBox>
 #include <QEvent>
 #include <QGroupBox>
 #include <QHBoxLayout>
 #include <QLabel>
-#include <QProgressBar>
 #include <QPushButton>
+#include <QSpinBox>
 #include <QTimer>
 #include <QVBoxLayout>
+#include <iterator>
 
 #include "Dialogs.h"
+#include "TrackView.h"
+#include "VuMeter.h"
 #include "device/OledText.h"
 
 using rt::audio::Engine;
+using rt::audio::LoopGrid;
 using rt::audio::Looper;
 
 namespace {
@@ -27,6 +32,8 @@ QString pick(const char* source, bool forDisplay) {
 
 QString seconds(double s) { return QString::number(s, 'f', 1); }
 
+const int kBarChoices[] = {1, 2, 4, 8};
+
 } // namespace
 
 LoopPanel::LoopPanel(Engine* engine, QWidget* parent) : QWidget(parent), m_engine(engine) {
@@ -36,6 +43,7 @@ LoopPanel::LoopPanel(Engine* engine, QWidget* parent) : QWidget(parent), m_engin
     outer->addWidget(m_box);
     auto* lay = new QVBoxLayout(m_box);
 
+    // Transport, then how the next loop is made.
     auto* row = new QHBoxLayout;
     m_record = new QPushButton;
     m_play = new QPushButton;
@@ -45,44 +53,62 @@ LoopPanel::LoopPanel(Engine* engine, QWidget* parent) : QWidget(parent), m_engin
     bold.setBold(true);
     m_record->setFont(bold);
     m_play->setFont(bold);
-    m_state = new QLabel;
-    m_state->setWordWrap(true);
-    m_state->setMinimumWidth(260);
     row->addWidget(m_record);
     row->addWidget(m_play);
     row->addWidget(m_undo);
     row->addWidget(m_clear);
-    row->addSpacing(12);
-    row->addWidget(m_state, 1);
+    row->addSpacing(16);
+    m_modeLabel = new QLabel;
+    m_mode = new QComboBox;
+    m_modeLabel->setBuddy(m_mode);
+    m_tempoLabel = new QLabel;
+    m_tempo = new QSpinBox;
+    m_tempo->setRange(40, 240);
+    m_tempoLabel->setBuddy(m_tempo);
+    m_bars = new QComboBox;
+    m_metronome = new QCheckBox;
+    row->addWidget(m_modeLabel);
+    row->addWidget(m_mode);
+    row->addWidget(m_tempoLabel);
+    row->addWidget(m_tempo);
+    row->addWidget(m_bars);
+    row->addWidget(m_metronome);
+    row->addStretch(1);
     lay->addLayout(row);
 
-    m_position = new QProgressBar;
-    m_position->setRange(0, 1000);
-    m_position->setTextVisible(false);
-    m_position->setMaximumHeight(10);
-    lay->addWidget(m_position);
+    m_state = new QLabel;
+    m_state->setWordWrap(true);
+    lay->addWidget(m_state);
 
-    auto* layers = new QHBoxLayout;
-    m_layersLabel = new QLabel;
-    layers->addWidget(m_layersLabel);
-    for (int i = 0; i < Looper::kMaxLayers; ++i) {
-        m_layers[i] = new QCheckBox;
-        m_layers[i]->setVisible(false);
-        layers->addWidget(m_layers[i]);
-        connect(m_layers[i], &QCheckBox::toggled, this, [this, i](bool heard) {
-            if (!m_updating) m_engine->loopMute(i, !heard);
-        });
-    }
-    layers->addStretch(1);
-    lay->addLayout(layers);
+    // Tracks and meter.
+    auto* view = new QHBoxLayout;
+    m_tracks = new TrackView(m_engine->looper());
+    m_meter = new VuMeter;
+    view->addWidget(m_tracks, 1);
+    view->addWidget(m_meter);
+    lay->addLayout(view, 1);
 
     connect(m_record, &QPushButton::clicked, m_engine, &Engine::loopRecord);
     connect(m_play, &QPushButton::clicked, m_engine, &Engine::loopTogglePlay);
     connect(m_undo, &QPushButton::clicked, m_engine, &Engine::loopUndo);
     connect(m_clear, &QPushButton::clicked, this, &LoopPanel::askClear);
+    connect(m_mode, &QComboBox::currentIndexChanged, this, &LoopPanel::gridEdited);
+    connect(m_tempo, &QSpinBox::valueChanged, this, &LoopPanel::gridEdited);
+    connect(m_bars, &QComboBox::currentIndexChanged, this, &LoopPanel::gridEdited);
+    connect(m_metronome, &QCheckBox::toggled, this, [this](bool on) {
+        if (!m_updating) m_engine->setMetronome(on);
+    });
+    connect(m_tracks, &TrackView::muteToggled, this, [this](int layer) {
+        const auto& layers = m_engine->looper().layers();
+        if (layer >= 0 && layer < static_cast<int>(layers.size())) m_engine->loopMute(layer, !layers[layer].muted);
+    });
+    connect(m_tracks, &TrackView::removeRequested, this, [this](int layer) {
+        if (Dialogs::confirm(this, tr("Loop"), tr("Remove layer %1 (%2)?").arg(layer + 1).arg(m_tracks->layerName(layer)), tr("Remove")))
+            m_engine->loopRemove(layer);
+    });
     connect(m_engine, &Engine::loopChanged, this, &LoopPanel::refresh);
 
-    // The place in the loop and the recording time, a few times a second.
+    // Play head, recording time and meter, 25 times a second.
     m_timer = new QTimer(this);
     m_timer->setInterval(40);
     connect(m_timer, &QTimer::timeout, this, &LoopPanel::tick);
@@ -97,6 +123,7 @@ void LoopPanel::changeEvent(QEvent* e) {
 }
 
 void LoopPanel::retranslate() {
+    m_updating = true;
     m_box->setTitle(tr("Loop"));
     m_record->setText(tr("Rec"));
     m_record->setToolTip(tr("Record a loop, then a new layer over it (R; on the MiniLab: Shift + Pad 7)"));
@@ -105,20 +132,31 @@ void LoopPanel::retranslate() {
     m_undo->setToolTip(tr("Remove the layer being recorded, or the last one (Ctrl+Z; on the MiniLab: Shift + Pad 4)"));
     m_clear->setText(tr("Clear..."));
     m_clear->setToolTip(tr("Remove the whole loop"));
-    m_layersLabel->setText(tr("Layers heard:"));
-    m_position->setAccessibleName(tr("Place in the loop"));
+    m_modeLabel->setText(tr("&Next loop:"));
+    m_mode->clear();
+    m_mode->addItem(tr("Free"));
+    m_mode->addItem(tr("In bars"));
+    m_mode->setToolTip(tr("Free: the loop lasts until you close it. In bars: a bar of count-in, then the loop records "
+                          "the number of bars chosen and closes by itself."));
+    m_tempoLabel->setText(tr("&Tempo:"));
+    m_tempo->setSuffix(tr(" BPM"));
+    m_tempo->setToolTip(tr("Beats per minute (Tap tempo: Shift + Pad 8 on the MiniLab, tapped in time)"));
+    m_bars->clear();
+    for (int b : kBarChoices) m_bars->addItem(b == 1 ? tr("1 bar") : tr("%1 bars").arg(b));
+    m_metronome->setText(tr("&Metronome"));
+    m_metronome->setToolTip(tr("A click on every beat while a loop in bars plays"));
+    m_updating = false;
     refresh();
 }
 
-QString LoopPanel::layerName(int index) const {
-    const auto& layers = m_engine->looper().layers();
-    if (index < 0 || index >= static_cast<int>(layers.size())) return QString();
-    const auto& l = layers[index];
-    QString name;
-    if (l.hasKeys) name = QString::fromStdString(l.sound.name).trimmed();
-    if (l.hasDrums) name = name.isEmpty() ? tr("Drums") : tr("%1 + drums").arg(name);
-    if (name.isEmpty()) name = tr("(empty)");
-    return name;
+void LoopPanel::gridEdited() {
+    if (m_updating) return;
+    LoopGrid g = m_engine->looper().grid();
+    g.bars = m_mode->currentIndex() == 1;
+    g.bpm = m_tempo->value();
+    const int i = m_bars->currentIndex();
+    if (i >= 0 && i < static_cast<int>(std::size(kBarChoices))) g.barCount = kBarChoices[i];
+    m_engine->setLoopGrid(g);
 }
 
 QString LoopPanel::stateLine(const Looper& looper, bool forDisplay) {
@@ -131,6 +169,7 @@ QString LoopPanel::stateLine(const Looper& looper, bool forDisplay) {
     case Looper::State::RecordingFirst:
         return pick(QT_TR_NOOP("Recording"), forDisplay);
     case Looper::State::Playing:
+        if (looper.countingIn()) return pick(QT_TR_NOOP("Count-in"), forDisplay);
         if (looper.overdubbing()) return pick(QT_TR_NOOP("Recording layer %1"), forDisplay).arg(looper.recordingLayer() + 1);
         return pick(QT_TR_NOOP("Playing, layers: %1"), forDisplay).arg(layers);
     case Looper::State::Stopped:
@@ -147,31 +186,30 @@ void LoopPanel::askClear() {
 
 void LoopPanel::refresh() {
     const Looper& lp = m_engine->looper();
-    const auto& layers = lp.layers();
     const bool playing = lp.state() == Looper::State::Playing;
+    const bool empty = lp.state() == Looper::State::Empty;
     m_play->setText(playing ? tr("Stop") : tr("Play"));
     m_play->setEnabled(playing || lp.state() == Looper::State::Stopped || lp.state() == Looper::State::RecordingFirst);
-    m_undo->setEnabled(lp.state() != Looper::State::Empty);
-    m_clear->setEnabled(lp.state() != Looper::State::Empty);
+    m_undo->setEnabled(!empty);
+    m_clear->setEnabled(!empty);
     m_record->setEnabled(!(lp.full() && !lp.overdubbing() && (playing || lp.state() == Looper::State::Stopped)));
-    // Red while recording.
     const bool recording = lp.state() == Looper::State::Armed || lp.state() == Looper::State::RecordingFirst || lp.overdubbing();
     m_record->setStyleSheet(recording ? QStringLiteral("QPushButton { color: #d02020; }") : QString());
 
+    // How the next loop is made: set before it exists.
     m_updating = true;
-    for (int i = 0; i < Looper::kMaxLayers; ++i) {
-        const bool shown = i < static_cast<int>(layers.size());
-        m_layers[i]->setVisible(shown);
-        if (!shown) continue;
-        QString name = layerName(i);
-        const QString shortName = name.size() > 18 ? name.left(17) + QChar(0x2026) : name;
-        m_layers[i]->setText(QStringLiteral("%1 %2").arg(i + 1).arg(shortName));
-        m_layers[i]->setToolTip(name);
-        m_layers[i]->setChecked(!layers[i].muted);
-        m_layers[i]->setEnabled(i != lp.recordingLayer());
-    }
-    m_layersLabel->setVisible(!layers.empty());
+    const LoopGrid& g = lp.grid();
+    m_mode->setCurrentIndex(g.bars ? 1 : 0);
+    m_tempo->setValue(g.bpm);
+    for (int i = 0; i < static_cast<int>(std::size(kBarChoices)); ++i)
+        if (kBarChoices[i] == g.barCount) m_bars->setCurrentIndex(i);
+    m_metronome->setChecked(lp.metronome());
     m_updating = false;
+    m_mode->setEnabled(empty);
+    m_tempo->setEnabled(empty && g.bars);
+    m_bars->setEnabled(empty && g.bars);
+    m_tempoLabel->setEnabled(empty && g.bars);
+    m_metronome->setEnabled(g.bars || lp.hasGrid());
     tick();
 }
 
@@ -180,7 +218,11 @@ void LoopPanel::tick() {
     QString text;
     switch (lp.state()) {
     case Looper::State::Empty:
-        text = tr("Press Rec (Shift + Pad 7 on the MiniLab) to record a loop.");
+        text = lp.grid().bars
+                   ? tr("Press Rec (Shift + Pad 7 on the MiniLab): a bar of count-in, then %1 recorded at %2 BPM.")
+                         .arg(lp.grid().barCount == 1 ? tr("1 bar") : tr("%1 bars").arg(lp.grid().barCount))
+                         .arg(lp.grid().bpm)
+                   : tr("Press Rec (Shift + Pad 7 on the MiniLab) to record a loop.");
         break;
     case Looper::State::Armed:
         text = tr("Ready: the recording starts with the first note you play.");
@@ -190,13 +232,16 @@ void LoopPanel::tick() {
                    .arg(seconds(lp.recordedSeconds()));
         break;
     case Looper::State::Playing:
-        text = lp.overdubbing()
-                   ? tr("Recording layer %1 over the loop (%2 s). Press Rec to keep it, Undo to drop it.")
-                         .arg(lp.recordingLayer() + 1)
-                         .arg(seconds(lp.lengthSeconds()))
-                   : tr("Playing: loop of %1 s, layers: %2. Press Rec to add a layer.")
-                         .arg(seconds(lp.lengthSeconds()))
-                         .arg(static_cast<int>(lp.layers().size()));
+        if (lp.countingIn())
+            text = tr("Count-in: get ready, the recording starts on the next bar.");
+        else if (lp.overdubbing())
+            text = tr("Recording layer %1 over the loop (%2 s). Press Rec to keep it, Undo to drop it.")
+                       .arg(lp.recordingLayer() + 1)
+                       .arg(seconds(lp.lengthSeconds()));
+        else
+            text = tr("Playing: loop of %1 s, layers: %2. Press Rec to add a layer.")
+                       .arg(seconds(lp.lengthSeconds()))
+                       .arg(static_cast<int>(lp.layers().size()));
         break;
     case Looper::State::Stopped:
         text = tr("Stopped: loop of %1 s, layers: %2. Press Play to hear it again.")
@@ -205,5 +250,8 @@ void LoopPanel::tick() {
         break;
     }
     if (m_state->text() != text) m_state->setText(text);
-    m_position->setValue(static_cast<int>(lp.position() * 1000.0));
+    m_tracks->update();
+    float l = 0, r = 0;
+    m_engine->takePeaks(l, r);
+    m_meter->setPeaks(l, r);
 }

@@ -3,6 +3,7 @@
 
 #include <algorithm>
 #include <chrono>
+#include <cmath>
 
 namespace rt::audio {
 namespace {
@@ -31,6 +32,60 @@ void Looper::setTestClock(ClockFn clock) { s_clock = clock ? clock : &steadyNs; 
 void Looper::setTiming(unsigned sampleRate, unsigned latencyFrames) {
     if (sampleRate) m_rate = sampleRate;
     m_latency = latencyFrames;
+}
+
+void Looper::setGrid(const LoopGrid& grid) {
+    m_grid = grid;
+    m_grid.bpm = std::clamp(m_grid.bpm, 40, 240);
+    m_grid.beatsPerBar = std::clamp(m_grid.beatsPerBar, 1, 12);
+    m_grid.barCount = std::clamp(m_grid.barCount, 1, 16);
+}
+
+double Looper::beatFrames() const { return m_rate * 60.0 / m_loopGrid.bpm; }
+
+int Looper::startGridLoop(const Sound& keysSound) {
+    m_loopGrid = m_grid;
+    m_loopHasGrid = true;
+    m_length = static_cast<uint32_t>(std::llround(beatFrames() * m_loopGrid.beatsPerBar * m_loopGrid.barCount));
+    LoopLayer layer;
+    layer.channel = freeChannel();
+    layer.sound = keysSound;
+    m_layers.assign(1, layer);
+    m_recLayer = 0;
+    m_held.clear();
+    m_autoFinish = true;
+    m_state = State::Playing;
+    publish();
+    m_zeroFrame.store(UINT64_MAX, std::memory_order_release);
+    m_countInRequest.store(true, std::memory_order_release);
+    m_command.store(PlayFromStart, std::memory_order_release);
+    return layer.channel;
+}
+
+bool Looper::poll() {
+    if (!m_autoFinish || m_recLayer < 0) return false;
+    const uint64_t zero = m_zeroFrame.load(std::memory_order_acquire);
+    if (zero == UINT64_MAX || audibleFrame() < static_cast<int64_t>(zero) + static_cast<int64_t>(m_length)) return false;
+    finishOverdub();   // one whole turn recorded: the loop is made
+    return true;
+}
+
+bool Looper::remove(int layer) {
+    if (layer < 0 || layer >= static_cast<int>(m_layers.size())) return false;
+    if (layer == m_recLayer) {
+        m_recLayer = -1;
+        m_held.clear();
+        m_autoFinish = false;
+    } else if (m_recLayer > layer) {
+        --m_recLayer;
+    }
+    m_layers.erase(m_layers.begin() + layer);
+    if (m_layers.empty() && m_recLayer < 0) {
+        clear();
+        return true;
+    }
+    publish();
+    return true;
 }
 
 double Looper::lengthSeconds() const { return m_rate ? static_cast<double>(m_length) / m_rate : 0.0; }
@@ -81,6 +136,14 @@ void Looper::publish() {
     auto* s = new Snapshot;
     s->length = m_length;
     s->layers = m_layers;
+    if (m_loopHasGrid && m_length) {
+        const double bf = beatFrames();
+        const size_t n = static_cast<size_t>(m_loopGrid.beatsPerBar) * static_cast<size_t>(m_loopGrid.barCount);
+        s->beats.reserve(n);
+        for (size_t k = 0; k < n; ++k) s->beats.push_back(static_cast<uint32_t>(std::llround(k * bf)));
+        s->beatsPerBar = static_cast<size_t>(m_loopGrid.beatsPerBar);
+        s->barFrames = static_cast<uint32_t>(std::llround(bf * m_loopGrid.beatsPerBar));
+    }
     std::lock_guard<std::mutex> lock(m_swap);
     delete m_pending;      // never seen by the audio thread
     m_pending = s;
@@ -92,6 +155,7 @@ void Looper::publish() {
 int Looper::record(const Sound& keysSound) {
     switch (m_state) {
     case State::Empty:
+        if (m_grid.bars) return startGridLoop(keysSound);
         m_armedSound = keysSound;
         m_armedSustain = false;
         m_state = State::Armed;
@@ -110,6 +174,7 @@ int Looper::record(const Sound& keysSound) {
         break;
     case State::Stopped:
         if (full()) return -1;
+        if (m_loopHasGrid) m_countInRequest.store(true, std::memory_order_release);   // a bar to get ready
         play();
         break;
     }
@@ -162,6 +227,7 @@ void Looper::releaseHeld(uint32_t frame) {
 }
 
 void Looper::finishOverdub() {
+    m_autoFinish = false;
     if (m_recLayer < 0) return;
     releaseHeld(loopOffset());
     if (m_layers[m_recLayer].events.empty()) m_layers.erase(m_layers.begin() + m_recLayer);   // nothing played
@@ -223,6 +289,7 @@ bool Looper::undo() {
         m_layers.erase(m_layers.begin() + m_recLayer);
         m_recLayer = -1;
         m_held.clear();
+        m_autoFinish = false;
     } else if (!m_layers.empty()) {
         m_layers.pop_back();
     }
@@ -237,6 +304,8 @@ bool Looper::undo() {
 void Looper::clear() {
     m_layers.clear();
     m_length = 0;
+    m_loopHasGrid = false;
+    m_autoFinish = false;
     m_recLayer = -1;
     m_held.clear();
     m_state = State::Empty;
@@ -346,18 +415,27 @@ void Looper::render(MidiTarget& target, float* out, unsigned frames) {
         m_seek = true;
     }
 
-    switch (m_command.exchange(None, std::memory_order_acq_rel)) {
+    // A command waits for the version of the loop published before it.
+    const int command = m_hasPending.load(std::memory_order_acquire) ? None : m_command.exchange(None, std::memory_order_acq_rel);
+    switch (command) {
     case PlayFromStart:
         m_playing = true;
         m_pos = 0;
         m_seek = true;
         m_sentAtPos = false;
-        m_zeroFrame.store(m_frame, std::memory_order_release);
+        m_countLeft = 0;
+        if (m_countInRequest.exchange(false, std::memory_order_acq_rel) && m_current && m_current->barFrames) {
+            m_countLeft = m_current->barFrames;   // one bar of clicks before the loop starts
+            m_countPos = 0;
+            m_countBeat = 0;
+        }
+        m_zeroFrame.store(m_frame + m_countLeft, std::memory_order_release);
         break;
     case Stop:
         if (m_playing && m_current)
             for (const LoopLayer& l : m_current->layers) target.channelOff(l.channel);
         m_playing = false;
+        m_countLeft = 0;
         break;
     default:
         break;
@@ -368,8 +446,33 @@ void Looper::render(MidiTarget& target, float* out, unsigned frames) {
     const Snapshot* s = m_current;
     const uint32_t len = s ? s->length : 0;
     m_audioLength.store(len, std::memory_order_relaxed);
+    const auto click = [&target](bool accent) {
+        target.send(static_cast<uint8_t>(0x90 | kClickChannel), accent ? 76 : 77, accent ? 120 : 85);   // wood blocks
+    };
+
+    // Count-in: a bar of clicks, the loop not started yet.
+    unsigned done = 0;
+    if (m_playing && s && m_countLeft > 0) {
+        const size_t bpb = std::min(s->beatsPerBar, s->beats.size());
+        while (done < frames && m_countLeft > 0) {
+            uint32_t step = std::min<uint32_t>(frames - done, m_countLeft);
+            if (m_countBeat < bpb) step = std::min(step, s->beats[m_countBeat] - m_countPos);
+            if (step > 0) {
+                target.render(out + 2 * static_cast<size_t>(done), step);
+                done += step;
+                m_countPos += step;
+                m_countLeft -= step;
+            }
+            if (m_countBeat < bpb && s->beats[m_countBeat] <= m_countPos) {
+                click(m_countBeat == 0);
+                ++m_countBeat;
+            }
+        }
+    }
+    m_countingIn.store(m_countLeft > 0, std::memory_order_relaxed);
+
     if (!m_playing || len == 0) {
-        target.render(out, frames);
+        if (done < frames) target.render(out + 2 * static_cast<size_t>(done), frames - done);
         m_frame += frames;
         return;
     }
@@ -389,17 +492,23 @@ void Looper::render(MidiTarget& target, float* out, unsigned frames) {
                                 : std::lower_bound(ev.begin(), ev.end(), m_pos, [](const LoopEvent& x, uint32_t f) { return x.frame < f; });
             m_cursor[i] = static_cast<size_t>(at - ev.begin());
         }
+        const auto& b = s->beats;
+        m_beatCursor = static_cast<size_t>((m_sentAtPos ? std::upper_bound(b.begin(), b.end(), m_pos)
+                                                        : std::lower_bound(b.begin(), b.end(), m_pos)) -
+                                           b.begin());
         m_seek = false;
     }
 
-    // Render up to the next message, send it, and so on: every message lands on its exact frame.
-    unsigned done = 0;
+    // Render up to the next message (or beat), send it, and so on: every message lands on its exact frame.
+    const bool metronome = m_metronome.load(std::memory_order_relaxed);
+    const size_t bpb = s->beatsPerBar ? s->beatsPerBar : 4;
     while (done < frames) {
         uint32_t step = std::min<uint32_t>(frames - done, len - m_pos);
         for (size_t i = 0; i < n; ++i) {
             const auto& ev = s->layers[i].events;
             if (m_cursor[i] < ev.size()) step = std::min(step, ev[m_cursor[i]].frame - m_pos);
         }
+        if (m_beatCursor < s->beats.size()) step = std::min(step, s->beats[m_beatCursor] - m_pos);
         if (step > 0) {
             target.render(out + 2 * static_cast<size_t>(done), step);
             done += step;
@@ -413,10 +522,15 @@ void Looper::render(MidiTarget& target, float* out, unsigned frames) {
                 ++c;
             }
         }
+        while (m_beatCursor < s->beats.size() && s->beats[m_beatCursor] <= m_pos) {
+            if (metronome) click(m_beatCursor % bpb == 0);
+            ++m_beatCursor;
+        }
         m_sentAtPos = true;
         if (m_pos >= len) {   // round again
             m_pos = 0;
             m_cursor.fill(0);
+            m_beatCursor = 0;
             m_sentAtPos = false;
         }
     }

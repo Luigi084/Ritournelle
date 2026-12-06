@@ -6,8 +6,10 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QMetaObject>
+#include <QDateTime>
 #include <QSettings>
 #include <algorithm>
+#include <cmath>
 #include <cstring>
 
 #include "audio/AudioOutput.h"
@@ -43,11 +45,29 @@ Engine::Engine(QObject* parent) : QObject(parent) {
     m_retry.setSingleShot(true);
     m_retry.setInterval(kRetryMs);
     connect(&m_retry, &QTimer::timeout, this, &Engine::openOutput);
+    m_loopPoll.setInterval(10);
+    connect(&m_loopPoll, &QTimer::timeout, this, [this] {
+        // The end of a loop's first recording in bars, and the end of a count-in, are told like any change.
+        const bool counting = m_looper.countingIn();
+        if (m_looper.poll() || counting != m_wasCountingIn) {
+            m_wasCountingIn = counting;
+            emit loopChanged();
+        }
+    });
+    m_loopPoll.start();
     QSettings s;
     s.beginGroup(QStringLiteral("sound"));
     static const char* keys[LevelCount] = {"master", "reverb", "chorus", "drums", "keysVolume", "keysPan"};
     for (int i = 0; i < LevelCount; ++i)
         m_levels[i] = std::clamp(s.value(QString::fromLatin1(keys[i]), m_levels[i]).toInt(), 0, 127);
+    s.endGroup();
+    s.beginGroup(QStringLiteral("loop"));
+    LoopGrid g;
+    g.bars = s.value(QStringLiteral("bars"), false).toBool();
+    g.bpm = s.value(QStringLiteral("bpm"), 100).toInt();
+    g.barCount = s.value(QStringLiteral("barCount"), 2).toInt();
+    m_looper.setGrid(g);
+    m_looper.setMetronome(s.value(QStringLiteral("metronome"), true).toBool());
 }
 
 Engine::~Engine() {
@@ -138,6 +158,16 @@ void Engine::openOutput() {
                 Synth* s = m_live.load(std::memory_order_acquire);
                 if (s) m_looper.render(*s, out, frames);   // the loop's messages, then the synthesizer
                 else std::memset(out, 0, sizeof(float) * frames * 2);
+                // Peaks for the meter (the GUI takes them, see takePeaks).
+                float l = 0.0f, r = 0.0f;
+                for (unsigned i = 0; i < frames; ++i) {
+                    l = std::max(l, std::fabs(out[2 * i]));
+                    r = std::max(r, std::fabs(out[2 * i + 1]));
+                }
+                float cur = m_peakL.load(std::memory_order_relaxed);
+                while (l > cur && !m_peakL.compare_exchange_weak(cur, l, std::memory_order_relaxed)) {}
+                cur = m_peakR.load(std::memory_order_relaxed);
+                while (r > cur && !m_peakR.compare_exchange_weak(cur, r, std::memory_order_relaxed)) {}
             },
             [this](const std::string& text) {
                 const QString t = QString::fromStdString(text);
@@ -209,8 +239,54 @@ void Engine::applyAll() {
     applyLayers();
 }
 
+void Engine::takePeaks(float& left, float& right) {
+    left = m_peakL.exchange(0.0f, std::memory_order_relaxed);
+    right = m_peakR.exchange(0.0f, std::memory_order_relaxed);
+}
+
+void Engine::loopRemove(int layer) {
+    m_looper.remove(layer);
+    emit loopChanged();
+}
+
+void Engine::setLoopGrid(const LoopGrid& grid) {
+    m_looper.setGrid(grid);
+    QSettings s;
+    s.beginGroup(QStringLiteral("loop"));
+    s.setValue(QStringLiteral("bars"), m_looper.grid().bars);
+    s.setValue(QStringLiteral("bpm"), m_looper.grid().bpm);
+    s.setValue(QStringLiteral("barCount"), m_looper.grid().barCount);
+    emit loopChanged();
+}
+
+void Engine::setMetronome(bool on) {
+    m_looper.setMetronome(on);
+    QSettings().setValue(QStringLiteral("loop/metronome"), on);
+    emit loopChanged();
+}
+
+int Engine::tapTempo() {
+    const qint64 now = QDateTime::currentMSecsSinceEpoch();
+    if (!m_taps.empty() && now - m_taps.back() > 2000) m_taps.clear();   // a new series
+    m_taps.push_back(now);
+    if (m_taps.size() > 5) m_taps.erase(m_taps.begin());
+    if (m_taps.size() < 2) return 0;
+    const double avg = static_cast<double>(m_taps.back() - m_taps.front()) / static_cast<double>(m_taps.size() - 1);
+    if (avg < 250 || avg > 1500) return 0;       // 40 to 240 BPM
+    LoopGrid g = m_looper.grid();
+    g.bpm = static_cast<int>(std::lround(60000.0 / avg));
+    setLoopGrid(g);
+    return m_looper.grid().bpm;
+}
+
 void Engine::applyLayers() {
     if (!m_synth) return;
+    // The metronome: wood blocks of the first drum kit, on a channel of its own.
+    if (!m_synth->drumKits().empty()) {
+        m_synth->select(Looper::kClickChannel, m_synth->drumKits().front());
+        m_synth->controlChange(Looper::kClickChannel, 7, 100);
+        m_synth->controlChange(Looper::kClickChannel, 91, 0);
+    }
     for (const LoopLayer& l : m_looper.layers()) {
         m_synth->select(l.channel, l.sound);
         m_synth->controlChange(l.channel, 7, 100);

@@ -74,6 +74,14 @@
         <translation>循环</translation>
     </message>
     <message>
+        <source>Remove layer %1 (%2)?</source>
+        <translation>删除第 %1 层（%2）？</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>清除</translation>
+    </message>
+    <message>
         <source>Rec</source>
         <translation>录制</translation>
     </message>
@@ -102,24 +110,48 @@
         <translation>清除整个循环</translation>
     </message>
     <message>
-        <source>Layers heard:</source>
-        <translation>播放的层：</translation>
+        <source>&amp;Next loop:</source>
+        <translation>下一个循环(&amp;N)：</translation>
     </message>
     <message>
-        <source>Place in the loop</source>
-        <translation>循环中的位置</translation>
+        <source>Free</source>
+        <translation>自由</translation>
     </message>
     <message>
-        <source>Drums</source>
-        <translation>鼓</translation>
+        <source>In bars</source>
+        <translation>按小节</translation>
     </message>
     <message>
-        <source>%1 + drums</source>
-        <translation>%1 + 鼓</translation>
+        <source>Free: the loop lasts until you close it. In bars: a bar of count-in, then the loop records the number of bars chosen and closes by itself.</source>
+        <translation>自由：循环持续到你将其闭合。按小节：先预备一小节，然后循环录制所选小节数并自动闭合。</translation>
     </message>
     <message>
-        <source>(empty)</source>
-        <translation>（空）</translation>
+        <source>&amp;Tempo:</source>
+        <translation>速度(&amp;T)：</translation>
+    </message>
+    <message>
+        <source> BPM</source>
+        <translation> BPM</translation>
+    </message>
+    <message>
+        <source>Beats per minute (Tap tempo: Shift + Pad 8 on the MiniLab, tapped in time)</source>
+        <translation>每分钟拍数（敲击速度：MiniLab 上 Shift + 打击垫 8，按节拍敲击）</translation>
+    </message>
+    <message>
+        <source>1 bar</source>
+        <translation>1 小节</translation>
+    </message>
+    <message>
+        <source>%1 bars</source>
+        <translation>%1 小节</translation>
+    </message>
+    <message>
+        <source>&amp;Metronome</source>
+        <translation>节拍器(&amp;M)</translation>
+    </message>
+    <message>
+        <source>A click on every beat while a loop in bars plays</source>
+        <translation>按小节的循环播放时每拍一声</translation>
     </message>
     <message>
         <source>No loop</source>
@@ -132,6 +164,10 @@
     <message>
         <source>Recording</source>
         <translation>正在录制</translation>
+    </message>
+    <message>
+        <source>Count-in</source>
+        <translation>预备拍</translation>
     </message>
     <message>
         <source>Recording layer %1</source>
@@ -150,16 +186,16 @@
         <translation>清除整个循环及其所有层？</translation>
     </message>
     <message>
-        <source>Remove</source>
-        <translation>清除</translation>
-    </message>
-    <message>
         <source>Stop</source>
         <translation>停止</translation>
     </message>
     <message>
         <source>Play</source>
         <translation>播放</translation>
+    </message>
+    <message>
+        <source>Press Rec (Shift + Pad 7 on the MiniLab): a bar of count-in, then %1 recorded at %2 BPM.</source>
+        <translation>按“录制”（MiniLab 上 Shift + 打击垫 7）：先预备一小节，然后以 %2 BPM 录制 %1。</translation>
     </message>
     <message>
         <source>Press Rec (Shift + Pad 7 on the MiniLab) to record a loop.</source>
@@ -172,6 +208,10 @@
     <message>
         <source>Recording the loop: %1 s. Press Rec or Play at the end of the phrase to close the loop.</source>
         <translation>正在录制循环：%1 秒。在乐句结尾按“录制”或“播放”以闭合循环。</translation>
+    </message>
+    <message>
+        <source>Count-in: get ready, the recording starts on the next bar.</source>
+        <translation>预备拍：准备好，录制将在下一小节开始。</translation>
     </message>
     <message>
         <source>Recording layer %1 over the loop (%2 s). Press Rec to keep it, Undo to drop it.</source>
@@ -215,6 +255,10 @@
     <message>
         <source>No sounds</source>
         <translation>没有音色</translation>
+    </message>
+    <message>
+        <source>Tap tempo</source>
+        <translation>敲击速度</translation>
     </message>
     <message>
         <source>Reconnect</source>
@@ -363,10 +407,6 @@
     <message>
         <source>Record</source>
         <translation>录音</translation>
-    </message>
-    <message>
-        <source>Tap tempo</source>
-        <translation>敲击速度</translation>
     </message>
     <message>
         <source>About Ritournelle</source>
@@ -680,6 +720,57 @@
     </message>
 </context>
 <context>
+    <name>TrackView</name>
+    <message>
+        <source>Loop layers</source>
+        <translation>循环的层</translation>
+    </message>
+    <message>
+        <source>Drums</source>
+        <translation>鼓</translation>
+    </message>
+    <message>
+        <source>%1 + drums</source>
+        <translation>%1 + 鼓</translation>
+    </message>
+    <message>
+        <source>(empty)</source>
+        <translation>（空）</translation>
+    </message>
+    <message>
+        <source>The layers of the loop will appear here, one colour each.</source>
+        <translation>循环的各层将显示在这里，每层一种颜色。</translation>
+    </message>
+    <message>
+        <source>(muted)</source>
+        <translation>（已静音）</translation>
+    </message>
+    <message>
+        <source>REC</source>
+        <translation>REC</translation>
+    </message>
+    <message>
+        <source>Count-in...</source>
+        <translation>预备拍...</translation>
+    </message>
+    <message>
+        <source>Hear this layer</source>
+        <translation>播放此层</translation>
+    </message>
+    <message>
+        <source>Mute this layer</source>
+        <translation>静音此层</translation>
+    </message>
+    <message>
+        <source>Remove this layer</source>
+        <translation>删除此层</translation>
+    </message>
+    <message>
+        <source>%1. Click: mute or hear it. Right click: more.</source>
+        <translation>%1。单击：静音或播放。右键：更多。</translation>
+    </message>
+</context>
+<context>
     <name>Updater</name>
     <message>
         <source>no version has been published yet.</source>
@@ -802,6 +893,17 @@ Ritournelle 现在将关闭：请将新的 Ritournelle 拖到“应用程序”�
     <message>
         <source>New version downloaded but it could not be started: %1</source>
         <translation>新版本已下载，但无法启动：%1</translation>
+    </message>
+</context>
+<context>
+    <name>VuMeter</name>
+    <message>
+        <source>Output level</source>
+        <translation>输出电平</translation>
+    </message>
+    <message>
+        <source>Output level, left and right (dB)</source>
+        <translation>输出电平，左右声道（dB）</translation>
     </message>
 </context>
 </TS>

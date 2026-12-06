@@ -3,6 +3,21 @@
 Each section `## <label> — <date>` becomes the text of the GitHub release and of the "Update available"
 window. / Chaque section devient le texte de la version sur GitHub et de la fenêtre « Mise à jour disponible ».
 
+## alpha 0.05 — 2026-12-06
+
+- Loops free or in bars: choose the tempo (or tap it: Shift + Pad 8) and 1, 2, 4 or 8 bars; Rec gives a bar of
+  count-in, then records and closes the loop by itself at the end of the last bar. Metronome (wood blocks) on
+  every beat, can be turned off. / Boucles libres ou en mesures : tempo (ou tap tempo : Shift + Pad 8) et 1, 2, 4
+  ou 8 mesures ; Rec donne une mesure de décompte, puis enregistre et referme la boucle toute seule à la fin de
+  la dernière mesure. Métronome (wood blocks) sur chaque temps, désactivable.
+- Tracks: one coloured band per layer with the instrument's name, its notes, the beats and bars, and the play
+  head; click to mute or hear a layer, right click to remove it. / Pistes : une bande colorée par couche avec le
+  nom de l'instrument, ses notes, les temps et les mesures, et la barre de lecture ; clic pour couper ou
+  entendre une couche, clic droit pour l'effacer.
+- Stereo output meter in dB with peak hold. / Vumètre stéreo de sortie en dB avec mémoire de crête.
+- The loop and the drawing of the MiniLab share the window with a movable border. / La boucle et le dessin du
+  MiniLab se partagent la fenêtre, séparation déplaçable.
+
 ## alpha 0.04 — 2026-12-06
 
 - Download page for everyone: https://ritournelle.arden-hifi.fr/ (README, Help menu, About, installer).

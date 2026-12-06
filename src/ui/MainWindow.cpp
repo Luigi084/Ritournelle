@@ -15,6 +15,7 @@
 #include <QMenuBar>
 #include <QMessageBox>
 #include <QPushButton>
+#include <QSplitter>
 #include <QTimer>
 #include <QUrl>
 #include <QVBoxLayout>
@@ -94,11 +95,16 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
 
     m_sounds = new SoundPanel(m_engine);
     lay->addWidget(m_sounds, 0);
+    // The loop and the drawing of the MiniLab share the rest of the height; the user moves the border.
+    auto* split = new QSplitter(Qt::Vertical);
     m_loop = new LoopPanel(m_engine);
-    lay->addWidget(m_loop, 0);
-
     m_surface = new SurfaceView;
-    lay->addWidget(m_surface, 1);
+    split->addWidget(m_loop);
+    split->addWidget(m_surface);
+    split->setStretchFactor(0, 3);
+    split->setStretchFactor(1, 2);
+    split->setChildrenCollapsible(false);
+    lay->addWidget(split, 1);
 
     m_hint = new QLabel;
     m_hint->setWordWrap(true);
@@ -184,6 +190,12 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
         case CS_BTN_PLAY: m_engine->loopTogglePlay(); break;
         case CS_BTN_STOP: m_engine->loopStop(); break;
         case CS_BTN_LOOP: m_engine->loopUndo(); break;
+        case CS_BTN_TAP: {
+            const int bpm = m_engine->tapTempo();
+            sendDisplay(oled(QT_TR_NOOP("Tap tempo")), bpm ? QStringLiteral("%1 BPM").arg(bpm) : QStringLiteral("..."));
+            showBriefly();
+            break;
+        }
         default:
             sendDisplay(QStringLiteral("Ritournelle"), transportName(button));
             showBriefly();
@@ -219,7 +231,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     });
 
     retranslate();
-    resize(1100, 820);
+    resize(1120, 880);
 }
 
 MainWindow::~MainWindow() {

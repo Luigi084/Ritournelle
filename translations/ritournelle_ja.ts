@@ -74,6 +74,14 @@
         <translation>ループ</translation>
     </message>
     <message>
+        <source>Remove layer %1 (%2)?</source>
+        <translation>レイヤー %1（%2）を消去しますか？</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>消去</translation>
+    </message>
+    <message>
         <source>Rec</source>
         <translation>録音</translation>
     </message>
@@ -102,24 +110,48 @@
         <translation>ループ全体を消去</translation>
     </message>
     <message>
-        <source>Layers heard:</source>
-        <translation>再生するレイヤー：</translation>
+        <source>&amp;Next loop:</source>
+        <translation>次のループ(&amp;N)：</translation>
     </message>
     <message>
-        <source>Place in the loop</source>
-        <translation>ループ内の位置</translation>
+        <source>Free</source>
+        <translation>フリー</translation>
     </message>
     <message>
-        <source>Drums</source>
-        <translation>ドラム</translation>
+        <source>In bars</source>
+        <translation>小節単位</translation>
     </message>
     <message>
-        <source>%1 + drums</source>
-        <translation>%1 + ドラム</translation>
+        <source>Free: the loop lasts until you close it. In bars: a bar of count-in, then the loop records the number of bars chosen and closes by itself.</source>
+        <translation>フリー：ループは閉じるまで続きます。小節単位：1 小節のカウントインの後、選んだ小節数を録音して自動で閉じます。</translation>
     </message>
     <message>
-        <source>(empty)</source>
-        <translation>（空）</translation>
+        <source>&amp;Tempo:</source>
+        <translation>テンポ(&amp;T)：</translation>
+    </message>
+    <message>
+        <source> BPM</source>
+        <translation> BPM</translation>
+    </message>
+    <message>
+        <source>Beats per minute (Tap tempo: Shift + Pad 8 on the MiniLab, tapped in time)</source>
+        <translation>1 分あたりの拍数（タップテンポ：MiniLab で Shift + パッド 8 をリズムに合わせて叩く）</translation>
+    </message>
+    <message>
+        <source>1 bar</source>
+        <translation>1 小節</translation>
+    </message>
+    <message>
+        <source>%1 bars</source>
+        <translation>%1 小節</translation>
+    </message>
+    <message>
+        <source>&amp;Metronome</source>
+        <translation>メトロノーム(&amp;M)</translation>
+    </message>
+    <message>
+        <source>A click on every beat while a loop in bars plays</source>
+        <translation>小節単位のループの再生中、毎拍クリック</translation>
     </message>
     <message>
         <source>No loop</source>
@@ -132,6 +164,10 @@
     <message>
         <source>Recording</source>
         <translation>録音中</translation>
+    </message>
+    <message>
+        <source>Count-in</source>
+        <translation>カウントイン</translation>
     </message>
     <message>
         <source>Recording layer %1</source>
@@ -150,16 +186,16 @@
         <translation>ループ全体とすべてのレイヤーを消去しますか？</translation>
     </message>
     <message>
-        <source>Remove</source>
-        <translation>消去</translation>
-    </message>
-    <message>
         <source>Stop</source>
         <translation>停止</translation>
     </message>
     <message>
         <source>Play</source>
         <translation>再生</translation>
+    </message>
+    <message>
+        <source>Press Rec (Shift + Pad 7 on the MiniLab): a bar of count-in, then %1 recorded at %2 BPM.</source>
+        <translation>録音（MiniLab では Shift + パッド 7）を押す：1 小節のカウントインの後、%2 BPM で %1 を録音します。</translation>
     </message>
     <message>
         <source>Press Rec (Shift + Pad 7 on the MiniLab) to record a loop.</source>
@@ -172,6 +208,10 @@
     <message>
         <source>Recording the loop: %1 s. Press Rec or Play at the end of the phrase to close the loop.</source>
         <translation>ループを録音中：%1 秒。フレーズの終わりで録音または再生を押すとループが閉じます。</translation>
+    </message>
+    <message>
+        <source>Count-in: get ready, the recording starts on the next bar.</source>
+        <translation>カウントイン：準備してください。次の小節から録音が始まります。</translation>
     </message>
     <message>
         <source>Recording layer %1 over the loop (%2 s). Press Rec to keep it, Undo to drop it.</source>
@@ -215,6 +255,10 @@
     <message>
         <source>No sounds</source>
         <translation>音色がありません</translation>
+    </message>
+    <message>
+        <source>Tap tempo</source>
+        <translation>タップテンポ</translation>
     </message>
     <message>
         <source>Reconnect</source>
@@ -363,10 +407,6 @@
     <message>
         <source>Record</source>
         <translation>録音</translation>
-    </message>
-    <message>
-        <source>Tap tempo</source>
-        <translation>タップテンポ</translation>
     </message>
     <message>
         <source>About Ritournelle</source>
@@ -680,6 +720,57 @@
     </message>
 </context>
 <context>
+    <name>TrackView</name>
+    <message>
+        <source>Loop layers</source>
+        <translation>ループのレイヤー</translation>
+    </message>
+    <message>
+        <source>Drums</source>
+        <translation>ドラム</translation>
+    </message>
+    <message>
+        <source>%1 + drums</source>
+        <translation>%1 + ドラム</translation>
+    </message>
+    <message>
+        <source>(empty)</source>
+        <translation>（空）</translation>
+    </message>
+    <message>
+        <source>The layers of the loop will appear here, one colour each.</source>
+        <translation>ループのレイヤーがここに色分けして表示されます。</translation>
+    </message>
+    <message>
+        <source>(muted)</source>
+        <translation>（ミュート）</translation>
+    </message>
+    <message>
+        <source>REC</source>
+        <translation>REC</translation>
+    </message>
+    <message>
+        <source>Count-in...</source>
+        <translation>カウントイン...</translation>
+    </message>
+    <message>
+        <source>Hear this layer</source>
+        <translation>このレイヤーを再生</translation>
+    </message>
+    <message>
+        <source>Mute this layer</source>
+        <translation>このレイヤーをミュート</translation>
+    </message>
+    <message>
+        <source>Remove this layer</source>
+        <translation>このレイヤーを消去</translation>
+    </message>
+    <message>
+        <source>%1. Click: mute or hear it. Right click: more.</source>
+        <translation>%1。クリック：ミュート／再生。右クリック：その他。</translation>
+    </message>
+</context>
+<context>
     <name>Updater</name>
     <message>
         <source>no version has been published yet.</source>
@@ -802,6 +893,17 @@ Ritournelle を終了します。新しい Ritournelle を「アプリケーシ�
     <message>
         <source>New version downloaded but it could not be started: %1</source>
         <translation>新しいバージョンをダウンロードしましたが、起動できませんでした: %1</translation>
+    </message>
+</context>
+<context>
+    <name>VuMeter</name>
+    <message>
+        <source>Output level</source>
+        <translation>出力レベル</translation>
+    </message>
+    <message>
+        <source>Output level, left and right (dB)</source>
+        <translation>出力レベル、左右（dB）</translation>
     </message>
 </context>
 </TS>

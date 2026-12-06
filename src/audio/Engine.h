@@ -3,6 +3,7 @@
 #include <QObject>
 #include <QString>
 #include <QTimer>
+#include <QtGlobal>
 #include <atomic>
 #include <memory>
 #include <vector>
@@ -83,6 +84,15 @@ public:
     bool loopUndo();
     void loopClear();
     void loopMute(int layer, bool muted);
+    void loopRemove(int layer);
+    // Free loops or bars (tempo, bars), and the metronome; kept between sessions (QSettings, group "loop").
+    void setLoopGrid(const LoopGrid& grid);
+    void setMetronome(bool on);
+    // Tap tempo (Shift + Pad 8): the tempo of the next loop from the last taps. Returns the tempo set, or 0.
+    int tapTempo();
+
+    // Output level since the last call (audio thread measures, the meter reads): peak of each side, 0..1.
+    void takePeaks(float& left, float& right);
 
 signals:
     void stateChanged(State state);
@@ -105,6 +115,11 @@ private:
     std::unique_ptr<AudioOutput> m_output;
     std::unique_ptr<Synth> m_synth;
     std::atomic<Synth*> m_live{nullptr};      // read by the audio thread
+    std::atomic<float> m_peakL{0.0f};
+    std::atomic<float> m_peakR{0.0f};
+    QTimer m_loopPoll;                        // closes loops in bars on time
+    bool m_wasCountingIn = false;
+    std::vector<qint64> m_taps;               // tap tempo: when (ms)
     Looper m_looper;                          // render() on the audio thread, the rest here
     QTimer m_retry;
     State m_state = State::Off;

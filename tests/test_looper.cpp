@@ -251,6 +251,73 @@ int main() {
     CHECK(!ev2.empty());
     if (!ev2.empty()) CHECK(ev2[0].frame == 10000 - 1000);   // 5000 + 5000 rendered into the turn, minus the latency
 
+    // --- Loop in bars: 120 BPM, 4/4, one bar = 100000 frames at 50 kHz. A bar of count-in (clicks on every
+    //     beat, the first one accented), then a recording that closes itself after the bar.
+    l.clear();
+    l.setTiming(50000, 0);
+    LoopGrid grid;
+    grid.bars = true;
+    grid.bpm = 120;
+    grid.beatsPerBar = 4;
+    grid.barCount = 1;
+    l.setGrid(grid);
+    run(l, r, 500);
+    r.log.clear();
+    const uint64_t armed = r.frame;
+    CHECK(l.record(sound(0, "Piano")) == 1);
+    CHECK(l.state() == Looper::State::Playing && l.overdubbing());
+    CHECK(l.hasGrid());
+    CHECK(l.lengthSeconds() > 1.999 && l.lengthSeconds() < 2.001);
+    run(l, r, 500);
+    CHECK(l.countingIn());
+    run(l, r, 90000 - 500);
+    l.input(0x90, 62, 90);                          // a pickup, 10000 frames before the downbeat
+    run(l, r, 10000);
+    CHECK(!l.countingIn());
+    run(l, r, 25000);
+    l.input(0x90, 64, 100);                          // on beat 2
+    run(l, r, 1000);
+    l.input(0x80, 64, 0);
+    l.input(0x80, 62, 0);
+    CHECK(!l.poll());                                // not the end of the bar yet
+    auto clicks = r.notesOn(0x9F);
+    CHECK(clicks.size() >= 6);                       // 4 of count-in, then beats 1 and 2 of the loop
+    if (clicks.size() >= 6) {
+        CHECK(clicks[0].frame == armed && clicks[0].d1 == 76);   // accented
+        CHECK(clicks[1].frame == armed + 25000 && clicks[1].d1 == 77);
+        CHECK(clicks[3].frame == armed + 75000);
+        CHECK(clicks[4].frame == armed + 100000 && clicks[4].d1 == 76);   // the loop starts on a bar
+        CHECK(clicks[5].frame == armed + 125000);
+    }
+    run(l, r, 100000 - 26000);                       // to the end of the bar
+    CHECK(l.poll());                                 // closed by itself
+    CHECK(!l.overdubbing());
+    CHECK(!l.poll());
+    const auto& gl = l.layers()[0].events;
+    CHECK(gl.size() == 4);
+    if (gl.size() == 4) {
+        CHECK(gl[0].frame == 25000 && gl[0].d1 == 64);
+        CHECK(gl[3].frame == 90000 && gl[3].d1 == 62 && (gl[3].status & 0xF0) == 0x90);   // the pickup, at the end
+    }
+    // Second turn: the note on beat 2, exactly; without the metronome, no click.
+    r.log.clear();
+    l.setMetronome(false);
+    const uint64_t turn2 = armed + 200000;
+    run(l, r, static_cast<unsigned>(turn2 + 50000 - r.frame));
+    auto beat2 = r.notesOn(0x91);
+    CHECK(!beat2.empty());
+    if (!beat2.empty()) CHECK(beat2[0].frame == turn2 + 25000);
+    CHECK(r.notesOn(0x9F).empty());
+    l.setMetronome(true);
+
+    // --- Remove a layer in the middle: the others stay, the one being recorded keeps its place.
+    l.record(sound(33, "Bass"));                     // layer 2, recording
+    CHECK(l.recordingLayer() == 1);
+    l.remove(0);
+    CHECK(l.layers().size() == 1 && l.recordingLayer() == 0);
+    CHECK(l.remove(0));                              // the last one: the loop is empty again
+    CHECK(l.state() == Looper::State::Empty);
+
     std::printf("%d checks, %d failures\n", g_checks, g_failures);
     return g_failures == 0 ? 0 : 1;
 }

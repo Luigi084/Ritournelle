@@ -74,6 +74,14 @@
         <translation>Loop</translation>
     </message>
     <message>
+        <source>Remove layer %1 (%2)?</source>
+        <translation>Apagar a camada %1 (%2)?</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Apagar</translation>
+    </message>
+    <message>
         <source>Rec</source>
         <translation>Rec</translation>
     </message>
@@ -102,24 +110,48 @@
         <translation>Apagar o loop inteiro</translation>
     </message>
     <message>
-        <source>Layers heard:</source>
-        <translation>Camadas ouvidas:</translation>
+        <source>&amp;Next loop:</source>
+        <translation>&amp;Próximo loop:</translation>
     </message>
     <message>
-        <source>Place in the loop</source>
-        <translation>Posição no loop</translation>
+        <source>Free</source>
+        <translation>Livre</translation>
     </message>
     <message>
-        <source>Drums</source>
-        <translation>Bateria</translation>
+        <source>In bars</source>
+        <translation>Em compassos</translation>
     </message>
     <message>
-        <source>%1 + drums</source>
-        <translation>%1 + bateria</translation>
+        <source>Free: the loop lasts until you close it. In bars: a bar of count-in, then the loop records the number of bars chosen and closes by itself.</source>
+        <translation>Livre: o loop dura até você fechá-lo. Em compassos: um compasso de contagem, depois o loop grava o número de compassos escolhido e se fecha sozinho.</translation>
     </message>
     <message>
-        <source>(empty)</source>
-        <translation>(vazia)</translation>
+        <source>&amp;Tempo:</source>
+        <translation>&amp;Tempo:</translation>
+    </message>
+    <message>
+        <source> BPM</source>
+        <translation> BPM</translation>
+    </message>
+    <message>
+        <source>Beats per minute (Tap tempo: Shift + Pad 8 on the MiniLab, tapped in time)</source>
+        <translation>Batidas por minuto (tap tempo: Shift + Pad 8 no MiniLab, tocado no tempo)</translation>
+    </message>
+    <message>
+        <source>1 bar</source>
+        <translation>1 compasso</translation>
+    </message>
+    <message>
+        <source>%1 bars</source>
+        <translation>%1 compassos</translation>
+    </message>
+    <message>
+        <source>&amp;Metronome</source>
+        <translation>&amp;Metrônomo</translation>
+    </message>
+    <message>
+        <source>A click on every beat while a loop in bars plays</source>
+        <translation>Um clique em cada tempo enquanto um loop em compassos toca</translation>
     </message>
     <message>
         <source>No loop</source>
@@ -132,6 +164,10 @@
     <message>
         <source>Recording</source>
         <translation>Gravando</translation>
+    </message>
+    <message>
+        <source>Count-in</source>
+        <translation>Contagem</translation>
     </message>
     <message>
         <source>Recording layer %1</source>
@@ -150,16 +186,16 @@
         <translation>Apagar o loop inteiro e todas as suas camadas?</translation>
     </message>
     <message>
-        <source>Remove</source>
-        <translation>Apagar</translation>
-    </message>
-    <message>
         <source>Stop</source>
         <translation>Parar</translation>
     </message>
     <message>
         <source>Play</source>
         <translation>Tocar</translation>
+    </message>
+    <message>
+        <source>Press Rec (Shift + Pad 7 on the MiniLab): a bar of count-in, then %1 recorded at %2 BPM.</source>
+        <translation>Pressione Rec (Shift + Pad 7 no MiniLab): um compasso de contagem, depois %1 gravados a %2 BPM.</translation>
     </message>
     <message>
         <source>Press Rec (Shift + Pad 7 on the MiniLab) to record a loop.</source>
@@ -172,6 +208,10 @@
     <message>
         <source>Recording the loop: %1 s. Press Rec or Play at the end of the phrase to close the loop.</source>
         <translation>Gravando o loop: %1 s. Pressione Rec ou Tocar no fim da frase para fechar o loop.</translation>
+    </message>
+    <message>
+        <source>Count-in: get ready, the recording starts on the next bar.</source>
+        <translation>Contagem: prepare-se, a gravação começa no próximo compasso.</translation>
     </message>
     <message>
         <source>Recording layer %1 over the loop (%2 s). Press Rec to keep it, Undo to drop it.</source>
@@ -215,6 +255,10 @@
     <message>
         <source>No sounds</source>
         <translation>Sem sons</translation>
+    </message>
+    <message>
+        <source>Tap tempo</source>
+        <translation>Tap tempo</translation>
     </message>
     <message>
         <source>Reconnect</source>
@@ -363,10 +407,6 @@
     <message>
         <source>Record</source>
         <translation>Gravar</translation>
-    </message>
-    <message>
-        <source>Tap tempo</source>
-        <translation>Tap tempo</translation>
     </message>
     <message>
         <source>About Ritournelle</source>
@@ -680,6 +720,57 @@
     </message>
 </context>
 <context>
+    <name>TrackView</name>
+    <message>
+        <source>Loop layers</source>
+        <translation>Camadas do loop</translation>
+    </message>
+    <message>
+        <source>Drums</source>
+        <translation>Bateria</translation>
+    </message>
+    <message>
+        <source>%1 + drums</source>
+        <translation>%1 + bateria</translation>
+    </message>
+    <message>
+        <source>(empty)</source>
+        <translation>(vazia)</translation>
+    </message>
+    <message>
+        <source>The layers of the loop will appear here, one colour each.</source>
+        <translation>As camadas do loop aparecerão aqui, cada uma com sua cor.</translation>
+    </message>
+    <message>
+        <source>(muted)</source>
+        <translation>(muda)</translation>
+    </message>
+    <message>
+        <source>REC</source>
+        <translation>REC</translation>
+    </message>
+    <message>
+        <source>Count-in...</source>
+        <translation>Contagem...</translation>
+    </message>
+    <message>
+        <source>Hear this layer</source>
+        <translation>Ouvir esta camada</translation>
+    </message>
+    <message>
+        <source>Mute this layer</source>
+        <translation>Silenciar esta camada</translation>
+    </message>
+    <message>
+        <source>Remove this layer</source>
+        <translation>Apagar esta camada</translation>
+    </message>
+    <message>
+        <source>%1. Click: mute or hear it. Right click: more.</source>
+        <translation>%1. Clique: silenciar ou ouvir. Clique direito: mais.</translation>
+    </message>
+</context>
+<context>
     <name>Updater</name>
     <message>
         <source>no version has been published yet.</source>
@@ -802,6 +893,17 @@ O Ritournelle será fechado: arraste o novo Ritournelle para a pasta Aplicativos
     <message>
         <source>New version downloaded but it could not be started: %1</source>
         <translation>Nova versão baixada, mas não foi possível iniciá-la: %1</translation>
+    </message>
+</context>
+<context>
+    <name>VuMeter</name>
+    <message>
+        <source>Output level</source>
+        <translation>Nível de saída</translation>
+    </message>
+    <message>
+        <source>Output level, left and right (dB)</source>
+        <translation>Nível de saída, esquerda e direita (dB)</translation>
     </message>
 </context>
 </TS>

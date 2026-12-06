@@ -74,6 +74,14 @@
         <translation>Луп</translation>
     </message>
     <message>
+        <source>Remove layer %1 (%2)?</source>
+        <translation>Удалить слой %1 (%2)?</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Удалить</translation>
+    </message>
+    <message>
         <source>Rec</source>
         <translation>Rec</translation>
     </message>
@@ -102,24 +110,48 @@
         <translation>Удалить весь луп</translation>
     </message>
     <message>
-        <source>Layers heard:</source>
-        <translation>Звучащие слои:</translation>
+        <source>&amp;Next loop:</source>
+        <translation>&amp;Следующий луп:</translation>
     </message>
     <message>
-        <source>Place in the loop</source>
-        <translation>Позиция в лупе</translation>
+        <source>Free</source>
+        <translation>Свободный</translation>
     </message>
     <message>
-        <source>Drums</source>
-        <translation>Ударные</translation>
+        <source>In bars</source>
+        <translation>В тактах</translation>
     </message>
     <message>
-        <source>%1 + drums</source>
-        <translation>%1 + ударные</translation>
+        <source>Free: the loop lasts until you close it. In bars: a bar of count-in, then the loop records the number of bars chosen and closes by itself.</source>
+        <translation>Свободный: луп длится, пока вы его не замкнёте. В тактах: такт отсчёта, затем луп записывает выбранное число тактов и замыкается сам.</translation>
     </message>
     <message>
-        <source>(empty)</source>
-        <translation>(пусто)</translation>
+        <source>&amp;Tempo:</source>
+        <translation>&amp;Темп:</translation>
+    </message>
+    <message>
+        <source> BPM</source>
+        <translation> BPM</translation>
+    </message>
+    <message>
+        <source>Beats per minute (Tap tempo: Shift + Pad 8 on the MiniLab, tapped in time)</source>
+        <translation>Ударов в минуту (тап-темп: Shift + пэд 8 на MiniLab, отстучать в ритм)</translation>
+    </message>
+    <message>
+        <source>1 bar</source>
+        <translation>1 такт</translation>
+    </message>
+    <message>
+        <source>%1 bars</source>
+        <translation>Тактов: %1</translation>
+    </message>
+    <message>
+        <source>&amp;Metronome</source>
+        <translation>&amp;Метроном</translation>
+    </message>
+    <message>
+        <source>A click on every beat while a loop in bars plays</source>
+        <translation>Щелчок на каждую долю, пока играет луп в тактах</translation>
     </message>
     <message>
         <source>No loop</source>
@@ -132,6 +164,10 @@
     <message>
         <source>Recording</source>
         <translation>Запись</translation>
+    </message>
+    <message>
+        <source>Count-in</source>
+        <translation>Отсчёт</translation>
     </message>
     <message>
         <source>Recording layer %1</source>
@@ -150,16 +186,16 @@
         <translation>Удалить весь луп и все его слои?</translation>
     </message>
     <message>
-        <source>Remove</source>
-        <translation>Удалить</translation>
-    </message>
-    <message>
         <source>Stop</source>
         <translation>Стоп</translation>
     </message>
     <message>
         <source>Play</source>
         <translation>Играть</translation>
+    </message>
+    <message>
+        <source>Press Rec (Shift + Pad 7 on the MiniLab): a bar of count-in, then %1 recorded at %2 BPM.</source>
+        <translation>Нажмите Rec (Shift + пэд 7 на MiniLab): такт отсчёта, затем запись (%1) в темпе %2 BPM.</translation>
     </message>
     <message>
         <source>Press Rec (Shift + Pad 7 on the MiniLab) to record a loop.</source>
@@ -172,6 +208,10 @@
     <message>
         <source>Recording the loop: %1 s. Press Rec or Play at the end of the phrase to close the loop.</source>
         <translation>Запись лупа: %1 с. Нажмите Rec или «Играть» в конце фразы, чтобы замкнуть луп.</translation>
+    </message>
+    <message>
+        <source>Count-in: get ready, the recording starts on the next bar.</source>
+        <translation>Отсчёт: приготовьтесь, запись начнётся со следующего такта.</translation>
     </message>
     <message>
         <source>Recording layer %1 over the loop (%2 s). Press Rec to keep it, Undo to drop it.</source>
@@ -215,6 +255,10 @@
     <message>
         <source>No sounds</source>
         <translation>Нет звуков</translation>
+    </message>
+    <message>
+        <source>Tap tempo</source>
+        <translation>Тап-темп</translation>
     </message>
     <message>
         <source>Reconnect</source>
@@ -363,10 +407,6 @@
     <message>
         <source>Record</source>
         <translation>Запись</translation>
-    </message>
-    <message>
-        <source>Tap tempo</source>
-        <translation>Тап-темп</translation>
     </message>
     <message>
         <source>About Ritournelle</source>
@@ -680,6 +720,57 @@
     </message>
 </context>
 <context>
+    <name>TrackView</name>
+    <message>
+        <source>Loop layers</source>
+        <translation>Слои лупа</translation>
+    </message>
+    <message>
+        <source>Drums</source>
+        <translation>Ударные</translation>
+    </message>
+    <message>
+        <source>%1 + drums</source>
+        <translation>%1 + ударные</translation>
+    </message>
+    <message>
+        <source>(empty)</source>
+        <translation>(пусто)</translation>
+    </message>
+    <message>
+        <source>The layers of the loop will appear here, one colour each.</source>
+        <translation>Здесь появятся слои лупа, каждый своим цветом.</translation>
+    </message>
+    <message>
+        <source>(muted)</source>
+        <translation>(выключен)</translation>
+    </message>
+    <message>
+        <source>REC</source>
+        <translation>REC</translation>
+    </message>
+    <message>
+        <source>Count-in...</source>
+        <translation>Отсчёт...</translation>
+    </message>
+    <message>
+        <source>Hear this layer</source>
+        <translation>Включить этот слой</translation>
+    </message>
+    <message>
+        <source>Mute this layer</source>
+        <translation>Выключить этот слой</translation>
+    </message>
+    <message>
+        <source>Remove this layer</source>
+        <translation>Удалить этот слой</translation>
+    </message>
+    <message>
+        <source>%1. Click: mute or hear it. Right click: more.</source>
+        <translation>%1. Щелчок: выключить или включить. Правый щелчок: ещё.</translation>
+    </message>
+</context>
+<context>
     <name>Updater</name>
     <message>
         <source>no version has been published yet.</source>
@@ -802,6 +893,17 @@ Ritournelle сейчас закроется: перетащите новый Rit
     <message>
         <source>New version downloaded but it could not be started: %1</source>
         <translation>Новая версия загружена, но её не удалось запустить: %1</translation>
+    </message>
+</context>
+<context>
+    <name>VuMeter</name>
+    <message>
+        <source>Output level</source>
+        <translation>Уровень выхода</translation>
+    </message>
+    <message>
+        <source>Output level, left and right (dB)</source>
+        <translation>Уровень выхода, левый и правый (дБ)</translation>
     </message>
 </context>
 </TS>

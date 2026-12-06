@@ -31,6 +31,15 @@ struct LoopLayer {
     std::vector<LoopEvent> events;   // in time order
 };
 
+// How a loop gets its length: free (closed by Rec or Play, like a looper pedal) or a number of bars at a
+// tempo (a bar of count-in, then the recording, closed by itself at the end of the last bar).
+struct LoopGrid {
+    bool bars = false;
+    int bpm = 100;           // 40..240
+    int beatsPerBar = 4;
+    int barCount = 2;        // 1, 2, 4 or 8
+};
+
 // The looper: records what is played (notes, sustain, modulation, pitch bend), then plays it again and
 // again, and records new layers over it, each with its own sound. A MIDI looper: the synthesizer plays the
 // layers, so they stay exact and keep their sound; recording to an audio file comes later.
@@ -47,6 +56,7 @@ public:
     enum class State { Empty, Armed, RecordingFirst, Playing, Stopped };
     static constexpr int kMaxLayers = 8;
     static constexpr int kDrumChannel = 9;          // MIDI channel 10
+    static constexpr int kClickChannel = 15;        // MIDI channel 16: the metronome (a drum kit)
     static constexpr double kMinLoopSeconds = 0.3;  // shorter: a press by mistake
 
     Looper();
@@ -69,6 +79,18 @@ public:
     double recordedSeconds() const;                          // RecordingFirst: time since the first note
     double position() const;                                 // 0..1 in the loop being played
 
+    // Free loops or bars: taken into account for the next loop (the current one keeps its own).
+    void setGrid(const LoopGrid& grid);
+    const LoopGrid& grid() const { return m_grid; }
+    bool hasGrid() const { return m_loopHasGrid; }           // the current loop is made of bars
+    const LoopGrid& loopGrid() const { return m_loopGrid; }
+    void setMetronome(bool on) { m_metronome.store(on, std::memory_order_relaxed); }
+    bool metronome() const { return m_metronome.load(std::memory_order_relaxed); }
+    bool countingIn() const { return m_countingIn.load(std::memory_order_relaxed); }
+    // To call regularly (a few times a second at least): closes the first recording of a loop in bars at
+    // the end of its last bar. True when the state changed.
+    bool poll();
+
     // The Rec button. keysSound: the sound of the keys, kept by the new layer. Returns the channel of a
     // new layer whose sound the caller must set on the synthesizer, or -1.
     int record(const Sound& keysSound);
@@ -76,6 +98,7 @@ public:
     void play();
     void stop();
     bool undo();                                             // false: nothing to undo
+    bool remove(int layer);                                  // one layer, whichever
     void clear();
     void setMuted(int layer, bool muted);
 
@@ -95,12 +118,17 @@ private:
     struct Snapshot {
         uint32_t length = 0;
         std::vector<LoopLayer> layers;
+        std::vector<uint32_t> beats;    // loops in bars: the frame of every beat
+        size_t beatsPerBar = 4;
+        uint32_t barFrames = 0;         // the count-in
     };
 
     int64_t audibleFrame() const;      // the frame being heard now, on the audio thread's clock
     uint32_t loopOffset() const;       // where in the loop the user is now (Playing)
     int freeChannel() const;
     void closeFirstLoop();
+    int startGridLoop(const Sound& keysSound);
+    double beatFrames() const;
     void finishOverdub();
     void releaseHeld(uint32_t frame);  // note-offs for the notes still held in the layer being recorded
     void publish();
@@ -113,6 +141,10 @@ private:
     int m_recLayer = -1;
     Sound m_armedSound;
     bool m_armedSustain = false;
+    LoopGrid m_grid;                   // for the next loop
+    LoopGrid m_loopGrid;               // of the current loop
+    bool m_loopHasGrid = false;
+    bool m_autoFinish = false;         // the first recording of a loop in bars ends by itself
     int64_t m_firstStart = 0;          // RecordingFirst: audible frame of the first note
     std::set<std::pair<uint8_t, uint8_t>> m_held;   // (status channel, note) held in the recording
     unsigned m_rate = 48000;
@@ -125,6 +157,8 @@ private:
     std::atomic<bool> m_hasPending{false};
     enum Command { None = 0, PlayFromStart = 1, Stop = 2 };
     std::atomic<int> m_command{None};
+    std::atomic<bool> m_countInRequest{false};   // with PlayFromStart: a bar of count-in first
+    std::atomic<bool> m_metronome{true};
 
     // audio -> GUI
     std::atomic<uint64_t> m_blockFrame{0};    // frames rendered before the current buffer
@@ -132,6 +166,7 @@ private:
     std::atomic<uint64_t> m_zeroFrame{UINT64_MAX};   // frame at which the loop was at its start (Playing)
     std::atomic<uint32_t> m_audioPos{0};
     std::atomic<uint32_t> m_audioLength{0};
+    std::atomic<bool> m_countingIn{false};
 
     // audio thread
     Snapshot* m_current = nullptr;
@@ -142,6 +177,10 @@ private:
     uint32_t m_pos = 0;
     uint64_t m_frame = 0;
     std::array<size_t, kMaxLayers + 1> m_cursor{};
+    size_t m_beatCursor = 0;
+    uint32_t m_countLeft = 0;          // frames of count-in still to play
+    uint32_t m_countPos = 0;
+    size_t m_countBeat = 0;
 
     static ClockFn s_clock;
 };
