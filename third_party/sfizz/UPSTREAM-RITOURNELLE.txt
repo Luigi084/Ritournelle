@@ -7,7 +7,19 @@ with its git submodules at the commits of that tag:
   external/st_audiofile/thirdparty/libaiff     78864a4a2e769e426be8cfd78ae7f5f72e236c33
   external/st_audiofile/thirdparty/wavpack     07ffb331d23c16e2d2979370441f63ea722760bc
 
-No file changed. Removed, being neither built nor needed for the library (143 MB down to 25 MB):
+Three changes:
+- src/sfizz/FilePool.h: dispatchFlag and garbageFlag, flags between sfizz's own threads, std::atomic<bool>
+  instead of volatile bool (a data race seen by ThreadSanitizer when an instrument is deleted).
+- src/sfizz/SIMDHelpers.cpp: initializeSIMDDispatchers() fills its global table of SIMD functions once
+  (std::call_once). Every sfz::Synth filled it again in its constructor: an instrument loaded on one thread while
+  another renders on the audio thread made a data race (ThreadSanitizer), harmless in practice (the same valid
+  function pointers each time) but undefined behaviour.
+- cmake/SfizzDeps.cmake made the alias sfizz::cxxopts twice (in its "else" branch, then for both
+branches). CMake accepts it under sfizz's old policies, but not through vcpkg's add_library (Windows and macOS
+builds): "cannot create ALIAS target sfizz::cxxopts because another target with the same name already exists".
+The first one is removed.
+
+Removed, being neither built nor needed for the library (143 MB down to 25 MB):
   .git data; tests, benchmarks, demos, devtools; scripts (except scripts/doxygen, read by CMake);
   external/simde/test and docker; external/abseil-cpp/ci and its *_test.cc, *_benchmark.cc, *_testing.cc;
   external/filesystem/test and examples; dr_libs/old and tests; wavpack/winamp, doc, cli, fuzzing.

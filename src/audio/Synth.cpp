@@ -50,7 +50,8 @@ void addControl(fluid_synth_t* synth, int cc, bool bipolar, bool negative, int d
 
 } // namespace
 
-Synth::Synth(double sampleRate) : m_rate(sampleRate) {
+Synth::Synth(double sampleRate, bool offline)
+    : m_rate(sampleRate), m_sfz(std::make_unique<SfzSynth>(sampleRate, offline)) {
     installLog();
     m_settings = new_fluid_settings();
     if (!m_settings) return;
@@ -96,6 +97,7 @@ int Synth::controlDefault(Control c) { return c == WahDepth ? 0 : 64; }
 
 
 Synth::~Synth() {
+    m_sfz.reset();
     if (m_synth) delete_fluid_synth(m_synth);
     if (m_settings) delete_fluid_settings(m_settings);
 }
@@ -163,35 +165,47 @@ bool Synth::load(const std::vector<std::string>& paths, std::string& error) {
 }
 
 void Synth::select(int channel, const Sound& s) {
+    if (s.isSfz()) {
+        m_sfz->select(channel, s.sfz);   // FluidSynth keeps its preset until the instrument is ready
+        return;
+    }
+    m_sfz->select(channel, std::string());
     if (!m_synth || s.sfont < 0 || s.sfont >= static_cast<int>(m_sfonts.size())) return;
     fluid_synth_program_select(m_synth, channel, m_sfonts[s.sfont], s.bank, s.program);
 }
 
 void Synth::noteOn(int channel, int key, int velocity) {
-    if (m_synth) fluid_synth_noteon(m_synth, channel, key, velocity);
+    if (m_sfz->active(channel)) m_sfz->noteOn(channel, key, velocity);
+    else if (m_synth) fluid_synth_noteon(m_synth, channel, key, velocity);
 }
 
 void Synth::noteOff(int channel, int key) {
     if (m_synth) fluid_synth_noteoff(m_synth, channel, key);
+    m_sfz->noteOff(channel, key);
 }
 
 void Synth::controlChange(int channel, int controller, int value) {
     if (m_synth) fluid_synth_cc(m_synth, channel, controller, value);
+    m_sfz->controlChange(channel, controller, value);
 }
 
 void Synth::pitchBend(int channel, int value) {
     if (m_synth) fluid_synth_pitch_bend(m_synth, channel, std::clamp(value + 8192, 0, 16383));
+    m_sfz->pitchBend(channel, value);
 }
 
 void Synth::keyPressure(int channel, int key, int value) {
     if (m_synth) fluid_synth_key_pressure(m_synth, channel, key, value);
+    m_sfz->keyPressure(channel, key, value);
 }
 
 void Synth::channelPressure(int channel, int value) {
     if (m_synth) fluid_synth_channel_pressure(m_synth, channel, value);
+    m_sfz->channelPressure(channel, value);
 }
 
 void Synth::allNotesOff() {
+    m_sfz->allNotesOff();
     if (!m_synth) return;
     for (int ch = 0; ch < 16; ++ch) {
         fluid_synth_cc(m_synth, ch, 64, 0);
@@ -221,13 +235,16 @@ void Synth::send(uint8_t status, uint8_t d1, uint8_t d2) {
 }
 
 void Synth::channelOff(int channel) {
-    if (!m_synth || channel < 0 || channel > 15) return;
+    if (channel < 0 || channel > 15) return;
+    m_sfz->channelOff(channel);
+    if (!m_synth) return;
     fluid_synth_cc(m_synth, channel, 64, 0);
     fluid_synth_pitch_bend(m_synth, channel, 8192);
     fluid_synth_all_notes_off(m_synth, channel);
 }
 
 void Synth::allSoundsOff() {
+    m_sfz->allSoundsOff();
     if (!m_synth) return;
     for (int ch = 0; ch < 16; ++ch) fluid_synth_all_sounds_off(m_synth, ch);
 }
@@ -235,11 +252,9 @@ void Synth::allSoundsOff() {
 void Synth::setGain(float gain) { m_gain.store(std::clamp(gain, 0.0f, 1.0f), std::memory_order_relaxed); }
 
 void Synth::render(float* out, unsigned frames) {
-    if (!m_synth || m_sfonts.empty()) {
-        std::memset(out, 0, sizeof(float) * frames * 2);
-        return;
-    }
-    fluid_synth_write_float(m_synth, static_cast<int>(frames), out, 0, 2, out, 1, 2);
+    if (m_synth && !m_sfonts.empty()) fluid_synth_write_float(m_synth, static_cast<int>(frames), out, 0, 2, out, 1, 2);
+    else std::memset(out, 0, sizeof(float) * frames * 2);
+    m_sfz->render(out, frames);   // the SFZ instruments, added
     // Master volume, moved linearly over the buffer when it changed (no click).
     const float target = m_gain.load(std::memory_order_relaxed);
     const float start = m_appliedGain;

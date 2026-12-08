@@ -11,15 +11,21 @@ struct Sound {
     int program = 0;        // 0..127
     std::string name;       // as written in the bank (ASCII, up to 20 characters)
     int sfont = 0;          // which bank file: 0 = the main one (General MIDI), 1 = Ritournelle 80s
+    std::string sfz;        // an SFZ instrument (its .sfz file) instead of a SoundFont preset, played by sfizz
+    int family = -1;        // its family (category()), for an SFZ instrument
 
-    bool isDrumKit() const { return bank >= 128; }
+    bool isDrumKit() const { return sfz.empty() && bank >= 128; }
+    bool isSfz() const { return !sfz.empty(); }
     // Family: the General MIDI ones, 0 = Pianos... 15 = Sound effects (program / 8), then 16 = 80s synths
     // (everything of the Ritournelle 80s bank).
     int category() const {
+        if (isSfz()) return family >= 0 && family < kDrumKitCategory ? family : 0;
         if (isDrumKit()) return kDrumKitCategory;
         return sfont == kSynth80Bank ? kSynth80Category : program / 8;
     }
-    bool operator==(const Sound& o) const { return bank == o.bank && program == o.program && sfont == o.sfont; }
+    bool operator==(const Sound& o) const {
+        return bank == o.bank && program == o.program && sfont == o.sfont && sfz == o.sfz;
+    }
 
     static constexpr int kSynth80Bank = 1;
     static constexpr int kSynth80Category = 16;

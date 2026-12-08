@@ -1,8 +1,16 @@
 // sfizz, built from third_party/sfizz (cmake/Sfizz.cmake), from a C++20 program as Ritournelle is: an instrument
-// made of one sample written here, played and rendered off line as the engine and the exporter will do it.
+// made of one sample written here, played and rendered off line; then SfzSynth (one instrument per channel,
+// volume and pan, loading on its own thread, messages from other threads, an instrument replaced while a note
+// sounds) and Synth (FluidSynth and sfizz on the same output).
 #include <sfizz.hpp>
 
+#include "audio/SfzSynth.h"
+#include "audio/Synth.h"
+
 #include <algorithm>
+#include <atomic>
+#include <chrono>
+#include <thread>
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
@@ -81,6 +89,186 @@ float peak(const std::vector<float>& x) {
     return p;
 }
 
+// Interleaved stereo, FRAMES frames, rendered by SfzSynth onto silence.
+std::vector<float> renderSfz(rt::audio::SfzSynth& s, int frames) {
+    std::vector<float> out(static_cast<size_t>(frames) * 2, 0.f);
+    for (int f = 0; f < frames; f += 256) {
+        const int n = std::min(256, frames - f);
+        s.render(out.data() + 2 * static_cast<size_t>(f), static_cast<unsigned>(n));
+    }
+    return out;
+}
+
+std::vector<float> side(const std::vector<float>& stereo, int which, size_t skip = 0) {
+    std::vector<float> v;
+    for (size_t i = 2 * skip + static_cast<size_t>(which); i < stereo.size(); i += 2) v.push_back(stereo[i]);
+    return v;
+}
+
+// The same at the pace of a sound card: live, sfizz reads the end of each sample in the background while the
+// sound plays (its start is read in advance), so a test rendering faster than real time would outrun it.
+std::vector<float> renderLive(rt::audio::SfzSynth& s, int frames, int rate) {
+    std::vector<float> out(static_cast<size_t>(frames) * 2, 0.f);
+    const auto start = std::chrono::steady_clock::now();
+    for (int f = 0; f < frames; f += 256) {
+        const int n = std::min(256, frames - f);
+        std::this_thread::sleep_until(start + std::chrono::microseconds(int64_t(f) * 1000000 / rate));
+        s.render(out.data() + 2 * static_cast<size_t>(f), static_cast<unsigned>(n));
+    }
+    return out;
+}
+
+template <class F>
+bool until(F done, rt::audio::SfzSynth& s, int seconds = 20) {   // renders (as the audio thread) until DONE
+    const auto end = std::chrono::steady_clock::now() + std::chrono::seconds(seconds);
+    while (!done()) {
+        if (std::chrono::steady_clock::now() > end) return false;
+        renderSfz(s, 256);
+        std::this_thread::sleep_for(std::chrono::milliseconds(2));
+    }
+    return true;
+}
+
+void sfzSynthTests(const std::filesystem::path& dir) {
+    using rt::audio::SfzSynth;
+    const int rate = 48000;
+    writeWav(dir / "a660.wav", 48000, 660.0, 2.0);
+    const std::string a440 = (dir / "a440.sfz").string(), a660 = (dir / "a660.sfz").string();
+    {
+        std::ofstream(a440) << "<region> sample=a440.wav pitch_keycenter=69 ampeg_release=0.05\n";
+        std::ofstream(a660) << "<region> sample=a660.wav pitch_keycenter=69 ampeg_release=0.05\n";
+    }
+
+    // Off line, as the exporter: loaded at once; volume, pan, two channels mixed, release.
+    {
+        SfzSynth s(rate, true);
+        s.select(0, a440);
+        s.select(1, a660);
+        CHECK(s.status(0) == SfzSynth::Status::Ready && s.active(0) && s.active(1));
+        s.controlChange(0, 10, 0);     // channel 0 hard left
+        s.controlChange(1, 10, 127);   // channel 1 hard right
+        s.noteOn(0, 69, 100);
+        s.noteOn(1, 69, 100);
+        const std::vector<float> out = renderSfz(s, rate / 2);
+        const std::vector<float> left = side(out, 0, 2000), right = side(out, 1, 2000);
+        std::printf("SfzSynth: left %.2f Hz, right %.2f Hz, peaks %.3f %.3f\n", frequency(left, rate),
+                    frequency(right, rate), peak(left), peak(right));
+        CHECK(std::fabs(frequency(left, rate) - 440.0) < 1.0);
+        CHECK(std::fabs(frequency(right, rate) - 660.0) < 1.5);
+        const float full = peak(left);
+        // Volume: CC 7 at 64 is a quarter of 127 (squared), at 0 silence.
+        s.controlChange(0, 7, 127);
+        renderSfz(s, 512);
+        const float at127 = peak(side(renderSfz(s, 4800), 0));
+        s.controlChange(0, 7, 64);
+        renderSfz(s, 512);
+        const float at64 = peak(side(renderSfz(s, 4800), 0));
+        s.controlChange(0, 7, 0);
+        renderSfz(s, 512);
+        const float at0 = peak(side(renderSfz(s, 4800), 0));
+        std::printf("volume 100: %.3f, 127: %.3f, 64: %.3f, 0: %.4f\n", full, at127, at64, at0);
+        CHECK(std::fabs(at64 / at127 - (64.0f / 127.0f) * (64.0f / 127.0f)) < 0.02f);
+        CHECK(at0 == 0.f);
+        // Release: channelOff ends the notes of channel 0 only.
+        s.controlChange(0, 7, 100);
+        s.channelOff(0);
+        renderSfz(s, rate / 4);
+        const std::vector<float> after = renderSfz(s, 4800);
+        CHECK(peak(side(after, 0)) == 0.f);
+        CHECK(peak(side(after, 1)) > 0.01f);
+        s.allNotesOff();
+        renderSfz(s, rate / 4);
+        CHECK(peak(renderSfz(s, 4800)) == 0.f);
+        CHECK(s.dropped() == 0);
+    }
+
+    // Live: loaded by its thread, messages from another thread, an instrument replaced while a note sounds.
+    {
+        SfzSynth s(rate, false);
+        renderSfz(s, 256);   // this thread is now the audio thread
+        const auto other = [](auto f) { std::thread(f).join(); };
+        other([&] { s.select(0, a440); });
+        CHECK(!s.active(0));
+        CHECK(until([&] { return s.active(0); }, s));
+        CHECK(s.status(0) == SfzSynth::Status::Ready);
+        other([&] { s.noteOn(0, 69, 100); });
+        std::vector<float> out = renderLive(s, rate / 2, rate);
+        CHECK(std::fabs(frequency(side(out, 0, 2000), rate) - 440.0) < 1.0);
+        // Replaced while the note is held: the note goes on (the old instrument finishes it), new notes go to
+        // the new one.
+        other([&] { s.select(0, a660); });
+        CHECK(until([&] { return s.status(0) == SfzSynth::Status::Ready; }, s));
+        renderSfz(s, 512);
+        out = renderLive(s, rate / 4, rate);
+        std::printf("held through the change: %.2f Hz, peak %.3f\n", frequency(side(out, 0), rate), peak(side(out, 0)));
+        CHECK(std::fabs(frequency(side(out, 0), rate) - 440.0) < 1.5);
+        CHECK(peak(side(out, 0)) > 0.01f);
+        other([&] { s.noteOff(0, 69); });
+        renderLive(s, rate / 4, rate);
+        CHECK(peak(renderLive(s, 4800, rate)) == 0.f);
+        other([&] { s.noteOn(0, 69, 100); });
+        out = renderLive(s, rate / 4, rate);
+        std::printf("after the change: %.2f Hz, peak %.3f\n", frequency(side(out, 0, 2000), rate), peak(side(out, 0, 2000)));
+        CHECK(std::fabs(frequency(side(out, 0, 2000), rate) - 660.0) < 1.5);
+        // A sustain pedal held before the change reaches the new instrument.
+        other([&] {
+            s.noteOff(0, 69);
+            s.controlChange(0, 64, 127);
+            s.select(0, a440);
+        });
+        CHECK(until([&] { return s.status(0) == SfzSynth::Status::Ready; }, s));
+        renderSfz(s, 512);
+        other([&] {
+            s.noteOn(0, 69, 100);
+            s.noteOff(0, 69);
+        });
+        renderLive(s, rate / 4, rate);
+        CHECK(peak(side(renderLive(s, 4800, rate), 0)) > 0.01f);   // sustained
+        other([&] { s.controlChange(0, 64, 0); });
+        renderLive(s, rate / 4, rate);
+        CHECK(peak(renderLive(s, 4800, rate)) == 0.f);
+        // Back to none: the channel is FluidSynth's again.
+        other([&] { s.select(0, std::string()); });
+        CHECK(until([&] { return !s.active(0); }, s));
+        // A file that is not there: Failed, the channel unchanged.
+        other([&] { s.select(1, (dir / "nothing.sfz").string()); });
+        CHECK(until([&] { return s.status(1) == SfzSynth::Status::Failed; }, s));
+        CHECK(!s.active(1) && !s.error(1).empty());
+        // Chosen quickly one after the other: only the last counts.
+        other([&] {
+            s.select(2, a440);
+            s.select(2, a660);
+            s.select(2, a440);
+        });
+        CHECK(until([&] { return s.status(2) == SfzSynth::Status::Ready && s.active(2); }, s));
+        other([&] { s.noteOn(2, 69, 100); });
+        out = renderLive(s, rate / 4, rate);
+        CHECK(std::fabs(frequency(side(out, 0, 2000), rate) - 440.0) < 1.0);
+        CHECK(s.dropped() == 0);
+    }
+
+    // Synth: FluidSynth (no bank here) and sfizz on the same output; a General MIDI sound gives the channel back.
+    {
+        rt::audio::Synth synth(rate, true);
+        rt::audio::Sound piano;
+        piano.sfz = a440;
+        piano.family = 0;
+        CHECK(piano.isSfz() && !piano.isDrumKit() && piano.category() == 0);
+        synth.select(0, piano);
+        CHECK(synth.sfz().active(0));
+        synth.setGain(1.0f);
+        synth.send(0x90, 69, 100);
+        std::vector<float> out(static_cast<size_t>(rate / 2) * 2);
+        for (int f = 0; f < rate / 2; f += 256)
+            synth.render(out.data() + 2 * static_cast<size_t>(f), static_cast<unsigned>(std::min(256, rate / 2 - f)));
+        CHECK(std::fabs(frequency(side(out, 0, 4000), rate) - 440.0) < 1.0);
+        synth.send(0x80, 69, 0);
+        rt::audio::Sound gm;   // General MIDI piano
+        synth.select(0, gm);
+        CHECK(!synth.sfz().active(0));
+    }
+}
+
 }  // namespace
 
 int main() {
@@ -138,6 +326,7 @@ int main() {
         CHECK(peak(render(m, 4096, block).left) == 0.f);
     }
 
+    sfzSynthTests(dir);
     std::filesystem::remove_all(dir);
     std::printf("%d checks, %d failures\n", checks, failures);
     return failures ? 1 : 0;

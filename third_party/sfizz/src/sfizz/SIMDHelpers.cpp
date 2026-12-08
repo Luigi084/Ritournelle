@@ -206,7 +206,10 @@ bool getSIMDOpStatus<float>(SIMDOps op)
 
 void initializeSIMDDispatchers()
 {
-    simdDispatch<float>().resetStatus();
+    // Ritournelle: once only. Each sfz::Synth called it, rewriting the global table while other instances may be
+    // rendering with it on another thread (a data race seen by ThreadSanitizer); the table is the same every time.
+    static std::once_flag once;
+    std::call_once(once, [] { simdDispatch<float>().resetStatus(); });
 }
 
 ///

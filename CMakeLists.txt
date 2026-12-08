@@ -52,8 +52,7 @@ else()
     target_link_libraries(rtmidi PUBLIC ALSA::ALSA Threads::Threads)
 endif()
 
-# sfizz 1.2.3 (BSD-2-Clause): the SFZ player, for sample libraries (cmake/Sfizz.cmake). Not linked into the
-# application yet: built and tested on every system first.
+# sfizz 1.2.3 (BSD-2-Clause): the SFZ player, for sample libraries (cmake/Sfizz.cmake), used by SfzSynth.
 include(cmake/Sfizz.cmake)
 ritournelle_add_sfizz()
 
@@ -179,6 +178,7 @@ target_link_libraries(rt_device PUBLIC rt_device_core rtmidi Qt6::Core Qt6::Gui)
 # --- Sound without Qt: synthesizer, sound list, sound output (tested without a sound card) ---
 add_library(rt_audio_core STATIC
     src/audio/Synth.cpp src/audio/Synth.h
+    src/audio/SfzSynth.cpp src/audio/SfzSynth.h
     src/audio/Sounds.cpp src/audio/Sounds.h
     src/audio/AudioOutput.cpp src/audio/AudioOutput.h
     src/audio/Looper.cpp src/audio/Looper.h src/audio/MidiTarget.h
@@ -187,6 +187,7 @@ add_library(rt_audio_core STATIC
     src/audio/MidiFile.cpp src/audio/MidiFile.h)
 target_include_directories(rt_audio_core PUBLIC src)
 target_link_libraries(rt_audio_core PUBLIC miniaudio ${RITOURNELLE_FLUIDSYNTH} ${RITOURNELLE_SNDFILE})
+target_link_libraries(rt_audio_core PRIVATE sfizz::sfizz)   # SfzSynth
 
 # --- The instrument seen by the application (Qt Core) ---
 # --- Scores: the notes and how they are written (no Qt), then files read with Qt (MusicXML, .mxl with zlib) ---
@@ -308,7 +309,7 @@ target_link_libraries(test_i18n PRIVATE rt_core Qt6::Test)
 add_test(NAME test_i18n COMMAND test_i18n)
 
 add_executable(test_sfz tests/test_sfz.cpp)
-target_link_libraries(test_sfz PRIVATE sfizz::sfizz)
+target_link_libraries(test_sfz PRIVATE rt_audio_core sfizz::sfizz)
 add_test(NAME test_sfz COMMAND test_sfz)
 
 # labsupport's own test vectors (every byte of every message, checked against the device's measurements).

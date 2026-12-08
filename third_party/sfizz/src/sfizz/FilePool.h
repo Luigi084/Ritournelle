@@ -36,6 +36,7 @@
 #include "utility/Timing.h"
 #include "utility/LeakDetector.h"
 #include "utility/MemoryHelpers.h"
+#include <atomic>
 #include <ghc/fs_std.hpp>
 #include <absl/container/flat_hash_map.h>
 #include <absl/types/optional.h>
@@ -345,8 +346,8 @@ private:
     uint32_t preloadSize { config::preloadSize };
 
     // Signals
-    volatile bool dispatchFlag { true };
-    volatile bool garbageFlag { true };
+    std::atomic<bool> dispatchFlag { true };   // Ritournelle: atomic (was volatile bool, a data race)
+    std::atomic<bool> garbageFlag { true };    // Ritournelle: atomic (was volatile bool, a data race)
     RTSemaphore dispatchBarrier;
     RTSemaphore semGarbageBarrier;
 

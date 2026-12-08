@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #pragma once
 #include <atomic>
+#include <memory>
 #include <string>
 #include <vector>
 
 #include "audio/MidiTarget.h"
+#include "audio/SfzSynth.h"
 #include "audio/Sounds.h"
 
 struct _fluid_hashtable_t;
@@ -12,15 +14,22 @@ struct _fluid_synth_t;
 
 namespace rt::audio {
 
-// The synthesizer: FluidSynth playing a SoundFont (.sf2) bank. No Qt and no audio device here: render()
-// fills a buffer, AudioOutput sends it to the sound card (or a test listens to it).
+// The synthesizer: FluidSynth playing SoundFont (.sf2) banks, and sfizz playing SFZ instruments (SfzSynth), one
+// per channel, mixed. No Qt and no audio device here: render() fills a buffer, AudioOutput sends it to the sound
+// card (or a test listens to it).
 //
 // Every method may be called from any thread: FluidSynth serialises the calls itself (its
-// "synth.threadsafe-api" setting, on by default). render() is meant for the audio thread.
+// "synth.threadsafe-api" setting, on by default), SfzSynth queues them for the audio thread. render() is meant
+// for the audio thread.
+//
+// A channel given an SFZ instrument (select) sends its new notes to sfizz once the instrument is loaded, and to
+// FluidSynth until then; note releases, controllers and pitch bend go to both, so that no note is left on when
+// the channel changes over.
 class Synth : public MidiTarget {
 public:
-    // Sample rate of the sound card the synth will feed.
-    explicit Synth(double sampleRate);
+    // Sample rate of the sound card the synth will feed. Off line (the exporter): SFZ instruments are loaded at
+    // once by select() and every sample is read before it is needed.
+    explicit Synth(double sampleRate, bool offline = false);
     ~Synth() override;
     Synth(const Synth&) = delete;
     Synth& operator=(const Synth&) = delete;
@@ -46,6 +55,7 @@ public:
     const std::vector<Sound>& drumKits() const { return m_kits; }
 
     void select(int channel, const Sound& s);
+    SfzSynth& sfz() { return *m_sfz; }
     void noteOn(int channel, int key, int velocity);
     void noteOff(int channel, int key);
     void controlChange(int channel, int controller, int value);
@@ -77,6 +87,7 @@ private:
     float m_appliedGain = 0.5f;        // audio thread only: ramps towards m_gain
     std::vector<Sound> m_sounds;
     std::vector<Sound> m_kits;
+    std::unique_ptr<SfzSynth> m_sfz;
 };
 
 } // namespace rt::audio

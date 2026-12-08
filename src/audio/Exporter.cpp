@@ -160,7 +160,7 @@ bool Exporter::write(const Performance& take, const std::vector<std::string>& ba
     const bool upsample = o.rate > 96000;
     const int synthRate = upsample ? o.rate / 2 : o.rate;
 
-    Synth synth(synthRate);
+    Synth synth(synthRate, true);   // off line: SFZ instruments loaded at once, every sample read in time
     if (!synth.load(banks, error)) return false;
     for (const PerfEvent& e : take.setup) apply(synth, e);
 

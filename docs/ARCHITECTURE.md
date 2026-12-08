@@ -30,7 +30,10 @@ src/
                    Redo...), libellés des boutons sous l'écran (renvoyés après chaque texte)
   audio/     Le son
     Sounds         liste des sons d'une banque, familles General MIDI, notes de batterie des pads (C++ pur, testé)
-    Synth          FluidSynth : charge une banque .sf2, joue, rend des échantillons (C++ pur, testé sans carte son)
+    Synth          FluidSynth : charge une banque .sf2, joue, rend des échantillons ; y mêle SfzSynth (C++ pur,
+                   testé sans carte son)
+    SfzSynth       sfizz : un instrument SFZ par canal, chargé par un fil à part, file sans attente vers le fil
+                   audio, volume et pan par canal (C++ pur, testé, aussi sous ThreadSanitizer)
     AudioOutput    miniaudio : liste des sorties, sortie choisie ou par défaut du système (la suit si elle change),
                    tampon (automatique : 256 trames, 128 en exclusif), mode exclusif WASAPI avec repli en partagé,
                    flux stéréo flottant, période mesurée et mesures du fil audio pour le diagnostic (C++ pur, testé)
@@ -65,8 +68,9 @@ third_party/
                  UPSTREAM.txt)
   rtmidi         RtMidi 6.0.0 (ALSA, CoreMIDI, Windows MM), inchangé
   miniaudio      miniaudio 0.11.26 (WASAPI, DirectSound, Core Audio, PulseAudio / PipeWire, ALSA), inchangé
-  sfizz          sfizz 1.2.3 (BSD-2-Clause) et ses sous-modules, inchangé, allégé de ses tests et outils (143 Mo -> 25 Mo,
-                 voir UPSTREAM-RITOURNELLE.txt) ; compilé en bibliothèque statique par cmake/Sfizz.cmake (sans JACK
+  sfizz          sfizz 1.2.3 (BSD-2-Clause) et ses sous-modules, allégé de ses tests et outils (143 Mo -> 25 Mo) ;
+                 trois corrections (alias en double refusé par vcpkg, table SIMD remplie une fois, drapeaux de fils
+                 atomiques), voir UPSTREAM-RITOURNELLE.txt ; compilé en bibliothèque statique par cmake/Sfizz.cmake (sans JACK
                  ni libsndfile, runtime DLL sous Windows, processeur nommé sous macOS)
   generaluser-gs licence de la banque GeneralUser GS (la banque est téléchargée par CMake, SHA-256 vérifié)
 ```
@@ -96,9 +100,12 @@ pas empaqueté.
    choix du son avec l'encodeur principal et affichage sur l'écran du MiniLab, pads = batterie, faders = niveaux.
    **Suite du son** : lecteur SFZ avec [sfizz](https://github.com/sfztools/sfizz) (BSD-2). Étapes : (1) sfizz
    compilé et testé sur les trois systèmes (`tests/test_sfz.cpp` : hauteur des notes, conversion de fréquence,
-   fin des voix, note placée dans un bloc) — fait, à confirmer par la CI Windows et macOS ; (2) `SfzSynth`
-   (MidiTarget) : une instance sfizz par canal utilisé, chargée hors du fil audio, mélangée à FluidSynth, pour
-   qu'un instrument SFZ côtoie les sons General MIDI et les kits SF2 ; (3) les sons SFZ dans la liste, avec leur
+   fin des voix, note placée dans un bloc) — fait, à confirmer par la CI Windows et macOS ; (2) `SfzSynth` — fait :
+   une instance sfizz par canal, chargée par un fil à part, mélangée à FluidSynth dans `Synth` (une note va au
+   moteur prêt du canal ; relâchements, contrôleurs et pitch bend aux deux, aucune note ne reste coincée) ; les
+   appels des autres fils passent par une file que le fil audio vide sans jamais attendre ; l'instrument remplacé
+   finit ses notes ; volume (CC 7) et pan (CC 10) appliqués par canal ; testé avec ThreadSanitizer et
+   AddressSanitizer ; (3) les sons SFZ dans la liste, avec leur
    fiche (famille, licence, attribution) et dans les projets ; (4) l'Exporter avec sfizz ; (5) le gestionnaire
    de bibliothèque (téléchargement à la demande, licence affichée, jamais « NC »). La réverbération des sons SFZ
    pourra passer par l'effet fverb de sfizz ; il n'a pas de chorus.
