@@ -52,6 +52,7 @@ void apply(Synth& s, const PerfEvent& e) {
         snd.bank = e.bank;
         snd.program = e.program;
         snd.sfont = e.sfont;
+        snd.sfz = sfzPath(e.sfz);
         s.select(e.d1, snd);
         break;
     }

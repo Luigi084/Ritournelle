@@ -2,6 +2,8 @@
 #include "SoundPanel.h"
 
 #include <QComboBox>
+#include <QDir>
+#include <QFile>
 #include <QDial>
 #include <QEvent>
 #include <QGridLayout>
@@ -197,6 +199,7 @@ SoundPanel::SoundPanel(Engine* engine, QWidget* parent) : QWidget(parent), m_eng
         showKits();
     });
     connect(m_engine, &Engine::soundChanged, this, &SoundPanel::showSound);
+    connect(m_engine, &Engine::keysSfzStatusChanged, this, [this] { showSound(m_engine->currentSound()); });
     connect(m_engine, &Engine::kitChanged, this, [this](int i) {
         m_updating = true;
         m_kits->setCurrentIndex(i);
@@ -260,9 +263,11 @@ void SoundPanel::rebuildList() {
             families[c] = new QTreeWidgetItem(m_tree, QStringList(familyName(c)));
             families[c]->setFlags(Qt::ItemIsEnabled);
         }
-        const QString text = QStringLiteral("%1  %2").arg(i + 1, 3, 10, QLatin1Char('0')).arg(QString::fromStdString(sounds[i].name));
+        QString text = QStringLiteral("%1  %2").arg(i + 1, 3, 10, QLatin1Char('0')).arg(QString::fromStdString(sounds[i].name));
+        if (sounds[i].isSfz()) text += QStringLiteral("  (SFZ)");
         auto* item = new QTreeWidgetItem(families[c], QStringList(text));
         item->setData(0, Qt::UserRole, i);
+        if (sounds[i].isSfz()) item->setToolTip(0, QDir::toNativeSeparators(QFile::decodeName(sounds[i].sfz.c_str())));
     }
     m_updating = false;
     showSound(m_engine->currentSound());
@@ -272,8 +277,16 @@ void SoundPanel::showSound(int index) {
     const auto& sounds = m_engine->sounds();
     const bool ok = index >= 0 && index < static_cast<int>(sounds.size());
     m_name->setText(ok ? QString::fromStdString(sounds[index].name) : tr("No sound"));
-    m_family->setText(ok ? tr("%1 - sound %2 of %3").arg(familyName(sounds[index].category())).arg(index + 1).arg(static_cast<int>(sounds.size()))
-                         : QString());
+    QString family = ok ? tr("%1 - sound %2 of %3").arg(familyName(sounds[index].category())).arg(index + 1).arg(static_cast<int>(sounds.size()))
+                        : QString();
+    // An SFZ instrument: loading, or not readable (its file moved?).
+    if (ok && sounds[index].isSfz()) {
+        const int st = m_engine->keysSfzStatus();
+        if (st == static_cast<int>(rt::audio::SfzSynth::Status::Loading)) family += QStringLiteral(" - ") + tr("loading...");
+        else if (st == static_cast<int>(rt::audio::SfzSynth::Status::Failed)) family += QStringLiteral(" - ") + tr("could not be read");
+    }
+    m_family->setText(family);
+    m_family->setToolTip(ok && sounds[index].isSfz() ? QDir::toNativeSeparators(QFile::decodeName(sounds[index].sfz.c_str())) : QString());
     m_prev->setEnabled(ok);
     m_next->setEnabled(ok);
     m_nextFamily->setEnabled(ok);

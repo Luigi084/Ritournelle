@@ -2,6 +2,7 @@
 #include "Sounds.h"
 
 #include <algorithm>
+#include <mutex>
 
 namespace rt::audio {
 
@@ -26,6 +27,54 @@ void sortSounds(const std::vector<Sound>& all, std::vector<Sound>& melodic, std:
         return a.program != b.program ? a.program < b.program : a.bank < b.bank;
     });
     melodic.insert(melodic.end(), kits.begin(), kits.end());
+}
+
+void insertSfz(std::vector<Sound>& sounds, std::vector<Sound> sfz) {
+    std::stable_sort(sfz.begin(), sfz.end(), [](const Sound& a, const Sound& b) {
+        return a.category() != b.category() ? a.category() < b.category() : a.name < b.name;
+    });
+    std::vector<Sound> out;
+    out.reserve(sounds.size() + sfz.size());
+    size_t j = 0;
+    for (const Sound& s : sounds) {
+        while (j < sfz.size() && sfz[j].category() <= s.category()) out.push_back(sfz[j++]);
+        out.push_back(s);
+    }
+    while (j < sfz.size()) out.push_back(sfz[j++]);
+    sounds = std::move(out);
+}
+
+int findSound(const std::vector<Sound>& list, const Sound& wanted) {
+    if (list.empty()) return -1;
+    for (size_t i = 0; i < list.size(); ++i)
+        if (list[i] == wanted) return static_cast<int>(i);
+    for (size_t i = 0; i < list.size(); ++i)
+        if (list[i].category() == wanted.category()) return static_cast<int>(i);
+    return 0;
+}
+
+namespace {
+std::mutex g_sfzLock;
+std::vector<std::string>& sfzTable() {
+    static std::vector<std::string> t;
+    return t;
+}
+} // namespace
+
+int sfzId(const std::string& path) {
+    if (path.empty()) return -1;
+    std::lock_guard<std::mutex> lock(g_sfzLock);
+    auto& t = sfzTable();
+    for (size_t i = 0; i < t.size(); ++i)
+        if (t[i] == path) return static_cast<int>(i);
+    t.push_back(path);
+    return static_cast<int>(t.size()) - 1;
+}
+
+std::string sfzPath(int id) {
+    std::lock_guard<std::mutex> lock(g_sfzLock);
+    const auto& t = sfzTable();
+    return id >= 0 && id < static_cast<int>(t.size()) ? t[static_cast<size_t>(id)] : std::string();
 }
 
 int nextCategoryStart(const std::vector<Sound>& sounds, int from) {

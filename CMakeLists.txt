@@ -179,6 +179,7 @@ target_link_libraries(rt_device PUBLIC rt_device_core rtmidi Qt6::Core Qt6::Gui)
 add_library(rt_audio_core STATIC
     src/audio/Synth.cpp src/audio/Synth.h
     src/audio/SfzSynth.cpp src/audio/SfzSynth.h
+    src/audio/SfzLibrary.cpp src/audio/SfzLibrary.h
     src/audio/Sounds.cpp src/audio/Sounds.h
     src/audio/AudioOutput.cpp src/audio/AudioOutput.h
     src/audio/Looper.cpp src/audio/Looper.h src/audio/MidiTarget.h
@@ -212,6 +213,7 @@ add_executable(ritournelle WIN32 MACOSX_BUNDLE
     src/ui/FallingView.cpp src/ui/FallingView.h
     src/ui/FreeLibraryDialog.cpp src/ui/FreeLibraryDialog.h
     src/ui/AudioOutputDialog.cpp src/ui/AudioOutputDialog.h
+    src/ui/SfzDialog.cpp src/ui/SfzDialog.h
     src/ui/VuMeter.cpp src/ui/VuMeter.h
     src/ui/DiagnosticDialog.cpp src/ui/DiagnosticDialog.h
     src/ui/Dialogs.cpp src/ui/Dialogs.h
@@ -310,7 +312,7 @@ add_test(NAME test_i18n COMMAND test_i18n)
 
 add_executable(test_sfz tests/test_sfz.cpp)
 target_link_libraries(test_sfz PRIVATE rt_audio_core sfizz::sfizz)
-add_test(NAME test_sfz COMMAND test_sfz)
+add_test(NAME test_sfz COMMAND test_sfz ${GUGS_FILE})
 
 # labsupport's own test vectors (every byte of every message, checked against the device's measurements).
 add_executable(test_labsupport third_party/labsupport/tests/test_labsupport.c)

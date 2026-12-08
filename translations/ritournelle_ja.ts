@@ -833,6 +833,10 @@
         <translation>サウンド出力とレイテンシー(&amp;U)...</translation>
     </message>
     <message>
+        <source>SF&amp;Z instruments...</source>
+        <translation>SFZ 音源(&amp;Z)...</translation>
+    </message>
+    <message>
         <source>&amp;Quit</source>
         <translation>終了(&amp;Q)</translation>
     </message>
@@ -1347,6 +1351,69 @@
     </message>
 </context>
 <context>
+    <name>SfzDialog</name>
+    <message>
+        <source>SFZ instruments</source>
+        <translation>SFZ 音源</translation>
+    </message>
+    <message>
+        <source>Sampled instruments in the SFZ format: a .sfz file and its sound files. Once added, each one is a sound of the list, at the head of its family; its family is guessed from its name, and can be changed here. Free instruments can be found on &lt;a href="https://sfzinstruments.github.io"&gt;sfzinstruments.github.io&lt;/a&gt;: check the licence of each one before sharing what you make with it.</source>
+        <translation>SFZ 形式のサンプリング音源：.sfz ファイルとその音声ファイル。追加すると、それぞれがリストの音色となり、カテゴリーの先頭に置かれます。カテゴリーは名前から推測され、ここで変更できます。無料の音源は &lt;a href="https://sfzinstruments.github.io"&gt;sfzinstruments.github.io&lt;/a&gt; にあります。作ったものを共有する前に、それぞれのライセンスを確認してください。</translation>
+    </message>
+    <message>
+        <source>Instrument</source>
+        <translation>音源</translation>
+    </message>
+    <message>
+        <source>Family</source>
+        <translation>カテゴリー</translation>
+    </message>
+    <message>
+        <source>File</source>
+        <translation>ファイル</translation>
+    </message>
+    <message>
+        <source>Add &amp;files...</source>
+        <translation>ファイルを追加(&amp;F)...</translation>
+    </message>
+    <message>
+        <source>Add a f&amp;older...</source>
+        <translation>フォルダーを追加(&amp;O)...</translation>
+    </message>
+    <message>
+        <source>&amp;Remove</source>
+        <translation>削除(&amp;R)</translation>
+    </message>
+    <message>
+        <source>Takes the instrument out of Ritournelle's list; its files stay where they are.</source>
+        <translation>音源を Ritournelle のリストから外します。ファイルはそのまま残ります。</translation>
+    </message>
+    <message>
+        <source>Add SFZ instruments</source>
+        <translation>SFZ 音源を追加</translation>
+    </message>
+    <message>
+        <source>SFZ instruments (*.sfz)</source>
+        <translation>SFZ 音源 (*.sfz)</translation>
+    </message>
+    <message>
+        <source>Add the SFZ instruments of a folder</source>
+        <translation>フォルダー内の SFZ 音源を追加</translation>
+    </message>
+    <message>
+        <source>There is no .sfz file in this folder or its subfolders.</source>
+        <translation>このフォルダーとそのサブフォルダーに .sfz ファイルはありません。</translation>
+    </message>
+    <message>
+        <source>These instruments are already in the list.</source>
+        <translation>これらの音源はすでにリストにあります。</translation>
+    </message>
+    <message>
+        <source>Instruments added: %1. The others were already in the list.</source>
+        <translation>追加した音源：%1。ほかはすでにリストにありました。</translation>
+    </message>
+</context>
+<context>
     <name>SoundPanel</name>
     <message>
         <source>Pianos</source>
@@ -1723,6 +1790,14 @@
     <message>
         <source>%1 - sound %2 of %3</source>
         <translation>%1 - 音色 %2 / %3</translation>
+    </message>
+    <message>
+        <source>loading...</source>
+        <translation>読み込み中...</translation>
+    </message>
+    <message>
+        <source>could not be read</source>
+        <translation>読み込めません</translation>
     </message>
     <message>
         <source>Sound: starting...</source>

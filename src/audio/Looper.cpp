@@ -671,6 +671,8 @@ namespace {
 
 // The 80s synths in General MIDI, for other software reading the MIDI file.
 int gmProgramFor(const Sound& s) {
+    // An SFZ instrument: the first General MIDI sound of its family (the 80s synths: Saw Lead).
+    if (s.isSfz()) return s.category() < Sound::kSynth80Category ? s.category() * 8 : 81;
     if (s.sfont != Sound::kSynth80Bank) return s.program;
     static const struct {
         const char* name;

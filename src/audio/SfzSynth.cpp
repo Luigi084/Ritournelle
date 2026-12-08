@@ -15,10 +15,16 @@ std::atomic<uint64_t> g_nextId{1};
 // The SfzSynth whose render() this thread runs (see onAudioThread).
 thread_local uint64_t t_audioOf = 0;
 
+// sfizz's output at the level of FluidSynth's General MIDI sounds: measured on the same channel settings, a
+// sample at full scale (0 dBFS) came out 3.2 to 4.6 dB below GeneralUser GS's piano (velocities 127 to 64); with
+// +3 dB, the loudest possible sample stays just under that piano at its loudest. Real libraries, whose samples
+// are rarely at full scale, are to be measured when chosen (the catalogue).
+constexpr float kLevel = 1.4125f;   // +3 dB
+
 // The gains of a channel from its volume (CC 7) and pan (CC 10).
 void channelGains(int volume, int pan, float& left, float& right) {
     const float v = static_cast<float>(volume) / 127.0f;
-    const float g = v * v;
+    const float g = v * v * kLevel;
     const float x = std::clamp(static_cast<float>(pan - 64) / 63.0f, -1.0f, 1.0f);
     left = g * (x > 0 ? 1.0f - x : 1.0f);
     right = g * (x < 0 ? 1.0f + x : 1.0f);

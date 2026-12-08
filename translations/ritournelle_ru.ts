@@ -833,6 +833,10 @@
         <translation>Аудиовыход и &amp;задержка...</translation>
     </message>
     <message>
+        <source>SF&amp;Z instruments...</source>
+        <translation>Инструменты SF&amp;Z...</translation>
+    </message>
+    <message>
         <source>&amp;Quit</source>
         <translation>&amp;Выход</translation>
     </message>
@@ -1347,6 +1351,69 @@
     </message>
 </context>
 <context>
+    <name>SfzDialog</name>
+    <message>
+        <source>SFZ instruments</source>
+        <translation>Инструменты SFZ</translation>
+    </message>
+    <message>
+        <source>Sampled instruments in the SFZ format: a .sfz file and its sound files. Once added, each one is a sound of the list, at the head of its family; its family is guessed from its name, and can be changed here. Free instruments can be found on &lt;a href="https://sfzinstruments.github.io"&gt;sfzinstruments.github.io&lt;/a&gt;: check the licence of each one before sharing what you make with it.</source>
+        <translation>Сэмплированные инструменты в формате SFZ: файл .sfz и его звуковые файлы. После добавления каждый становится звуком списка, в начале своего семейства; семейство угадывается по названию, и его можно изменить здесь. Свободные инструменты есть на &lt;a href="https://sfzinstruments.github.io"&gt;sfzinstruments.github.io&lt;/a&gt;: проверьте лицензию каждого, прежде чем делиться тем, что вы с ним сделаете.</translation>
+    </message>
+    <message>
+        <source>Instrument</source>
+        <translation>Инструмент</translation>
+    </message>
+    <message>
+        <source>Family</source>
+        <translation>Семейство</translation>
+    </message>
+    <message>
+        <source>File</source>
+        <translation>Файл</translation>
+    </message>
+    <message>
+        <source>Add &amp;files...</source>
+        <translation>Добавить &amp;файлы...</translation>
+    </message>
+    <message>
+        <source>Add a f&amp;older...</source>
+        <translation>Добавить &amp;папку...</translation>
+    </message>
+    <message>
+        <source>&amp;Remove</source>
+        <translation>&amp;Убрать</translation>
+    </message>
+    <message>
+        <source>Takes the instrument out of Ritournelle's list; its files stay where they are.</source>
+        <translation>Убирает инструмент из списка Ritournelle; его файлы остаются на месте.</translation>
+    </message>
+    <message>
+        <source>Add SFZ instruments</source>
+        <translation>Добавить инструменты SFZ</translation>
+    </message>
+    <message>
+        <source>SFZ instruments (*.sfz)</source>
+        <translation>Инструменты SFZ (*.sfz)</translation>
+    </message>
+    <message>
+        <source>Add the SFZ instruments of a folder</source>
+        <translation>Добавить инструменты SFZ из папки</translation>
+    </message>
+    <message>
+        <source>There is no .sfz file in this folder or its subfolders.</source>
+        <translation>В этой папке и её подпапках нет файлов .sfz.</translation>
+    </message>
+    <message>
+        <source>These instruments are already in the list.</source>
+        <translation>Эти инструменты уже есть в списке.</translation>
+    </message>
+    <message>
+        <source>Instruments added: %1. The others were already in the list.</source>
+        <translation>Добавлено инструментов: %1. Остальные уже были в списке.</translation>
+    </message>
+</context>
+<context>
     <name>SoundPanel</name>
     <message>
         <source>Pianos</source>
@@ -1723,6 +1790,14 @@
     <message>
         <source>%1 - sound %2 of %3</source>
         <translation>%1 — звук %2 из %3</translation>
+    </message>
+    <message>
+        <source>loading...</source>
+        <translation>загрузка...</translation>
+    </message>
+    <message>
+        <source>could not be read</source>
+        <translation>не удалось прочитать</translation>
     </message>
     <message>
         <source>Sound: starting...</source>

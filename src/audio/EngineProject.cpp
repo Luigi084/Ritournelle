@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Projects: the engine's state written as JSON (a .ritournelle file, and the session kept between two
 // launches), and read back.
+#include <QFile>
+#include <QFileInfo>
 #include <QJsonArray>
 #include <QJsonValue>
 #include <algorithm>
@@ -12,9 +14,16 @@ namespace {
 
 constexpr int kFormat = 1;
 
+// A sound: bank and program, or an SFZ instrument (its file and family; older Ritournelle reads it as the
+// General MIDI sound 0 of bank 0, as the fields say).
 QJsonObject soundJson(const Sound& s) {
-    return {{QStringLiteral("bank"), s.bank}, {QStringLiteral("program"), s.program}, {QStringLiteral("sfont"), s.sfont},
-            {QStringLiteral("name"), QString::fromStdString(s.name)}};
+    QJsonObject o{{QStringLiteral("bank"), s.bank}, {QStringLiteral("program"), s.program}, {QStringLiteral("sfont"), s.sfont},
+                  {QStringLiteral("name"), QString::fromStdString(s.name)}};
+    if (s.isSfz()) {
+        o.insert(QStringLiteral("sfz"), QFile::decodeName(s.sfz.c_str()));
+        o.insert(QStringLiteral("family"), s.family);
+    }
+    return o;
 }
 
 Sound soundFrom(const QJsonObject& o) {
@@ -23,6 +32,8 @@ Sound soundFrom(const QJsonObject& o) {
     s.program = o.value(QStringLiteral("program")).toInt();
     s.sfont = o.value(QStringLiteral("sfont")).toInt();
     s.name = o.value(QStringLiteral("name")).toString().toStdString();
+    s.sfz = QFile::encodeName(o.value(QStringLiteral("sfz")).toString()).toStdString();
+    s.family = o.value(QStringLiteral("family")).toInt(-1);
     return s;
 }
 
@@ -74,10 +85,23 @@ std::vector<LoopEvent> loopEventsFrom(const QJsonArray& a) {
     return ev;
 }
 
-// Take events: nine numbers each (frame, kind, status, d1, d2, bank, program, sfont, gain x 1000).
-QJsonArray perfJson(const std::vector<PerfEvent>& ev) {
+// Take events: nine numbers each (frame, kind, status, d1, d2, bank, program, sfont, gain x 1000). A sound chosen
+// that is an SFZ instrument: sfont -1 - n, n its place in the take's "sfz" list of files (older Ritournelle
+// leaves it out, no bank having that number).
+QJsonArray perfJson(const std::vector<PerfEvent>& ev, QJsonArray& sfzFiles) {
     QJsonArray a;
-    for (const PerfEvent& e : ev) {
+    for (PerfEvent e : ev) {
+        if (e.kind == PerfEvent::Select && e.sfz >= 0) {
+            const QString file = QFile::decodeName(sfzPath(e.sfz).c_str());
+            int n = -1;
+            for (qsizetype k = 0; k < sfzFiles.size() && n < 0; ++k)
+                if (sfzFiles[k].toString() == file) n = static_cast<int>(k);
+            if (n < 0) {
+                n = static_cast<int>(sfzFiles.size());
+                sfzFiles.append(file);
+            }
+            e.sfont = -1 - n;
+        }
         a.append(static_cast<qint64>(e.frame));
         a.append(static_cast<int>(e.kind));
         a.append(e.status);
@@ -91,7 +115,7 @@ QJsonArray perfJson(const std::vector<PerfEvent>& ev) {
     return a;
 }
 
-std::vector<PerfEvent> perfFrom(const QJsonArray& a) {
+std::vector<PerfEvent> perfFrom(const QJsonArray& a, const QJsonArray& sfzFiles) {
     std::vector<PerfEvent> ev;
     for (qsizetype i = 0; i + 8 < a.size(); i += 9) {
         PerfEvent e;
@@ -105,6 +129,11 @@ std::vector<PerfEvent> perfFrom(const QJsonArray& a) {
         e.bank = a[i + 5].toInt();
         e.program = a[i + 6].toInt();
         e.sfont = a[i + 7].toInt();
+        if (e.sfont < 0) {
+            const int n = -1 - e.sfont;
+            e.sfont = 0;
+            if (n < sfzFiles.size()) e.sfz = sfzId(QFile::encodeName(sfzFiles[n].toString()).toStdString());
+        }
         e.gain = static_cast<float>(a[i + 8].toInt()) / 1000.0f;
         ev.push_back(e);
     }
@@ -156,8 +185,10 @@ QJsonObject Engine::projectData() const {
         QJsonObject t;
         t.insert(QStringLiteral("rate"), m_lastTake.rate);
         t.insert(QStringLiteral("length"), static_cast<qint64>(m_lastTake.length));
-        t.insert(QStringLiteral("setup"), perfJson(m_lastTake.setup));
-        t.insert(QStringLiteral("events"), perfJson(m_lastTake.events));
+        QJsonArray sfzFiles;
+        t.insert(QStringLiteral("setup"), perfJson(m_lastTake.setup, sfzFiles));
+        t.insert(QStringLiteral("events"), perfJson(m_lastTake.events, sfzFiles));
+        if (!sfzFiles.isEmpty()) t.insert(QStringLiteral("sfz"), sfzFiles);
         o.insert(QStringLiteral("take"), t);
     }
     return o;
@@ -189,8 +220,34 @@ void Engine::applyProject(const QJsonObject& o) {
             if (list[i] == s) return static_cast<int>(i);
         return -1;
     };
+    // The SFZ instruments of the project: added to the user's list if their files are there (the project may
+    // come from another computer), else replaced by a sound of their family.
+    QStringList newSfz;
+    const auto sfzOf = [&](const Sound& s) {
+        if (!s.isSfz() || !QFileInfo::exists(QFile::decodeName(s.sfz.c_str()))) return;
+        if (std::none_of(m_sfzList.begin(), m_sfzList.end(), [&s](const Sound& k) { return k.sfz == s.sfz; }))
+            newSfz << QFile::decodeName(s.sfz.c_str());
+    };
+    const Sound projectSound = soundFrom(o.value(QStringLiteral("sound")).toObject());
+    sfzOf(projectSound);
+    for (const QJsonValue& v : o.value(QStringLiteral("loop")).toObject().value(QStringLiteral("layers")).toArray())
+        sfzOf(soundFrom(v.toObject().value(QStringLiteral("sound")).toObject()));
+    if (!newSfz.isEmpty()) {
+        const size_t before = m_sfzList.size();
+        addSfz(newSfz);
+        // The family the project gave them, rather than the one guessed.
+        for (size_t k = before; k < m_sfzList.size(); ++k) {
+            const auto fam = [&](const Sound& s) {
+                if (s.sfz == m_sfzList[k].sfz && s.family >= 0) m_sfzList[k].family = std::min(s.family, int(Sound::kSynth80Category));
+            };
+            fam(projectSound);
+            for (const QJsonValue& v : o.value(QStringLiteral("loop")).toObject().value(QStringLiteral("layers")).toArray())
+                fam(soundFrom(v.toObject().value(QStringLiteral("sound")).toObject()));
+        }
+        sfzListChanged();
+    }
     if (o.contains(QStringLiteral("sound"))) {
-        const int i = find(sounds(), soundFrom(o.value(QStringLiteral("sound")).toObject()));
+        const int i = findSound(sounds(), projectSound);
         if (i >= 0) selectSound(i);
     }
     if (o.contains(QStringLiteral("kit"))) {
@@ -216,6 +273,10 @@ void Engine::applyProject(const QJsonObject& o) {
         LoopLayer l;
         l.channel = j.value(QStringLiteral("channel")).toInt();
         l.sound = soundFrom(j.value(QStringLiteral("sound")).toObject());
+        if (l.sound.isSfz() && !QFileInfo::exists(QFile::decodeName(l.sound.sfz.c_str()))) {
+            const int k = findSound(sounds(), l.sound);   // its file is gone: a sound of its family
+            if (k >= 0) l.sound = sounds()[static_cast<size_t>(k)];
+        }
         l.volume = std::clamp(j.value(QStringLiteral("volume")).toInt(100), 0, 127);
         l.pan = std::clamp(j.value(QStringLiteral("pan")).toInt(64), 0, 127);
         l.muted = j.value(QStringLiteral("muted")).toBool();
@@ -241,8 +302,9 @@ void Engine::applyProject(const QJsonObject& o) {
     if (!t.isEmpty()) {
         m_lastTake.rate = t.value(QStringLiteral("rate")).toDouble(48000);
         m_lastTake.length = static_cast<uint64_t>(std::max<qint64>(0, t.value(QStringLiteral("length")).toInteger()));
-        m_lastTake.setup = perfFrom(t.value(QStringLiteral("setup")).toArray());
-        m_lastTake.events = perfFrom(t.value(QStringLiteral("events")).toArray());
+        const QJsonArray sfzFiles = t.value(QStringLiteral("sfz")).toArray();
+        m_lastTake.setup = perfFrom(t.value(QStringLiteral("setup")).toArray(), sfzFiles);
+        m_lastTake.events = perfFrom(t.value(QStringLiteral("events")).toArray(), sfzFiles);
         if (m_lastTake.rate <= 0) m_lastTake = Performance();
     }
     emit takeChanged();

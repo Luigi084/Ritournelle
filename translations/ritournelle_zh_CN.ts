@@ -833,6 +833,10 @@
         <translation>声音输出与延迟(&amp;U)...</translation>
     </message>
     <message>
+        <source>SF&amp;Z instruments...</source>
+        <translation>SFZ 乐器(&amp;Z)...</translation>
+    </message>
+    <message>
         <source>&amp;Quit</source>
         <translation>退出(&amp;Q)</translation>
     </message>
@@ -1347,6 +1351,69 @@
     </message>
 </context>
 <context>
+    <name>SfzDialog</name>
+    <message>
+        <source>SFZ instruments</source>
+        <translation>SFZ 乐器</translation>
+    </message>
+    <message>
+        <source>Sampled instruments in the SFZ format: a .sfz file and its sound files. Once added, each one is a sound of the list, at the head of its family; its family is guessed from its name, and can be changed here. Free instruments can be found on &lt;a href="https://sfzinstruments.github.io"&gt;sfzinstruments.github.io&lt;/a&gt;: check the licence of each one before sharing what you make with it.</source>
+        <translation>SFZ 格式的采样乐器：一个 .sfz 文件及其声音文件。添加后，每个乐器都会成为列表中的一个音色，位于其类别的最前面；类别根据名称猜测，可在此更改。可在 &lt;a href="https://sfzinstruments.github.io"&gt;sfzinstruments.github.io&lt;/a&gt; 找到免费乐器：分享用它们制作的作品前，请检查每个乐器的许可证。</translation>
+    </message>
+    <message>
+        <source>Instrument</source>
+        <translation>乐器</translation>
+    </message>
+    <message>
+        <source>Family</source>
+        <translation>类别</translation>
+    </message>
+    <message>
+        <source>File</source>
+        <translation>文件</translation>
+    </message>
+    <message>
+        <source>Add &amp;files...</source>
+        <translation>添加文件(&amp;F)...</translation>
+    </message>
+    <message>
+        <source>Add a f&amp;older...</source>
+        <translation>添加文件夹(&amp;O)...</translation>
+    </message>
+    <message>
+        <source>&amp;Remove</source>
+        <translation>移除(&amp;R)</translation>
+    </message>
+    <message>
+        <source>Takes the instrument out of Ritournelle's list; its files stay where they are.</source>
+        <translation>将乐器从 Ritournelle 的列表中移除；其文件保留在原处。</translation>
+    </message>
+    <message>
+        <source>Add SFZ instruments</source>
+        <translation>添加 SFZ 乐器</translation>
+    </message>
+    <message>
+        <source>SFZ instruments (*.sfz)</source>
+        <translation>SFZ 乐器 (*.sfz)</translation>
+    </message>
+    <message>
+        <source>Add the SFZ instruments of a folder</source>
+        <translation>添加文件夹中的 SFZ 乐器</translation>
+    </message>
+    <message>
+        <source>There is no .sfz file in this folder or its subfolders.</source>
+        <translation>此文件夹及其子文件夹中没有 .sfz 文件。</translation>
+    </message>
+    <message>
+        <source>These instruments are already in the list.</source>
+        <translation>这些乐器已在列表中。</translation>
+    </message>
+    <message>
+        <source>Instruments added: %1. The others were already in the list.</source>
+        <translation>已添加的乐器：%1。其他的已在列表中。</translation>
+    </message>
+</context>
+<context>
     <name>SoundPanel</name>
     <message>
         <source>Pianos</source>
@@ -1723,6 +1790,14 @@
     <message>
         <source>%1 - sound %2 of %3</source>
         <translation>%1 - 第 %2 个音色，共 %3 个</translation>
+    </message>
+    <message>
+        <source>loading...</source>
+        <translation>加载中...</translation>
+    </message>
+    <message>
+        <source>could not be read</source>
+        <translation>无法读取</translation>
     </message>
     <message>
         <source>Sound: starting...</source>

@@ -117,6 +117,7 @@ private:
     QMenu* m_helpMenu = nullptr;
     QAction* m_quit = nullptr;
     QAction* m_audioOutput = nullptr;
+    QAction* m_sfzInstruments = nullptr;
     QAction* m_takeAction = nullptr;
     QAction* m_newProject = nullptr;
     QAction* m_openProject = nullptr;

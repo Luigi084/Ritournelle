@@ -4,6 +4,7 @@
 #include <cmath>
 
 #include "AudioOutputDialog.h"
+#include "SfzDialog.h"
 
 #include <QAction>
 #include <QActionGroup>
@@ -641,6 +642,10 @@ void MainWindow::buildMenus() {
         d.exec();
         refreshStatus();
     });
+    m_sfzInstruments = m_fileMenu->addAction(QString(), this, [this] {
+        SfzDialog d(m_engine, this);
+        d.exec();
+    });
     m_fileMenu->addSeparator();
     m_quit = m_fileMenu->addAction(QString(), this, [] { QApplication::closeAllWindows(); });
     m_quit->setShortcut(QKeySequence::Quit);
@@ -776,6 +781,7 @@ void MainWindow::retranslate() {
     m_tabs->setTabText(0, tr("Loop"));
     m_tabs->setTabText(1, tr("Scores"));
     m_audioOutput->setText(tr("Sound o&utput and latency..."));
+    m_sfzInstruments->setText(tr("SF&Z instruments..."));
     m_quit->setText(tr("&Quit"));
     m_keyboardMenu->setTitle(tr("&Keyboard"));
     m_reconnectAction->setText(tr("&Reconnect"));

@@ -833,6 +833,10 @@
         <translation>Audioausgabe und &amp;Latenz...</translation>
     </message>
     <message>
+        <source>SF&amp;Z instruments...</source>
+        <translation>SF&amp;Z-Instrumente...</translation>
+    </message>
+    <message>
         <source>&amp;Quit</source>
         <translation>&amp;Beenden</translation>
     </message>
@@ -1347,6 +1351,69 @@
     </message>
 </context>
 <context>
+    <name>SfzDialog</name>
+    <message>
+        <source>SFZ instruments</source>
+        <translation>SFZ-Instrumente</translation>
+    </message>
+    <message>
+        <source>Sampled instruments in the SFZ format: a .sfz file and its sound files. Once added, each one is a sound of the list, at the head of its family; its family is guessed from its name, and can be changed here. Free instruments can be found on &lt;a href="https://sfzinstruments.github.io"&gt;sfzinstruments.github.io&lt;/a&gt;: check the licence of each one before sharing what you make with it.</source>
+        <translation>Gesampelte Instrumente im SFZ-Format: eine .sfz-Datei und ihre Klangdateien. Einmal hinzugefügt, ist jedes ein Klang der Liste, an der Spitze seiner Familie; seine Familie wird aus seinem Namen erraten und kann hier geändert werden. Freie Instrumente gibt es auf &lt;a href="https://sfzinstruments.github.io"&gt;sfzinstruments.github.io&lt;/a&gt;: Prüfen Sie die Lizenz jedes Instruments, bevor Sie teilen, was Sie damit machen.</translation>
+    </message>
+    <message>
+        <source>Instrument</source>
+        <translation>Instrument</translation>
+    </message>
+    <message>
+        <source>Family</source>
+        <translation>Familie</translation>
+    </message>
+    <message>
+        <source>File</source>
+        <translation>Datei</translation>
+    </message>
+    <message>
+        <source>Add &amp;files...</source>
+        <translation>&amp;Dateien hinzufügen...</translation>
+    </message>
+    <message>
+        <source>Add a f&amp;older...</source>
+        <translation>&amp;Ordner hinzufügen...</translation>
+    </message>
+    <message>
+        <source>&amp;Remove</source>
+        <translation>&amp;Entfernen</translation>
+    </message>
+    <message>
+        <source>Takes the instrument out of Ritournelle's list; its files stay where they are.</source>
+        <translation>Nimmt das Instrument aus Ritournelles Liste; seine Dateien bleiben, wo sie sind.</translation>
+    </message>
+    <message>
+        <source>Add SFZ instruments</source>
+        <translation>SFZ-Instrumente hinzufügen</translation>
+    </message>
+    <message>
+        <source>SFZ instruments (*.sfz)</source>
+        <translation>SFZ-Instrumente (*.sfz)</translation>
+    </message>
+    <message>
+        <source>Add the SFZ instruments of a folder</source>
+        <translation>SFZ-Instrumente eines Ordners hinzufügen</translation>
+    </message>
+    <message>
+        <source>There is no .sfz file in this folder or its subfolders.</source>
+        <translation>In diesem Ordner und seinen Unterordnern gibt es keine .sfz-Datei.</translation>
+    </message>
+    <message>
+        <source>These instruments are already in the list.</source>
+        <translation>Diese Instrumente sind schon in der Liste.</translation>
+    </message>
+    <message>
+        <source>Instruments added: %1. The others were already in the list.</source>
+        <translation>Hinzugefügte Instrumente: %1. Die anderen waren schon in der Liste.</translation>
+    </message>
+</context>
+<context>
     <name>SoundPanel</name>
     <message>
         <source>Pianos</source>
@@ -1723,6 +1790,14 @@
     <message>
         <source>%1 - sound %2 of %3</source>
         <translation>%1 – Klang %2 von %3</translation>
+    </message>
+    <message>
+        <source>loading...</source>
+        <translation>wird geladen...</translation>
+    </message>
+    <message>
+        <source>could not be read</source>
+        <translation>nicht lesbar</translation>
     </message>
     <message>
         <source>Sound: starting...</source>

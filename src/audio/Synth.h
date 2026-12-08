@@ -55,6 +55,8 @@ public:
     const std::vector<Sound>& drumKits() const { return m_kits; }
 
     void select(int channel, const Sound& s);
+    // The SFZ instruments to offer in sounds(), each at the head of its family (insertSfz).
+    void setSfzInstruments(const std::vector<Sound>& sfz);
     SfzSynth& sfz() { return *m_sfz; }
     void noteOn(int channel, int key, int velocity);
     void noteOff(int channel, int key);
@@ -87,6 +89,8 @@ private:
     float m_appliedGain = 0.5f;        // audio thread only: ramps towards m_gain
     std::vector<Sound> m_sounds;
     std::vector<Sound> m_kits;
+    std::vector<Sound> m_bankSounds;   // sounds() without the SFZ instruments
+    std::vector<Sound> m_sfzList;
     std::unique_ptr<SfzSynth> m_sfz;
 };
 

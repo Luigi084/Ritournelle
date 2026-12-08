@@ -72,9 +72,13 @@ What works today:
   Loop menu (Ctrl+Z; Ctrl+Y on Windows, Ctrl+Shift+Z elsewhere; Ctrl+U);
 - **sound output and latency** (File menu): the output, the buffer (automatic by default), WASAPI exclusive mode on
   Windows, and the latency obtained, measured;
+- **SFZ instruments** (File > SFZ instruments): sampled instruments of your own, added from their files or a
+  whole folder, each one a sound of the list at the head of its family (guessed from its name, changeable),
+  mixed with the General MIDI sounds, kept in projects and in exported recordings (played by
+  [sfizz](https://github.com/sfztools/sfizz));
 - MIDI diagnostic window, 9 languages, automatic updates.
 
-Coming next (see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)): more sound libraries (SFZ).
+Coming next (see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)): a catalogue of free SFZ instruments to download.
 
 ### The MiniLab 3 must be in DAW mode
 
@@ -177,7 +181,8 @@ touches, même force pour toutes les touches pour les débutants, export de la b
 Détection automatique, clavier dessiné en direct, diagnostic MIDI, 9 langues, mises à jour automatiques.
 Sortie son et latence au choix
 (menu Fichier : sortie, tampon, mode exclusif WASAPI, latence mesurée), boucle avec Annuler, Rétablir et
-Quantifier, voyants et boutons sous l'écran des KeyLab. À venir : banques SFZ.
+Quantifier, voyants et boutons sous l'écran des KeyLab. Instruments SFZ à soi (menu Fichier), rangés
+dans leur famille et mêlés aux sons General MIDI. À venir : un catalogue d'instruments SFZ libres à télécharger.
 
 **Le MiniLab 3 doit être en mode DAW** : appuyez sur **Shift + Pad 3** jusqu'à ce que l'écran affiche **DAW**
 (l'ordinateur ne peut pas changer le mode lui-même). Ritournelle vous prévient si ce n'est pas le cas. Les KeyLab,

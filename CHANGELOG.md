@@ -3,6 +3,16 @@
 Each section `## <label> — <date>` becomes the text of the GitHub release and of the "Update available"
 window. / Chaque section devient le texte de la version sur GitHub et de la fenêtre « Mise à jour disponible ».
 
+## Unreleased
+
+- SFZ instruments (File > SFZ instruments): sampled instruments added from their .sfz files or a whole folder,
+  played by sfizz 1.2.3 (vendored, built on the three systems). Each one is a sound of the list, at the head of its
+  family: guessed from the words of its file and folder names (Bassoon is a reed, not a bass; Harpsichord a piano,
+  not a harp), changeable. Mixed with FluidSynth on the same output, one instrument per channel (keys and each loop
+  layer), loaded without stopping the sound, the old one finishing its notes; channel volume and pan applied;
+  level matched to the General MIDI sounds. Kept in the settings, in projects (added back on another computer if
+  the file is there, else a sound of the same family) and in recordings (exported as heard). / Instruments SFZ.
+
 ## beta 0.7 — 2026-12-08
 
 - Sound output and latency (File menu): the output (the system's default, followed when it changes, or one chosen),

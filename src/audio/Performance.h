@@ -15,6 +15,7 @@ struct PerfEvent {
     Kind kind = Midi;
     uint8_t status = 0, d1 = 0, d2 = 0;   // Midi; Select / ChannelOff: d1 = channel
     int bank = 0, program = 0, sfont = 0; // Select (Sound::sfont: which bank file)
+    int sfz = -1;                         // Select: an SFZ instrument (sfzId), else -1
     float gain = 0.0f;                    // Gain
 };
 

@@ -85,6 +85,17 @@ public:
     void previousCategory();                               // first sound of the family before
     void selectKit(int index);
     void stepKit(int delta);                               // next / previous drum kit of the pads (wraps)
+
+    // SFZ instruments added by the user (kept in the settings): each one a sound of sounds(), at the head of its
+    // family. Sound::sfz is the file, name its file name, family guessed (guessSfzFamily) or chosen.
+    const std::vector<Sound>& sfzInstruments() const { return m_sfzList; }
+    // Adds .sfz files (those already there, or not found, left out); returns how many were added.
+    int addSfz(const QStringList& files);
+    void removeSfz(int index);
+    void setSfzFamily(int index, int family);
+    // The SFZ instrument of the keys: loading, ready or failed (SfzSynth::Status); its error, in English.
+    int keysSfzStatus() const;
+    QString keysSfzError() const;
     int level(Level l) const { return m_levels[l]; }
     void setLevel(Level l, int value);
     // Sound controls of the keys (knobs 3 to 8, see Synth::Control): heard at once, recorded in the loop and
@@ -174,6 +185,8 @@ signals:
     void soundControlChanged(int control, int value);
     void scoreFinished();
     void soundsLoaded();
+    void sfzChanged();                                     // instruments added, removed or moved
+    void keysSfzStatusChanged(int status);                 // the keys' SFZ instrument: loading, ready, failed
     void loopChanged();                                    // state or layers of the loop
 
 private:
@@ -193,11 +206,17 @@ private:
     void setState(State s, const QString& detail = QString());
     void streamProblem(const QString& text);
     void save() const;
+    void loadSfzList();
+    void saveSfzList() const;
+    void sfzListChanged();  // the synthesizer's list again, the current sound kept (or one of its family)
 
     std::unique_ptr<AudioOutput> m_output;
     AudioOutput::Choice m_choice;
     QString m_outputNotes;
     std::unique_ptr<Synth> m_synth;
+    std::vector<Sound> m_sfzList;
+    QTimer m_sfzWatch;                        // follows the loading of the keys' SFZ instrument
+    int m_sfzStatus = 0;
     std::atomic<Synth*> m_live{nullptr};      // read by the audio thread
     std::atomic<float> m_peakL{0.0f};
     std::atomic<float> m_peakR{0.0f};

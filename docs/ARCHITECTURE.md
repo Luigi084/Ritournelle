@@ -34,6 +34,7 @@ src/
                    testé sans carte son)
     SfzSynth       sfizz : un instrument SFZ par canal, chargé par un fil à part, file sans attente vers le fil
                    audio, volume et pan par canal (C++ pur, testé, aussi sous ThreadSanitizer)
+    SfzLibrary     les instruments de l'utilisateur : famille devinée d'après les noms, fichiers d'un dossier (C++ pur)
     AudioOutput    miniaudio : liste des sorties, sortie choisie ou par défaut du système (la suit si elle change),
                    tampon (automatique : 256 trames, 128 en exclusif), mode exclusif WASAPI avec repli en partagé,
                    flux stéréo flottant, période mesurée et mesures du fil audio pour le diagnostic (C++ pur, testé)
@@ -59,7 +60,8 @@ src/
     TsTranslator   lit directement les fichiers .ts (pas d'étape lrelease sur aucune plateforme)
   ui/        Interface (Qt Widgets)
     MainWindow (voyants du transport toutes les 25 ms, boutons sous l'écran des KeyLab), AudioOutputDialog
-    (sortie, tampon, exclusif, latence mesurée), SoundPanel (sons, kit, niveaux), LoopPanel (boucle), TrackView (pistes), VuMeter, SurfaceView (le MiniLab dessiné en direct), DiagnosticDialog,
+    (sortie, tampon, exclusif, latence mesurée), SfzDialog (instruments SFZ : ajout, famille, retrait),
+    SoundPanel (sons, kit, niveaux ; « (SFZ) » et le chargement), LoopPanel (boucle), TrackView (pistes), VuMeter, SurfaceView (le MiniLab dessiné en direct), DiagnosticDialog,
     ScorePanel (partitions : niveau, genre, recherche), FreeLibraryDialog (réception d'une bibliothèque libre, Qt Network),
     Updater, Dialogs, Translation
 third_party/
@@ -105,8 +107,12 @@ pas empaqueté.
    moteur prêt du canal ; relâchements, contrôleurs et pitch bend aux deux, aucune note ne reste coincée) ; les
    appels des autres fils passent par une file que le fil audio vide sans jamais attendre ; l'instrument remplacé
    finit ses notes ; volume (CC 7) et pan (CC 10) appliqués par canal ; testé avec ThreadSanitizer et
-   AddressSanitizer ; (3) les sons SFZ dans la liste, avec leur
-   fiche (famille, licence, attribution) et dans les projets ; (4) l'Exporter avec sfizz ; (5) le gestionnaire
+   AddressSanitizer ; (3) les sons SFZ dans la liste — fait : ajout de fichiers ou d'un dossier (SfzDialog), famille
+   devinée d'après les mots des noms de fichier et de dossier (SfzLibrary, règles des plus étroites aux plus larges)
+   puis modifiable, chaque instrument en tête de sa famille, gardés dans les réglages, les projets (rajoutés si le
+   fichier est là, sinon un son de la même famille) et les prises (PerfEvent::sfz, un numéro par fichier) ; niveau
+   +3 dB, mesuré contre le piano de GeneralUser GS ; (4) l'Exporter avec sfizz — fait avec (3) (hors ligne, rendu à
+   la fréquence du fichier) ; (5) le gestionnaire
    de bibliothèque (téléchargement à la demande, licence affichée, jamais « NC »). La réverbération des sons SFZ
    pourra passer par l'effet fverb de sfizz ; il n'a pas de chorus.
    **bêta 0.1** (fait) : banque *Ritournelle 80s* calculée à la compilation (`tools/synthbank` : ondes à bande

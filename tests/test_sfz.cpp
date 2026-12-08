@@ -4,8 +4,14 @@
 // sounds) and Synth (FluidSynth and sfizz on the same output).
 #include <sfizz.hpp>
 
+#include "audio/Exporter.h"
+#include "audio/Performance.h"
+#include "audio/SfzLibrary.h"
 #include "audio/SfzSynth.h"
+#include "audio/Sounds.h"
 #include "audio/Synth.h"
+
+#include <sndfile.h>
 
 #include <algorithm>
 #include <atomic>
@@ -269,9 +275,137 @@ void sfzSynthTests(const std::filesystem::path& dir) {
     }
 }
 
+// The user's SFZ instruments: family guessed from the names, files found, the list with them, the take table.
+void libraryTests(const std::filesystem::path& dir) {
+    using rt::audio::guessSfzFamily;
+    const struct {
+        const char* path;
+        int family;
+    } guesses[] = {
+        {"/x/Salamander Grand Piano V3/SalamanderGrandPianoV3.sfz", 0},
+        {"/x/jRhodes3d/jRhodes3d-stereo.sfz", 0},
+        {"/x/Harpsichord/Harpsichord.sfz", 0},                  // not the harp
+        {"/x/VSCO-2-CE/Strings/Violin Section Sustain.sfz", 5},
+        {"/x/VSCO-2-CE/Woodwinds/Bassoon_Sustain.sfz", 8},      // not the bass
+        {"/x/Synth_Bass_01.sfz", 4},
+        {"/x/Double Bass Pizz.sfz", 5},
+        {"/x/AVL_Drumkits/Red Zeppelin Kit.sfz", 14},
+        {"/x/Bass Drum 22in.sfz", 14},
+        {"/x/Grand Organ/B3_Hammond.sfz", 2},
+        {"/x/Brass/French Horn.sfz", 7},
+        {"/x/English Horn.sfz", 8},
+        {"/x/Instruments/Flute/flute-vib.sfz", 9},               // the file name, not "Instruments"
+        {"/x/Nylon Guitar.sfz", 3},
+        {"/x/Warm Pad.sfz", 11},
+        {"/x/Choir/aahs.sfz", 6},
+        {"/x/Marimba.sfz", 1},
+        {"/x/custom/bottom/atom.sfz", -1},                       // words: no "tom", no "bottle"
+        {"/x/Something/else.sfz", -1},
+    };
+    for (const auto& g : guesses) {
+        const int f = guessSfzFamily(g.path);
+        if (f != g.family) std::printf("guess %s: %d, want %d\n", g.path, f, g.family);
+        CHECK(f == g.family);
+    }
+    CHECK(rt::audio::sfzDisplayName("/x/Salamander_Grand-Piano  V3.sfz") == "Salamander Grand Piano V3");
+
+    // Files under a folder, its subfolders too, sorted.
+    const std::filesystem::path lib = dir / "lib";
+    std::filesystem::create_directories(lib / "Pianos" / "Grand");
+    std::ofstream(lib / "b.sfz") << "";
+    std::ofstream(lib / "Pianos" / "Grand" / "a.SFZ") << "";
+    std::ofstream(lib / "notes.txt") << "";
+    const std::vector<std::string> found = rt::audio::findSfzFiles(lib.string());
+    CHECK(found.size() == 2);
+    CHECK(found.size() == 2 && found[0].find("a.SFZ") != std::string::npos && found[1].find("b.sfz") != std::string::npos);
+    CHECK(rt::audio::findSfzFiles(lib.string(), 1).size() == 1);
+    CHECK(rt::audio::findSfzFiles((dir / "nowhere").string()).empty());
+
+    // In the list: at the head of their family, by name; found again, or one of their family.
+    using rt::audio::Sound;
+    std::vector<Sound> bank;
+    for (int p : {0, 1, 24, 25, 40}) {
+        Sound s;
+        s.program = p;
+        s.name = "GM " + std::to_string(p);
+        bank.push_back(s);
+    }
+    Sound zPiano, aPiano, guitar, synth;
+    zPiano.sfz = "/z.sfz", zPiano.name = "Z piano", zPiano.family = 0;
+    aPiano.sfz = "/a.sfz", aPiano.name = "A piano", aPiano.family = 0;
+    guitar.sfz = "/g.sfz", guitar.name = "Guitar", guitar.family = 3;
+    synth.sfz = "/s.sfz", synth.name = "Synth", synth.family = 16;
+    std::vector<Sound> list = bank;
+    rt::audio::insertSfz(list, {zPiano, guitar, synth, aPiano});
+    CHECK(list.size() == 9);
+    std::string order;
+    for (const Sound& s : list) order += s.name + "|";
+    std::printf("list: %s\n", order.c_str());
+    CHECK(order == "A piano|Z piano|GM 0|GM 1|Guitar|GM 24|GM 25|GM 40|Synth|");
+    CHECK(rt::audio::nextCategoryStart(list, 0) == 4);       // the next family starts with its SFZ instrument
+    CHECK(rt::audio::findSound(list, guitar) == 4);
+    Sound gone = guitar;
+    gone.sfz = "/removed.sfz";
+    CHECK(rt::audio::findSound(list, gone) == 4);            // one of its family: the guitars
+    Sound gm40;
+    gm40.program = 40;
+    CHECK(rt::audio::findSound(list, gm40) == 7);
+    CHECK(rt::audio::findSound({}, gm40) == -1);
+
+    // The take table: one number per file, any number of times.
+    const int id = rt::audio::sfzId("/some/file.sfz");
+    CHECK(id >= 0 && rt::audio::sfzId("/some/file.sfz") == id && rt::audio::sfzPath(id) == "/some/file.sfz");
+    CHECK(rt::audio::sfzId("") == -1 && rt::audio::sfzPath(-1).empty() && rt::audio::sfzPath(1 << 20).empty());
+}
+
+// A take played on an SFZ instrument, written as a file by the exporter (off line, at another rate).
+void exportTest(const std::filesystem::path& dir, const std::string& bank) {
+    using namespace rt::audio;
+    Performance take;
+    take.rate = 48000;
+    take.length = 48000;
+    PerfEvent sel;
+    sel.kind = PerfEvent::Select;
+    sel.d1 = 0;
+    sel.sfz = sfzId((dir / "a440.sfz").string());
+    take.setup.push_back(sel);
+    PerfEvent on;
+    on.frame = 0;
+    on.status = 0x90;
+    on.d1 = 69;
+    on.d2 = 100;
+    PerfEvent off = on;
+    off.frame = 36000;
+    off.status = 0x80;
+    off.d2 = 0;
+    take.events = {on, off};
+    ExportOptions o;
+    o.format = ExportOptions::Flac;
+    o.rate = 44100;
+    o.bits = 24;
+    o.path = dir / "sfz-take.flac";
+    std::string error;
+    const bool ok = Exporter::write(take, {bank}, o, nullptr, nullptr, error);
+    if (!ok) std::printf("export: %s\n", error.c_str());
+    CHECK(ok);
+    SF_INFO info{};
+    SNDFILE* f = sf_open(o.path.string().c_str(), SFM_READ, &info);
+    CHECK(f != nullptr);
+    if (!f) return;
+    std::vector<float> all(static_cast<size_t>(info.frames) * static_cast<size_t>(info.channels));
+    sf_readf_float(f, all.data(), info.frames);
+    sf_close(f);
+    std::vector<float> left;
+    for (sf_count_t i = 4000; i < 30000 && i < info.frames; ++i) left.push_back(all[static_cast<size_t>(i * info.channels)]);
+    std::printf("exported: %d Hz, %.2f Hz, peak %.3f\n", info.samplerate, frequency(left, info.samplerate), peak(left));
+    CHECK(info.samplerate == 44100);
+    CHECK(std::fabs(frequency(left, info.samplerate) - 440.0) < 1.0);
+    CHECK(peak(left) > 0.01f);
+}
+
 }  // namespace
 
-int main() {
+int main(int argc, char** argv) {
     const std::filesystem::path dir = std::filesystem::temp_directory_path() / "ritournelle-test-sfz";
     std::filesystem::create_directories(dir);
     // The sample at 48 kHz, played at 44.1 kHz: sfizz converts the rate.
@@ -327,6 +461,9 @@ int main() {
     }
 
     sfzSynthTests(dir);
+    libraryTests(dir);
+    if (argc > 1) exportTest(dir, argv[1]);
+    else std::printf("SKIP export: no bank given\n");
     std::filesystem::remove_all(dir);
     std::printf("%d checks, %d failures\n", checks, failures);
     return failures ? 1 : 0;

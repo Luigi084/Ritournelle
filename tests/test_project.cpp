@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Projects with the whole engine (needs miniaudio's silent "null" output: RITOURNELLE_DUMMY_AUDIO, and the two
 // sound banks): an 80s sound, levels, sound controls, a loop with blocks and a recording, written as JSON,
-// read back by another engine (as after a restart) and found identical.
+// read back by another engine (as after a restart) and found identical. Then SFZ instruments: added, in their
+// family, played, kept in a project and its take, added back on another computer, replaced when gone.
 #include <QCoreApplication>
 #include <QDir>
 #include <QElapsedTimer>
@@ -11,7 +12,9 @@
 #include <QStandardPaths>
 #include <QTemporaryDir>
 #include <QThread>
+#include <cmath>
 #include <cstdio>
+#include <fstream>
 
 #include "audio/Engine.h"
 
@@ -42,6 +45,108 @@ static bool ready(Engine& e) {
     t.start();
     while (e.state() != Engine::State::Ready && t.elapsed() < 10000) wait(20);
     return e.state() == Engine::State::Ready;
+}
+
+// An SFZ instrument named as a piano: one region, a 440 Hz sine sample.
+static QString writeSfz(const QString& folder, const QString& name) {
+    QDir().mkpath(folder);
+    const QString wav = QDir(folder).filePath(QStringLiteral("sine.wav"));
+    {
+        std::ofstream f(QFile::encodeName(wav).toStdString(), std::ios::binary);
+        const int rate = 48000, n = rate;
+        const auto u32 = [&f](uint32_t v) { f.put(char(v)).put(char(v >> 8)).put(char(v >> 16)).put(char(v >> 24)); };
+        const auto u16 = [&f](uint16_t v) { f.put(char(v)).put(char(v >> 8)); };
+        f.write("RIFF", 4);
+        u32(36 + n * 2);
+        f.write("WAVEfmt ", 8);
+        u32(16), u16(1), u16(1), u32(rate), u32(rate * 2), u16(2), u16(16);
+        f.write("data", 4);
+        u32(n * 2);
+        for (int i = 0; i < n; ++i) u16(static_cast<uint16_t>(static_cast<int16_t>(std::lround(16000 * std::sin(2 * 3.14159265358979 * 440 * i / rate)))));
+    }
+    const QString sfz = QDir(folder).filePath(name);
+    std::ofstream(QFile::encodeName(sfz).toStdString()) << "<region> sample=sine.wav pitch_keycenter=69\n";
+    return sfz;
+}
+
+static void waitSfz(Engine& e, int status) {
+    QElapsedTimer t;
+    t.start();
+    while (e.keysSfzStatus() != status && t.elapsed() < 10000) wait(20);
+}
+
+static void sfzTests(const QString& root) {
+    const QString sfz = writeSfz(QDir(root).filePath(QStringLiteral("SFZ/My Grand")), QStringLiteral("My_Grand_Piano.sfz"));
+    QJsonObject project;
+    {
+        Engine e;
+        e.start();
+        CHECK(ready(e));
+        CHECK(e.sfzInstruments().empty());
+        CHECK(e.addSfz({sfz}) == 1);
+        CHECK(e.addSfz({sfz}) == 0);                                   // once only
+        CHECK(e.addSfz({QDir(root).filePath(QStringLiteral("SFZ/My Grand/sine.wav")), QStringLiteral("/nowhere.sfz")}) == 0);
+        CHECK(e.sfzInstruments().size() == 1);
+        if (e.sfzInstruments().size() != 1) return;
+        CHECK(e.sfzInstruments()[0].name == "My Grand Piano" && e.sfzInstruments()[0].family == 0);
+        // At the head of the pianos: the first sound of the list.
+        CHECK(e.sounds()[0].isSfz() && e.sounds()[0].name == "My Grand Piano");
+        e.selectSound(0);
+        waitSfz(e, static_cast<int>(SfzSynth::Status::Ready));
+        CHECK(e.keysSfzStatus() == static_cast<int>(SfzSynth::Status::Ready));
+        e.startTake();
+        e.keyNote(69, 100);
+        wait(300);
+        e.keyNote(69, 0);
+        wait(200);
+        e.stopTake();
+        int selects = 0;
+        for (const PerfEvent& ev : e.lastTake().setup)
+            if (ev.kind == PerfEvent::Select && ev.d1 == 0 && ev.sfz >= 0 && sfzPath(ev.sfz) == QFile::encodeName(sfz).toStdString()) ++selects;
+        CHECK(selects == 1);
+        project = e.projectData();
+        CHECK(project.value(QStringLiteral("sound")).toObject().value(QStringLiteral("sfz")).toString() == sfz);
+        CHECK(project.value(QStringLiteral("take")).toObject().value(QStringLiteral("sfz")).toArray().size() == 1);
+        // Moved to the strings: still the sound played, now in that family.
+        e.setSfzFamily(0, 5);
+        CHECK(e.currentSound() >= 0 && e.sounds()[e.currentSound()].isSfz() && e.sounds()[e.currentSound()].category() == 5);
+        // Removed: one of the strings instead.
+        e.removeSfz(0);
+        CHECK(e.sfzInstruments().empty());
+        CHECK(e.currentSound() >= 0 && !e.sounds()[e.currentSound()].isSfz() && e.sounds()[e.currentSound()].category() == 5);
+    }
+    // Another computer (an empty list): the project's instrument is added back, with its family, and played.
+    {
+        const QByteArray text = QJsonDocument(project).toJson(QJsonDocument::Compact);
+        Engine e;
+        e.start();
+        CHECK(ready(e));
+        CHECK(e.sfzInstruments().empty());
+        QString error;
+        CHECK(e.loadProject(QJsonDocument::fromJson(text).object(), error));
+        CHECK(e.sfzInstruments().size() == 1);
+        CHECK(e.currentSound() >= 0 && e.sounds()[e.currentSound()].isSfz());
+        waitSfz(e, static_cast<int>(SfzSynth::Status::Ready));
+        CHECK(e.keysSfzStatus() == static_cast<int>(SfzSynth::Status::Ready));
+        // The take read back: its sound chosen is the same file.
+        int selects = 0;
+        for (const PerfEvent& ev : e.lastTake().setup)
+            if (ev.kind == PerfEvent::Select && ev.sfz >= 0 && sfzPath(ev.sfz) == QFile::encodeName(sfz).toStdString()) ++selects;
+        CHECK(selects == 1);
+        CHECK(e.projectData() == project);                       // saved again: the same
+        e.removeSfz(0);
+    }
+    // The file gone: a piano of the bank instead.
+    {
+        QFile::remove(sfz);
+        Engine e;
+        e.start();
+        CHECK(ready(e));
+        QString error;
+        CHECK(e.loadProject(project, error));
+        CHECK(e.sfzInstruments().empty());
+        CHECK(e.currentSound() >= 0 && !e.sounds()[e.currentSound()].isSfz() && e.sounds()[e.currentSound()].category() == 0);
+    }
 }
 
 int main(int argc, char** argv) {
@@ -189,6 +294,7 @@ int main(int argc, char** argv) {
         CHECK(e.looper().layers().empty() && e.lastTake().empty());
         CHECK(e.soundControl(Synth::Brightness) == 64);
     }
+    sfzTests(dir.path());
     std::printf("%d checks, %d failures\n", g_checks, g_failures);
     return g_failures == 0 ? 0 : 1;
 }

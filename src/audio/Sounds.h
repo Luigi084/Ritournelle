@@ -44,6 +44,19 @@ const char* categoryName(int category);
 // kits are also at the end of the melodic list: a kit can be played on the keys too.
 void sortSounds(const std::vector<Sound>& all, std::vector<Sound>& melodic, std::vector<Sound>& kits);
 
+// Puts SFZ instruments into a sorted list: each at the head of its family, before the SoundFont sounds of that
+// family, the instruments of a family in the order of their names.
+void insertSfz(std::vector<Sound>& sounds, std::vector<Sound> sfz);
+
+// WANTED in LIST; if it is not there (an instrument removed, another bank), the first sound of its family;
+// else the first sound; -1 for an empty list.
+int findSound(const std::vector<Sound>& list, const Sound& wanted);
+
+// The SFZ files, numbered for the events of a take (PerfEvent::sfz), which hold no text: one number per path
+// for the life of the program. Any thread.
+int sfzId(const std::string& path);         // -1 for ""
+std::string sfzPath(int id);                // "" for an unknown number
+
 // Index of the next sound in the list after `from` (wrapping) whose family differs: the first sound of
 // the next family. -1 for an empty list.
 int nextCategoryStart(const std::vector<Sound>& sounds, int from);

@@ -30,7 +30,8 @@ namespace rt::audio {
 //
 // sfizz does not apply the channel volume (CC 7) and pan (CC 10) unless the instrument asks for it: they are
 // applied here, on the channel's output, as FluidSynth does for General MIDI (volume squared; pan as a balance,
-// the centre leaving both sides as they are). Other controllers go to sfizz.
+// the centre leaving both sides as they are), with +3 dB to sit level with FluidSynth (SfzSynth.cpp, kLevel).
+// Other controllers go to sfizz.
 class SfzSynth {
 public:
     enum class Status { None, Loading, Ready, Failed };

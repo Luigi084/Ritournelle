@@ -14,6 +14,7 @@
 #include <cstring>
 
 #include "audio/AudioOutput.h"
+#include "audio/SfzLibrary.h"
 #include "audio/Synth.h"
 
 namespace rt::audio {
@@ -53,6 +54,16 @@ Engine::Engine(QObject* parent) : QObject(parent) {
     m_retry.setInterval(kRetryMs);
     connect(&m_retry, &QTimer::timeout, this, &Engine::openOutput);
     m_tap.recorder = &m_recorder;
+    loadSfzList();
+    m_sfzWatch.setInterval(100);
+    connect(&m_sfzWatch, &QTimer::timeout, this, [this] {
+        const int s = keysSfzStatus();
+        if (s != m_sfzStatus) {
+            m_sfzStatus = s;
+            emit keysSfzStatusChanged(s);
+        }
+        if (s != static_cast<int>(SfzSynth::Status::Loading)) m_sfzWatch.stop();
+    });
     m_takeDrain.setInterval(100);
     connect(&m_takeDrain, &QTimer::timeout, this, [this] { m_recorder.drain(); });
     m_loopPoll.setInterval(10);
@@ -281,14 +292,17 @@ bool Engine::loadBank(unsigned rate) {
         wanted.bank = st.value(QStringLiteral("bank"), 0).toInt();
         wanted.program = st.value(QStringLiteral("program"), 0).toInt();
         wanted.sfont = st.value(QStringLiteral("sfont"), 0).toInt();
+        wanted.sfz = QFile::encodeName(st.value(QStringLiteral("sfz")).toString()).toStdString();
+        wanted.family = st.value(QStringLiteral("family"), -1).toInt();
     }
+    synth->setSfzInstruments(m_sfzList);
     if (m_kit >= 0 && m_synth && m_kit < static_cast<int>(m_synth->drumKits().size())) wantedKit = m_synth->drumKits()[m_kit];
     else {
         wantedKit.bank = st.value(QStringLiteral("kitBank"), 128).toInt();
         wantedKit.program = st.value(QStringLiteral("kitProgram"), 0).toInt();
     }
     m_synth = std::move(synth);
-    m_sound = find(m_synth->sounds(), wanted);
+    m_sound = findSound(m_synth->sounds(), wanted);
     m_kit = find(m_synth->drumKits(), wantedKit);
     emit soundsLoaded();
     emit soundChanged(m_sound);
@@ -387,7 +401,16 @@ void Engine::doSelect(int channel, const Sound& snd) {
     e.bank = snd.bank;
     e.sfont = snd.sfont;
     e.program = snd.program;
+    e.sfz = sfzId(snd.sfz);
     logTake(e);
+    if (channel == kKeys && snd.isSfz()) {
+        m_sfzStatus = -1;
+        m_sfzWatch.start();
+    } else if (channel == kKeys && m_sfzStatus != 0) {
+        m_sfzStatus = 0;
+        m_sfzWatch.stop();
+        emit keysSfzStatusChanged(0);
+    }
 }
 
 void Engine::doGain(float gain) {
@@ -641,11 +664,107 @@ void Engine::save() const {
         s.setValue(QStringLiteral("bank"), m_synth->sounds()[m_sound].bank);
         s.setValue(QStringLiteral("program"), m_synth->sounds()[m_sound].program);
         s.setValue(QStringLiteral("sfont"), m_synth->sounds()[m_sound].sfont);
+        const Sound& snd = m_synth->sounds()[m_sound];
+        s.setValue(QStringLiteral("sfz"), QFile::decodeName(snd.sfz.c_str()));
+        s.setValue(QStringLiteral("family"), snd.family);
     }
     if (m_synth && m_kit >= 0) {
         s.setValue(QStringLiteral("kitBank"), m_synth->drumKits()[m_kit].bank);
         s.setValue(QStringLiteral("kitProgram"), m_synth->drumKits()[m_kit].program);
     }
+}
+
+// ------------------------------------------------------------------------------------------------ SFZ
+
+void Engine::loadSfzList() {
+    QSettings st;
+    const int n = st.beginReadArray(QStringLiteral("sfz"));
+    m_sfzList.clear();
+    for (int i = 0; i < n; ++i) {
+        st.setArrayIndex(i);
+        Sound s;
+        s.sfz = QFile::encodeName(st.value(QStringLiteral("file")).toString()).toStdString();
+        s.name = st.value(QStringLiteral("name")).toString().toStdString();
+        s.family = std::clamp(st.value(QStringLiteral("family"), 0).toInt(), 0, Sound::kSynth80Category);
+        if (!s.sfz.empty()) m_sfzList.push_back(s);
+    }
+    st.endArray();
+}
+
+void Engine::saveSfzList() const {
+    QSettings st;
+    st.remove(QStringLiteral("sfz"));
+    st.beginWriteArray(QStringLiteral("sfz"), static_cast<int>(m_sfzList.size()));
+    for (int i = 0; i < static_cast<int>(m_sfzList.size()); ++i) {
+        st.setArrayIndex(i);
+        const Sound& s = m_sfzList[static_cast<size_t>(i)];
+        st.setValue(QStringLiteral("file"), QFile::decodeName(s.sfz.c_str()));
+        st.setValue(QStringLiteral("name"), QString::fromStdString(s.name));
+        st.setValue(QStringLiteral("family"), s.family);
+    }
+    st.endArray();
+}
+
+int Engine::addSfz(const QStringList& files) {
+    int added = 0;
+    for (const QString& f : files) {
+        const QFileInfo info(f);
+        if (!info.isFile() || info.suffix().compare(QStringLiteral("sfz"), Qt::CaseInsensitive) != 0) continue;
+        Sound s;
+        s.sfz = QFile::encodeName(info.absoluteFilePath()).toStdString();
+        if (std::any_of(m_sfzList.begin(), m_sfzList.end(), [&s](const Sound& o) { return o.sfz == s.sfz; })) continue;
+        const std::string utf8 = info.absoluteFilePath().toStdString();
+        s.name = sfzDisplayName(utf8);
+        const int f2 = guessSfzFamily(utf8);
+        s.family = f2 >= 0 ? f2 : 0;
+        m_sfzList.push_back(s);
+        ++added;
+    }
+    if (added) sfzListChanged();
+    return added;
+}
+
+void Engine::removeSfz(int index) {
+    if (index < 0 || index >= static_cast<int>(m_sfzList.size())) return;
+    m_sfzList.erase(m_sfzList.begin() + index);
+    sfzListChanged();
+}
+
+void Engine::setSfzFamily(int index, int family) {
+    if (index < 0 || index >= static_cast<int>(m_sfzList.size())) return;
+    family = std::clamp(family, 0, Sound::kSynth80Category);
+    if (m_sfzList[static_cast<size_t>(index)].family == family) return;
+    m_sfzList[static_cast<size_t>(index)].family = family;
+    sfzListChanged();
+}
+
+void Engine::sfzListChanged() {
+    saveSfzList();
+    if (m_synth) {
+        const auto& list = m_synth->sounds();
+        Sound current;
+        const bool had = m_sound >= 0 && m_sound < static_cast<int>(list.size());
+        if (had) current = list[static_cast<size_t>(m_sound)];
+        // The current sound moved with its family: it is found again in the new list.
+        for (const Sound& s : m_sfzList)
+            if (had && s.sfz == current.sfz && current.isSfz()) current.family = s.family;
+        m_synth->setSfzInstruments(m_sfzList);
+        const auto& now = m_synth->sounds();
+        m_sound = findSound(now, current);
+        if (had && m_sound >= 0 && !(now[static_cast<size_t>(m_sound)] == current)) doSelect(kKeys, now[static_cast<size_t>(m_sound)]);
+        save();
+        emit soundsLoaded();
+        emit soundChanged(m_sound);
+    }
+    emit sfzChanged();
+}
+
+int Engine::keysSfzStatus() const {
+    return m_synth ? static_cast<int>(m_synth->sfz().status(kKeys)) : 0;
+}
+
+QString Engine::keysSfzError() const {
+    return m_synth ? QString::fromStdString(m_synth->sfz().error(kKeys)) : QString();
 }
 
 void Engine::selectSound(int index) {

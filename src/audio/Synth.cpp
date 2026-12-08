@@ -156,12 +156,20 @@ bool Synth::load(const std::vector<std::string>& paths, std::string& error) {
             all.push_back(s);
         }
     }
-    sortSounds(all, m_sounds, m_kits);
-    if (m_sounds.empty() && m_kits.empty()) {
+    sortSounds(all, m_bankSounds, m_kits);
+    m_sounds = m_bankSounds;
+    insertSfz(m_sounds, m_sfzList);
+    if (m_bankSounds.empty() && m_kits.empty()) {
         error = "No sound in " + paths.front();
         return false;
     }
     return true;
+}
+
+void Synth::setSfzInstruments(const std::vector<Sound>& sfz) {
+    m_sfzList = sfz;
+    m_sounds = m_bankSounds;
+    insertSfz(m_sounds, m_sfzList);
 }
 
 void Synth::select(int channel, const Sound& s) {
