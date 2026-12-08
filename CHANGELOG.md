@@ -3,6 +3,17 @@
 Each section `## <label> — <date>` becomes the text of the GitHub release and of the "Update available"
 window. / Chaque section devient le texte de la version sur GitHub et de la fenêtre « Mise à jour disponible ».
 
+## beta 0.6 — 2026-12-08
+
+- Arturia MiniLab 37 too, from Arturia's own FL Studio and Logic Pro scripts for it (no unit tested yet): found by
+  its "MiniLab 37 DAW" and "MiniLab 37 MIDI" ports (controls on the first, keys on the second), drawn with its 37
+  keys and its pads in two rows of four; its Transport pads (Record, Play, Stop, Loop, Metro, Tap) work the loop;
+  a status message when it is not in DAW mode (Shift + the Prog pad). Added to the vendored labsupport (noted in
+  its UPSTREAM.txt, test vectors). / MiniLab 37 aussi, d'après les scripts d'Arturia.
+- A control that also comes on a keyboard's keys port is taken once only, from its controls port.
+- The KeyLab Essential 88 mk3: the same controls as the 49 and 61 (one Arturia script for the three), drawn with its
+  88 keys.
+
 ## beta 0.5 — 2026-12-08
 
 - Arturia KeyLab 49/61/88 mk3 too: found by itself, its controls on its "DAW" port and its keys on its "MIDI" port

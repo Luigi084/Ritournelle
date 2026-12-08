@@ -167,6 +167,52 @@ static int other_mode(int status, int d1, int d2)
     return 0;
 }
 
+/* MiniLab 37 (added by Ritournelle, from Arturia's own FL Studio and Logic Pro
+ * scripts for it and Arturia's support pages): the MiniLab 3's messages, but on
+ * two ports, "MIDI" for the keys and "DAW" for the controls, display and lights,
+ * and eight pads in two rows of four. As on the KeyLab Essential mk3, the top
+ * row (pads 1-4) has the higher notes: 40-43, the bottom row 36-39 (bank B:
+ * 48-51 and 44-47); the lights keep the MiniLab 3's order by position (0x34-
+ * 0x3B, 0x44-0x4B). Its "Transport" pad bank sends CC 102-109 (metronome,
+ * rewind, forward, loop, stop, play, record, tap). The DAW program is chosen with
+ * Shift + the Prog pad. */
+static const cs_control controls37[] = {
+    {0x90, 9, 40, 4, CS_EV_PAD, 0, 0},
+    {0x90, 9, 36, 4, CS_EV_PAD, 4, 0},
+    {0x90, 9, 48, 4, CS_EV_PAD, 8, 0},
+    {0x90, 9, 44, 4, CS_EV_PAD, 12, 0},
+    {0xB0, 0, 28, 1, CS_EV_ENCODER, 0, 0},
+    {0xB0, 0, 118, 1, CS_EV_CLICK, 0, 0},
+    {0xB0, 0, 86, 2, CS_EV_KNOB, 0, 0},
+    {0xB0, 0, 89, 2, CS_EV_KNOB, 2, 0},
+    {0xB0, 0, 110, 2, CS_EV_KNOB, 4, 0},
+    {0xB0, 0, 116, 2, CS_EV_KNOB, 6, 0},
+    {0xB0, 0, 14, 2, CS_EV_FADER, 0, 0},
+    {0xB0, 0, 30, 2, CS_EV_FADER, 2, 0},
+    {0xB0, 0, 27, 1, CS_EV_SWALLOWED, 0, 0},   /* Shift */
+    {0xB0, 0, 29, 1, CS_EV_SWALLOWED, 0, 0},   /* Shift + main encoder */
+    {0xB0, 0, 119, 1, CS_EV_SWALLOWED, 0, 0},  /* Shift + main encoder click */
+    {0xB0, 0, 102, 1, CS_EV_SWALLOWED, 0, 0},  /* metronome: no cs_button, left to the application */
+    {0xB0, 0, 103, 1, CS_EV_BUTTON, CS_BTN_REWIND, 0},
+    {0xB0, 0, 104, 1, CS_EV_BUTTON, CS_BTN_FORWARD, 0},
+    {0xB0, 0, 105, 1, CS_EV_BUTTON, CS_BTN_LOOP, 0},
+    {0xB0, 0, 106, 1, CS_EV_BUTTON, CS_BTN_STOP, 0},
+    {0xB0, 0, 107, 1, CS_EV_BUTTON, CS_BTN_PLAY, 0},
+    {0xB0, 0, 108, 1, CS_EV_BUTTON, CS_BTN_RECORD, 0},
+    {0xB0, 0, 109, 1, CS_EV_BUTTON, CS_BTN_TAP, 0},
+};
+
+const cs_protocol cs_proto_minilab37 = {
+    controls37, sizeof controls37 / sizeof controls37[0], CS_ENC_OFFSET_BURST,
+    /* MIDI, DAW; ALSA with no jack names: "Minilab37 MIDI 1" and 2 (assumed, as on the MiniLab 3). */
+    {"midi|midi1", "daw|midi2", NULL, NULL},
+    {CS_ROLE_KEYS, CS_ROLE_CONTROLS | CS_ROLE_DISPLAY, 0, 0},
+    connect, disconnect, text, value, pad_light,
+    0, 0,
+    "Press Shift + the Prog pad until the display says DAW.",
+    other_mode, button_light,
+};
+
 const cs_protocol cs_proto_minilab3 = {
     controls, sizeof controls / sizeof controls[0], CS_ENC_OFFSET_BURST,
     /* MIDI, DIN THRU, MCU/HUI, ALV: the controls and the display on the first.

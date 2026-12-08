@@ -130,6 +130,7 @@ private:
     QAction* m_controllerMiniLab = nullptr;
     QAction* m_controllerKeyLab = nullptr;
     QAction* m_controllerKeyLabMk3 = nullptr;
+    QAction* m_controllerMiniLab37 = nullptr;
     QAction* m_systemLanguage = nullptr;
     QActionGroup* m_languages = nullptr;
     QAction* m_checkUpdates = nullptr;

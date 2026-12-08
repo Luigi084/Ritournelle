@@ -10,7 +10,8 @@
 
 // The keyboard drawn on screen, following the device live: knobs, faders, pads (with their lights),
 // display, main encoder, touch strips or wheels, sustain pedal and keys. The MiniLab 3 (25 keys, 8 knobs,
-// 4 faders) or a KeyLab (49, 61 or 88 keys, 9 knobs, 9 faders, 8 or 12 pads). Display only (no mouse input).
+// 4 faders, a row of 8 pads), the MiniLab 37 (37 keys, its pads in two rows of 4) or a KeyLab (49, 61 or 88
+// keys, 9 knobs, 9 faders, 8 or 12 pads). Display only (no mouse input).
 class SurfaceView : public QWidget {
     Q_OBJECT
 public:
@@ -71,6 +72,7 @@ private:
     bool m_keyLab = false;
     int m_keys = 25;
     int m_padsShown = 8;   // 8 of a bank, or the 12 of the KeyLab mk3 at once
+    bool m_padGrid = false; // the MiniLab 37's pads: two rows of four
     QString m_name = QStringLiteral("MiniLab 3");
     int m_bank = 0;                                  // 0: pads 1-8 shown, 1: pads 9-16
     int m_encoderAngle = 0;

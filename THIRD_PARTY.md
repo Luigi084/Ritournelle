@@ -6,7 +6,7 @@ It uses the following software, each under its own licence.
 | Software | Version | Licence | Where | Use |
 |---|---|---|---|---|
 | [Qt](https://www.qt.io) | 6 (system packages on Linux, vcpkg on Windows and macOS) | LGPL-3.0 | linked dynamically | user interface, network (updates) |
-| [labsupport](https://github.com/probonopd/labsupport) by Simon Peter | commit `5415573` (2026-12-01) | BSD-2-Clause | `third_party/labsupport/` (one fix: the KeyLab mk3 pad lights, see its UPSTREAM.txt) | MiniLab 3 and KeyLab protocols: ports, controls, display, lights |
+| [labsupport](https://github.com/probonopd/labsupport) by Simon Peter | commit `5415573` (2026-12-01) | BSD-2-Clause | `third_party/labsupport/` (KeyLab mk3 pad lights fixed and MiniLab 37 added, see its UPSTREAM.txt) | MiniLab 3 and KeyLab protocols: ports, controls, display, lights |
 | [RtMidi](https://github.com/thestk/rtmidi) by Gary P. Scavone | 6.0.0 | MIT-like (see `third_party/rtmidi/LICENSE`) | `third_party/rtmidi/` (unchanged) | MIDI ports (ALSA, CoreMIDI, Windows MM) |
 | [miniaudio](https://github.com/mackron/miniaudio) by David Reid | 0.11.26 | public domain or MIT-0 (see `third_party/miniaudio/LICENSE`) | `third_party/miniaudio/` (unchanged) | sound output (WASAPI, DirectSound, Core Audio, PulseAudio, ALSA) |
 | [FluidSynth](https://www.fluidsynth.org) | 2.6.3 (vcpkg, Windows and macOS); the distribution's on Linux | LGPL-2.1-or-later | linked dynamically | synthesizer (SoundFont 2 banks) |

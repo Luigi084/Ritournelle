@@ -1,4 +1,7 @@
-# Tester Ritournelle avec un KeyLab Essential mk3 ou un KeyLab mk3
+# Tester Ritournelle avec un KeyLab Essential mk3, un KeyLab mk3 ou une MiniLab 37
+
+Pour une MiniLab 37 : mettez-la en mode DAW (Shift + le pad Prog) avant de commencer ; à l'étape 10, utilisez la
+banque de pads « Transport ».
 
 Ce test sert à vérifier ce que le clavier envoie vraiment, commande par commande, pour que Ritournelle le prenne en
 charge précisément. Il dure environ 15 minutes. Il suffit de suivre les étapes dans l'ordre et d'envoyer le

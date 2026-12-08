@@ -838,16 +838,24 @@
         <translation>Encoder principal: gire para mudar o som, pressione para a próxima família. %1 Knobs 1 e 2: volume e pan das teclas, 3 a 8: o som. Faders 1 a 4: volume, reverb, chorus, bateria; 5 a 9: volume das camadas 1 a 5 do loop. Record, Play, Stop: o loop; Undo: sua última camada; Metronome: liga ou desliga; Tap: andamento; Save: o projeto.</translation>
     </message>
     <message>
+        <source>Main encoder: turn to change the sound, press for the next family. Pads of bank A: drums; bank B: one pad per loop layer, press to record, mute or hear, hold to remove. Faders: volume, reverb, chorus, drums. Knobs 1 and 2: volume and pan of the keys, 3 to 8: the sound. Transport pads: Record and Play/Stop for the loop, Loop undoes its last layer, Metro: the metronome, Tap: tempo.</source>
+        <translation>Encoder principal: gire para mudar o som, pressione para a próxima família. Pads do banco A: bateria; banco B: um pad por camada do loop, pressione para gravar, silenciar ou ouvir, segure para remover. Faders: volume, reverb, chorus, bateria. Knobs 1 e 2: volume e pan das teclas, 3 a 8: o som. Pads de transporte: Record e Play/Stop para o loop, Loop desfaz sua última camada, Metro: o metrônomo, Tap: andamento.</translation>
+    </message>
+    <message>
         <source>Main encoder: turn to change the sound, press for the next family. Pads of bank A: drums. Faders: volume, reverb, chorus, drums. Knobs 1 and 2: volume and pan of the keys. Loop: Shift + Pad 7 records, Shift + Pad 6 plays or stops, Shift + Pad 4 undoes; pads of bank B (Shift + Pad 2): one pad per layer, press to record, mute or hear, hold to remove. Notes repeating by themselves? The MiniLab's arpeggiator is on: Shift + Pad 1 turns it off.</source>
         <translation>Encoder principal: gire para trocar de som, pressione para a próxima família. Pads do banco A: bateria. Faders: volume, reverberação, chorus, bateria. Knobs 1 e 2: volume e pan do teclado. Loop: Shift + Pad 7 grava, Shift + Pad 6 toca ou para, Shift + Pad 4 desfaz; pads do banco B (Shift + Pad 2): um pad por camada, pressione para gravar, silenciar ou ouvir, segure para apagar. Notas se repetindo sozinhas? O arpejador do MiniLab está ligado: Shift + Pad 1 o desliga.</translation>
     </message>
     <message>
-        <source>Looking for your keyboard (MiniLab 3, KeyLab Essential mk3 or KeyLab mk3)... Plug it in with its USB cable.</source>
-        <translation>Procurando seu teclado (MiniLab 3, KeyLab Essential mk3 ou KeyLab mk3)... Conecte-o com o cabo USB.</translation>
+        <source>Looking for your keyboard (MiniLab 3, MiniLab 37, KeyLab Essential mk3 or KeyLab mk3)... Plug it in with its USB cable.</source>
+        <translation>Procurando seu teclado (MiniLab 3, MiniLab 37, KeyLab Essential mk3 ou KeyLab mk3)... Conecte-o com o cabo USB.</translation>
     </message>
     <message>
         <source>Your %1 is not in DAW mode: press Shift + Pad 3 until its display shows DAW.</source>
         <translation>O seu %1 não está no modo DAW: pressione Shift + Pad 3 até a tela mostrar DAW.</translation>
+    </message>
+    <message>
+        <source>Your %1 is not in DAW mode: press Shift + the Prog pad until its display shows DAW.</source>
+        <translation>Seu %1 não está no modo DAW: pressione Shift + o pad Prog até o display mostrar DAW.</translation>
     </message>
     <message>
         <source>Your %1 is not in its DAW program: choose DAW with its Prog button, or click Reconnect.</source>
@@ -922,8 +930,8 @@
         <translation>&lt;p&gt;Por %1. Página de download: %2&lt;/p&gt;</translation>
     </message>
     <message>
-        <source>&lt;p&gt;Free software for the Arturia MiniLab 3, KeyLab Essential mk3 and KeyLab mk3: sounds, looper and recording.&lt;/p&gt;&lt;p&gt;Licence: GNU GPL version 3 or later. Source code and downloads: %1&lt;/p&gt;&lt;p&gt;Uses Qt (LGPL), FluidSynth (LGPL), labsupport by Simon Peter (BSD-2-Clause), RtMidi by Gary P. Scavone (MIT-like licence), miniaudio by David Reid (public domain), and the GeneralUser GS sounds by S. Christian Collins. MiniLab and KeyLab are trademarks of Arturia; Ritournelle is not affiliated with Arturia.&lt;/p&gt;</source>
-        <translation>&lt;p&gt;Software livre para Arturia MiniLab 3, KeyLab Essential mk3 e KeyLab mk3: sons, looper e gravação.&lt;/p&gt;&lt;p&gt;Licença: GNU GPL versão 3 ou posterior. Código-fonte e downloads: %1&lt;/p&gt;&lt;p&gt;Usa Qt (LGPL), FluidSynth (LGPL), labsupport de Simon Peter (BSD-2-Clause), RtMidi de Gary P. Scavone (licença do tipo MIT), miniaudio de David Reid (domínio público) e os sons GeneralUser GS de S. Christian Collins. MiniLab e KeyLab são marcas da Arturia; o Ritournelle não é afiliado à Arturia.&lt;/p&gt;</translation>
+        <source>&lt;p&gt;Free software for the Arturia MiniLab 3, MiniLab 37, KeyLab Essential mk3 and KeyLab mk3: sounds, looper and recording.&lt;/p&gt;&lt;p&gt;Licence: GNU GPL version 3 or later. Source code and downloads: %1&lt;/p&gt;&lt;p&gt;Uses Qt (LGPL), FluidSynth (LGPL), labsupport by Simon Peter (BSD-2-Clause), RtMidi by Gary P. Scavone (MIT-like licence), miniaudio by David Reid (public domain), and the GeneralUser GS sounds by S. Christian Collins. MiniLab and KeyLab are trademarks of Arturia; Ritournelle is not affiliated with Arturia.&lt;/p&gt;</source>
+        <translation>&lt;p&gt;Software livre para Arturia MiniLab 3, MiniLab 37, KeyLab Essential mk3 e KeyLab mk3: sons, looper e gravação.&lt;/p&gt;&lt;p&gt;Licença: GNU GPL versão 3 ou posterior. Código-fonte e downloads: %1&lt;/p&gt;&lt;p&gt;Usa Qt (LGPL), FluidSynth (LGPL), labsupport de Simon Peter (BSD-2-Clause), RtMidi de Gary P. Scavone (licença do tipo MIT), miniaudio de David Reid (domínio público) e os sons GeneralUser GS de S. Christian Collins. MiniLab e KeyLab são marcas da Arturia; o Ritournelle não é afiliado à Arturia.&lt;/p&gt;</translation>
     </message>
     <message>
         <source>Close</source>

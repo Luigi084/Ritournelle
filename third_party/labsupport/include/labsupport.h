@@ -34,7 +34,8 @@ typedef enum {
     CS_FAMILY_KEYLAB_ESSENTIAL,    /* KeyLab Essential 49/61/88, 2017 */
     CS_FAMILY_KEYLAB_MK2,          /* KeyLab 49/61/88 mkII, 2019 */
     CS_FAMILY_KEYLAB_ESSENTIAL_MK3, /* KeyLab Essential 49/61/88 mk3, 2023 */
-    CS_FAMILY_KEYLAB_MK3           /* KeyLab 49/61/88 mk3, 2024 */
+    CS_FAMILY_KEYLAB_MK3,          /* KeyLab 49/61/88 mk3, 2024 */
+    CS_FAMILY_MINILAB37            /* MiniLab 37, 2026 (added by Ritournelle) */
 } cs_family;
 
 /* What a port of a device carries for the application (bit flags). */

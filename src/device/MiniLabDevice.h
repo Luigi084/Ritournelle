@@ -110,6 +110,8 @@ private:
     void send(const uint8_t* data, size_t len, const QString& meaning);
     void setWrongMode(bool on);
     static void onMidi(double stamp, std::vector<unsigned char>* message, void* user);
+    static void onKeysMidi(double stamp, std::vector<unsigned char>* message, void* user);
+    void handleKeys(const QByteArray& msg);
     bool keyLabCommand(int status, int d1, int d2, const QByteArray& msg);   // a KeyLab button labsupport leaves out
     void relightPads();                                                      // every pad light sent again
     void openExtraPorts();

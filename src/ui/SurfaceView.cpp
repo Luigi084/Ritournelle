@@ -58,18 +58,22 @@ void SurfaceView::updateDescription() {
 
 void SurfaceView::setKeyboard(int family, int keys, int pads) {
     const bool keyLab = family == CS_FAMILY_KEYLAB_ESSENTIAL_MK3 || family == CS_FAMILY_KEYLAB_MK3;
-    if (!keyLab) keys = 25;
+    const bool minilab37 = family == CS_FAMILY_MINILAB37;
+    if (minilab37) keys = 37;
+    else if (!keyLab) keys = 25;
     else if (keys != 49 && keys != 61 && keys != 88) keys = 49;
     const int shown = keyLab && pads == 12 ? 12 : 8;
-    if (keyLab == m_keyLab && keys == m_keys && shown == m_padsShown) return;
+    if (keyLab == m_keyLab && keys == m_keys && shown == m_padsShown && minilab37 == m_padGrid) return;
     m_keyLab = keyLab;
     m_keys = keys;
     m_padsShown = shown;
-    m_name = !keyLab ? QStringLiteral("MiniLab 3")
+    m_padGrid = minilab37;
+    m_name = minilab37 ? QStringLiteral("MiniLab 37")
+             : !keyLab ? QStringLiteral("MiniLab 3")
              : family == CS_FAMILY_KEYLAB_MK3 ? QStringLiteral("KeyLab %1 mk3").arg(keys)
                                                : QStringLiteral("KeyLab Essential %1 mk3").arg(keys);
-    // The keys drawn at first: C3 to C5 (25), C2 up (49, 61), A0 to C8 (88)
-    m_keyboardBase = keys == 25 ? 48 : keys == 88 ? 21 : 36;
+    // The keys drawn at first: C3 to C5 (25), C3 to C6 (37), C2 up (49, 61), A0 to C8 (88)
+    m_keyboardBase = keys == 25 || keys == 37 ? 48 : keys == 88 ? 21 : 36;
     m_knob.fill(0);
     m_fader.fill(0);
     updateDescription();
@@ -404,8 +408,14 @@ void SurfaceView::drawMiniLabTop(QPainter& p, const QFont& small, const QFont& l
     // Pads: the bank played last (A: 1-8, B: 9-16), in a row
     p.setFont(small);
     p.setPen(kDim);
-    p.drawText(QRectF(405, 192, 408, 16), Qt::AlignLeft | Qt::AlignVCenter, m_bank == 0 ? tr("Pads - bank A (1-8)") : tr("Pads - bank B (9-16)"));
-    for (int k = 0; k < 8; ++k) drawPad(p, QRectF(405 + k * 52, 212, 44, 44), m_bank * 8 + k);
+    if (m_padGrid) {   // MiniLab 37: two rows of four, beside the bank's name
+        p.drawText(QRectF(405, 192, 140, 36), Qt::AlignLeft | Qt::AlignTop | Qt::TextWordWrap,
+                   m_bank == 0 ? tr("Pads - bank A (1-8)") : tr("Pads - bank B (9-16)"));
+        for (int k = 0; k < 8; ++k) drawPad(p, QRectF(560 + (k % 4) * 52, 190 + (k / 4) * 48, 44, 42), m_bank * 8 + k);
+    } else {
+        p.drawText(QRectF(405, 192, 408, 16), Qt::AlignLeft | Qt::AlignVCenter, m_bank == 0 ? tr("Pads - bank A (1-8)") : tr("Pads - bank B (9-16)"));
+        for (int k = 0; k < 8; ++k) drawPad(p, QRectF(405 + k * 52, 212, 44, 44), m_bank * 8 + k);
+    }
     // Faders
     for (int i = 0; i < 4; ++i) drawFader(p, 852 + i * 34, 45, 190, m_fader[i], i + 1, small);
 }

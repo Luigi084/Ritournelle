@@ -156,7 +156,7 @@ void MiniLabDevice::open(const DevicePorts& ports) {
             keys->openPort(static_cast<unsigned>(ports.keysInput), std::string(kClientName) + " keys");
             if (keys->isPortOpen()) {
                 keys->ignoreTypes(false, true, true);
-                keys->setCallback(&MiniLabDevice::onMidi, this);
+                keys->setCallback(&MiniLabDevice::onKeysMidi, this);
             } else {
                 keys.reset();
             }
@@ -350,6 +350,34 @@ void MiniLabDevice::onMidi(double, std::vector<unsigned char>* message, void* us
     QMetaObject::invokeMethod(self, [self, bytes] { self->handle(bytes); }, Qt::QueuedConnection);
 }
 
+void MiniLabDevice::onKeysMidi(double, std::vector<unsigned char>* message, void* user) {
+    if (!message || message->empty()) return;
+    auto* self = static_cast<MiniLabDevice*>(user);
+    const QByteArray bytes(reinterpret_cast<const char*>(message->data()), static_cast<int>(message->size()));
+    QMetaObject::invokeMethod(self, [self, bytes] { self->handleKeys(bytes); }, Qt::QueuedConnection);
+}
+
+void MiniLabDevice::handleKeys(const QByteArray& msg) {
+    // The keys' own port (KeyLab mk3, MiniLab 37): its notes, wheels, pressure and pedals are played. A
+    // control that also comes on it (a pad or a knob, as some programs send them on both ports) is taken
+    // from the controls port only, never twice.
+    if (!m_in || msg.isEmpty() || !m_model) return;
+    const auto* b = reinterpret_cast<const uint8_t*>(msg.constData());
+    if (b[0] >= 0x80 && b[0] < 0xF0 && msg.size() >= 2) {
+        const int status = b[0];
+        const int d1 = b[1];
+        const int d2 = msg.size() > 2 ? b[2] : 0;
+        cs_decoder probe = m_decoder;
+        const int kind = status >= 0xE0 ? CS_EV_NONE : cs_decode(&probe, status, d1, d2, m_clock.elapsed()).kind;
+        const bool keyboard = (status & 0xF0) != 0xB0 || d1 == 1 || d1 == 2 || d1 == 4 || d1 == 7 || d1 == 11 || d1 == 64 || d1 == 66 || d1 == 67;
+        if (kind != CS_EV_NONE || !keyboard) {
+            emit midiLogged(true, msg, QStringLiteral("On the keys' port, left to the controls' port"));
+            return;
+        }
+    }
+    handle(msg);
+}
+
 void MiniLabDevice::setWrongMode(bool on) {
     if (on == m_wrongMode) return;
     m_wrongMode = on;
@@ -373,7 +401,8 @@ void MiniLabDevice::handle(const QByteArray& msg) {
             return;
         }
         // The state messages are the MiniLab 3's (measured on it); other devices are not read with them.
-        const DeviceState st = family() == CS_FAMILY_MINILAB3 ? parseDeviceState(b, static_cast<size_t>(msg.size())) : DeviceState{};
+        const DeviceState st = family() == CS_FAMILY_MINILAB3 || family() == CS_FAMILY_MINILAB37 ? parseDeviceState(b, static_cast<size_t>(msg.size()))
+                                                                                                  : DeviceState{};
         if (st.kind == DeviceState::PadBank) {
             emit midiLogged(true, msg, QStringLiteral("Pad bank %1").arg(st.value == 0 ? QStringLiteral("A") : QStringLiteral("B")));
             if (m_padBank != st.value) {
@@ -407,6 +436,12 @@ bool MiniLabDevice::keyLabCommand(int status, int d1, int d2, const QByteArray& 
     // The KeyLab buttons labsupport leaves out, in their DAW program on channel 1. The numbers are those of
     // Arturia's own FL Studio scripts for each keyboard; the two families differ from Save on.
     const int fam = family();
+    if (fam == CS_FAMILY_MINILAB37 && status == 0xB0 && d1 == 102) {   // its Transport pad bank's metronome pad
+        m_lastActivity.restart();
+        emit midiLogged(true, msg, QStringLiteral("Metronome pad %1").arg(d2 ? QStringLiteral("down") : QStringLiteral("up")));
+        emit commandButton(Metronome, d2 >= 64);
+        return true;
+    }
     if ((fam != CS_FAMILY_KEYLAB_ESSENTIAL_MK3 && fam != CS_FAMILY_KEYLAB_MK3) || status != 0xB0) return false;
     const bool essential = fam == CS_FAMILY_KEYLAB_ESSENTIAL_MK3;
     // The KeyLab mk3 tells when a knob or fader is touched (knobs 1-8: CC 8-15; faders 1-8: CC 28-31 and 33-36;
@@ -474,7 +509,7 @@ void MiniLabDevice::handleChannel(const QByteArray& msg) {
         // The MiniLab 3 tells its bank by SysEx; the KeyLab Essential mk3 by the pad played (1-8: A, 9-16: B).
         // Its lights of the bank not shown are ignored by the device: sent again when it shows. (The KeyLab mk3
         // shows its 12 DAW pads at once.)
-        if (e.value && family() == CS_FAMILY_KEYLAB_ESSENTIAL_MK3 && m_padBank != e.index / 8) {
+        if (e.value && (family() == CS_FAMILY_KEYLAB_ESSENTIAL_MK3 || family() == CS_FAMILY_MINILAB37) && m_padBank != e.index / 8) {
             m_padBank = e.index / 8;
             relightPads();
             emit padBankChanged(m_padBank);

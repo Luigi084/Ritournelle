@@ -147,17 +147,34 @@ static void keyLab() {
     CHECK_EQ(modelsPresent(three).size(), size_t(3));
 
     // The keys of each model, from its name.
-    int sizes[5] = {0, 0, 0, 0, 0};
+    int sizes[6] = {0, 0, 0, 0, 0, 0};
     for (const cs_model* m = cs_models; m->name; ++m) {
         const int k = keyCountOf(m);
         if (m->family == CS_FAMILY_MINILAB3) CHECK_EQ(k, 25);
         if (std::strstr(m->name, " 49 ")) CHECK_EQ(k, 49);
         if (std::strstr(m->name, " 61")) CHECK_EQ(k, 61);
         if (std::strstr(m->name, " 88")) CHECK_EQ(k, 88);
-        sizes[k == 25 ? 0 : k == 49 ? 1 : k == 61 ? 2 : k == 88 ? 3 : 4]++;
+        if (m->family == CS_FAMILY_MINILAB37) CHECK_EQ(k, 37);
+        sizes[k == 25 ? 0 : k == 49 ? 1 : k == 61 ? 2 : k == 88 ? 3 : k == 37 ? 4 : 5]++;
     }
-    CHECK_EQ(sizes[4], 0);
+    CHECK_EQ(sizes[4], 1);
+    CHECK_EQ(sizes[5], 0);
     CHECK_EQ(keyCountOf(nullptr), 25);
+
+    // MiniLab 37: Windows and macOS names (Arturia's support pages and its Logic script); the controls on
+    // "DAW", the keys on "MIDI"; never taken for a MiniLab 3, nor a MiniLab 3 for it.
+    d = chooseDevicePorts({"MiniLab 37 MIDI", "MiniLab 37 DAW"}, {"MiniLab 37 MIDI", "MiniLab 37 DAW"});
+    CHECK(d.found() && d.model->family == CS_FAMILY_MINILAB37);
+    CHECK(d.input == 1 && d.keysInput == 0 && d.output == 1);
+    d = chooseDevicePorts({"Minilab37 MIDI", "Minilab37 DAW"}, {"Minilab37 MIDI", "Minilab37 DAW"});
+    CHECK(d.found() && d.model->family == CS_FAMILY_MINILAB37 && d.input == 1 && d.keysInput == 0);
+    CHECK(identifyPort("Minilab3 MIDI").model && identifyPort("Minilab3 MIDI").model->family == CS_FAMILY_MINILAB3);
+    CHECK(identifyPort("MiniLab 37 DAW").model && identifyPort("MiniLab 37 DAW").model->family == CS_FAMILY_MINILAB37);
+    const std::vector<std::string> both = {"Minilab37 MIDI", "Minilab37 DAW", "Minilab3 MIDI"};
+    d = chooseDevicePorts(both, both);
+    CHECK(d.found() && d.model->family == CS_FAMILY_MINILAB3 && d.input == 2);
+    d = chooseDevicePorts(both, both, CS_FAMILY_MINILAB37);
+    CHECK(d.found() && d.model->family == CS_FAMILY_MINILAB37 && d.input == 1 && d.keysInput == 0);
 }
 
 static void identity() {

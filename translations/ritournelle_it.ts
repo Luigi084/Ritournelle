@@ -838,16 +838,24 @@
         <translation>Encoder principale: gira per cambiare suono, premi per la famiglia successiva. %1 Manopole 1 e 2: volume e panorama dei tasti, da 3 a 8: il suono. Fader da 1 a 4: volume, riverbero, chorus, batteria; da 5 a 9: volume dei livelli 1-5 del loop. Record, Play, Stop: il loop; Undo: il suo ultimo livello; Metronome: attivo o spento; Tap: tempo; Save: il progetto.</translation>
     </message>
     <message>
+        <source>Main encoder: turn to change the sound, press for the next family. Pads of bank A: drums; bank B: one pad per loop layer, press to record, mute or hear, hold to remove. Faders: volume, reverb, chorus, drums. Knobs 1 and 2: volume and pan of the keys, 3 to 8: the sound. Transport pads: Record and Play/Stop for the loop, Loop undoes its last layer, Metro: the metronome, Tap: tempo.</source>
+        <translation>Encoder principale: gira per cambiare suono, premi per la famiglia successiva. Pad del banco A: batteria; banco B: un pad per livello del loop, premi per registrare, silenziare o ascoltare, tieni premuto per rimuovere. Fader: volume, riverbero, chorus, batteria. Manopole 1 e 2: volume e panorama dei tasti, da 3 a 8: il suono. Pad di trasporto: Record e Play/Stop per il loop, Loop annulla il suo ultimo livello, Metro: il metronomo, Tap: tempo.</translation>
+    </message>
+    <message>
         <source>Main encoder: turn to change the sound, press for the next family. Pads of bank A: drums. Faders: volume, reverb, chorus, drums. Knobs 1 and 2: volume and pan of the keys. Loop: Shift + Pad 7 records, Shift + Pad 6 plays or stops, Shift + Pad 4 undoes; pads of bank B (Shift + Pad 2): one pad per layer, press to record, mute or hear, hold to remove. Notes repeating by themselves? The MiniLab's arpeggiator is on: Shift + Pad 1 turns it off.</source>
         <translation>Encoder principale: ruotalo per cambiare suono, premilo per la famiglia successiva. Pad del banco A: batteria. Fader: volume, riverbero, chorus, batteria. Manopole 1 e 2: volume e pan della tastiera. Loop: Shift + Pad 7 registra, Shift + Pad 6 riproduce o ferma, Shift + Pad 4 annulla; pad del banco B (Shift + Pad 2): un pad per livello, premi per registrare, silenziare o ascoltare, tieni premuto per cancellare. Le note si ripetono da sole? L'arpeggiatore del MiniLab è attivo: Shift + Pad 1 lo spegne.</translation>
     </message>
     <message>
-        <source>Looking for your keyboard (MiniLab 3, KeyLab Essential mk3 or KeyLab mk3)... Plug it in with its USB cable.</source>
-        <translation>Ricerca della tua tastiera (MiniLab 3, KeyLab Essential mk3 o KeyLab mk3)... Collegala con il suo cavo USB.</translation>
+        <source>Looking for your keyboard (MiniLab 3, MiniLab 37, KeyLab Essential mk3 or KeyLab mk3)... Plug it in with its USB cable.</source>
+        <translation>Ricerca della tua tastiera (MiniLab 3, MiniLab 37, KeyLab Essential mk3 o KeyLab mk3)... Collegala con il suo cavo USB.</translation>
     </message>
     <message>
         <source>Your %1 is not in DAW mode: press Shift + Pad 3 until its display shows DAW.</source>
         <translation>Il tuo %1 non è in modalità DAW: premi Shift + Pad 3 finché il display mostra DAW.</translation>
+    </message>
+    <message>
+        <source>Your %1 is not in DAW mode: press Shift + the Prog pad until its display shows DAW.</source>
+        <translation>La tua %1 non è in modalità DAW: premi Shift + il pad Prog finché il display mostra DAW.</translation>
     </message>
     <message>
         <source>Your %1 is not in its DAW program: choose DAW with its Prog button, or click Reconnect.</source>
@@ -922,8 +930,8 @@
         <translation>&lt;p&gt;Di %1. Pagina di download: %2&lt;/p&gt;</translation>
     </message>
     <message>
-        <source>&lt;p&gt;Free software for the Arturia MiniLab 3, KeyLab Essential mk3 and KeyLab mk3: sounds, looper and recording.&lt;/p&gt;&lt;p&gt;Licence: GNU GPL version 3 or later. Source code and downloads: %1&lt;/p&gt;&lt;p&gt;Uses Qt (LGPL), FluidSynth (LGPL), labsupport by Simon Peter (BSD-2-Clause), RtMidi by Gary P. Scavone (MIT-like licence), miniaudio by David Reid (public domain), and the GeneralUser GS sounds by S. Christian Collins. MiniLab and KeyLab are trademarks of Arturia; Ritournelle is not affiliated with Arturia.&lt;/p&gt;</source>
-        <translation>&lt;p&gt;Software libero per Arturia MiniLab 3, KeyLab Essential mk3 e KeyLab mk3: suoni, looper e registrazione.&lt;/p&gt;&lt;p&gt;Licenza: GNU GPL versione 3 o successiva. Codice sorgente e download: %1&lt;/p&gt;&lt;p&gt;Usa Qt (LGPL), FluidSynth (LGPL), labsupport di Simon Peter (BSD-2-Clause), RtMidi di Gary P. Scavone (licenza simile a MIT), miniaudio di David Reid (pubblico dominio) e i suoni GeneralUser GS di S. Christian Collins. MiniLab e KeyLab sono marchi di Arturia; Ritournelle non è affiliato ad Arturia.&lt;/p&gt;</translation>
+        <source>&lt;p&gt;Free software for the Arturia MiniLab 3, MiniLab 37, KeyLab Essential mk3 and KeyLab mk3: sounds, looper and recording.&lt;/p&gt;&lt;p&gt;Licence: GNU GPL version 3 or later. Source code and downloads: %1&lt;/p&gt;&lt;p&gt;Uses Qt (LGPL), FluidSynth (LGPL), labsupport by Simon Peter (BSD-2-Clause), RtMidi by Gary P. Scavone (MIT-like licence), miniaudio by David Reid (public domain), and the GeneralUser GS sounds by S. Christian Collins. MiniLab and KeyLab are trademarks of Arturia; Ritournelle is not affiliated with Arturia.&lt;/p&gt;</source>
+        <translation>&lt;p&gt;Software libero per Arturia MiniLab 3, MiniLab 37, KeyLab Essential mk3 e KeyLab mk3: suoni, looper e registrazione.&lt;/p&gt;&lt;p&gt;Licenza: GNU GPL versione 3 o successiva. Codice sorgente e download: %1&lt;/p&gt;&lt;p&gt;Usa Qt (LGPL), FluidSynth (LGPL), labsupport di Simon Peter (BSD-2-Clause), RtMidi di Gary P. Scavone (licenza simile a MIT), miniaudio di David Reid (pubblico dominio) e i suoni GeneralUser GS di S. Christian Collins. MiniLab e KeyLab sono marchi di Arturia; Ritournelle non è affiliato ad Arturia.&lt;/p&gt;</translation>
     </message>
     <message>
         <source>Close</source>

@@ -838,16 +838,24 @@
         <translation>Encodeur principal : tourner pour changer de son, appuyer pour la famille suivante. %1 Potentiomètres 1 et 2 : volume et panoramique des touches, 3 à 8 : le son. Faders 1 à 4 : volume, réverbération, chorus, batterie ; 5 à 9 : volume des couches 1 à 5 de la boucle. Record, Play, Stop : la boucle ; Undo : sa dernière couche ; Metronome : activé ou coupé ; Tap : tempo ; Save : le projet.</translation>
     </message>
     <message>
+        <source>Main encoder: turn to change the sound, press for the next family. Pads of bank A: drums; bank B: one pad per loop layer, press to record, mute or hear, hold to remove. Faders: volume, reverb, chorus, drums. Knobs 1 and 2: volume and pan of the keys, 3 to 8: the sound. Transport pads: Record and Play/Stop for the loop, Loop undoes its last layer, Metro: the metronome, Tap: tempo.</source>
+        <translation>Encodeur principal : tourner pour changer de son, appuyer pour la famille suivante. Pads de la banque A : batterie ; banque B : un pad par couche de la boucle, appuyer pour enregistrer, couper ou entendre, maintenir pour supprimer. Faders : volume, réverbération, chorus, batterie. Potentiomètres 1 et 2 : volume et panoramique des touches, 3 à 8 : le son. Pads de transport : Record et Play/Stop pour la boucle, Loop annule sa dernière couche, Metro : le métronome, Tap : le tempo.</translation>
+    </message>
+    <message>
         <source>Main encoder: turn to change the sound, press for the next family. Pads of bank A: drums. Faders: volume, reverb, chorus, drums. Knobs 1 and 2: volume and pan of the keys. Loop: Shift + Pad 7 records, Shift + Pad 6 plays or stops, Shift + Pad 4 undoes; pads of bank B (Shift + Pad 2): one pad per layer, press to record, mute or hear, hold to remove. Notes repeating by themselves? The MiniLab's arpeggiator is on: Shift + Pad 1 turns it off.</source>
         <translation>Encodeur principal : tourner pour changer de son, appuyer pour la famille suivante. Pads de la banque A : batterie. Faders : volume, réverbération, chorus, batterie. Encodeurs 1 et 2 : volume et panoramique du clavier. Boucle : Shift + Pad 7 enregistre, Shift + Pad 6 lit ou arrête, Shift + Pad 4 annule ; pads de la banque B (Shift + Pad 2) : un pad par couche, appuyer pour enregistrer, couper ou entendre, maintenir pour effacer. Des notes se répètent toutes seules ? L'arpégiateur du MiniLab est allumé : Shift + Pad 1 l'éteint.</translation>
     </message>
     <message>
-        <source>Looking for your keyboard (MiniLab 3, KeyLab Essential mk3 or KeyLab mk3)... Plug it in with its USB cable.</source>
-        <translation>Recherche de votre clavier (MiniLab 3, KeyLab Essential mk3 ou KeyLab mk3)... Branchez-le avec son câble USB.</translation>
+        <source>Looking for your keyboard (MiniLab 3, MiniLab 37, KeyLab Essential mk3 or KeyLab mk3)... Plug it in with its USB cable.</source>
+        <translation>Recherche de votre clavier (MiniLab 3, MiniLab 37, KeyLab Essential mk3 ou KeyLab mk3)... Branchez-le avec son câble USB.</translation>
     </message>
     <message>
         <source>Your %1 is not in DAW mode: press Shift + Pad 3 until its display shows DAW.</source>
         <translation>Votre %1 n'est pas en mode DAW : appuyez sur Shift + Pad 3 jusqu'à ce que son écran affiche DAW.</translation>
+    </message>
+    <message>
+        <source>Your %1 is not in DAW mode: press Shift + the Prog pad until its display shows DAW.</source>
+        <translation>Votre %1 n'est pas en mode DAW : appuyez sur Shift + le pad Prog jusqu'à ce que son écran affiche DAW.</translation>
     </message>
     <message>
         <source>Your %1 is not in its DAW program: choose DAW with its Prog button, or click Reconnect.</source>
@@ -922,8 +930,8 @@
         <translation>&lt;p&gt;Par %1. Page de téléchargement : %2&lt;/p&gt;</translation>
     </message>
     <message>
-        <source>&lt;p&gt;Free software for the Arturia MiniLab 3, KeyLab Essential mk3 and KeyLab mk3: sounds, looper and recording.&lt;/p&gt;&lt;p&gt;Licence: GNU GPL version 3 or later. Source code and downloads: %1&lt;/p&gt;&lt;p&gt;Uses Qt (LGPL), FluidSynth (LGPL), labsupport by Simon Peter (BSD-2-Clause), RtMidi by Gary P. Scavone (MIT-like licence), miniaudio by David Reid (public domain), and the GeneralUser GS sounds by S. Christian Collins. MiniLab and KeyLab are trademarks of Arturia; Ritournelle is not affiliated with Arturia.&lt;/p&gt;</source>
-        <translation>&lt;p&gt;Logiciel libre pour les Arturia MiniLab 3, KeyLab Essential mk3 et KeyLab mk3 : sons, looper et enregistrement.&lt;/p&gt;&lt;p&gt;Licence : GNU GPL version 3 ou ultérieure. Code source et téléchargements : %1&lt;/p&gt;&lt;p&gt;Utilise Qt (LGPL), FluidSynth (LGPL), labsupport de Simon Peter (BSD-2-Clause), RtMidi de Gary P. Scavone (licence de type MIT), miniaudio de David Reid (domaine public), et les sons GeneralUser GS de S. Christian Collins. MiniLab et KeyLab sont des marques d'Arturia ; Ritournelle n'est pas affilié à Arturia.&lt;/p&gt;</translation>
+        <source>&lt;p&gt;Free software for the Arturia MiniLab 3, MiniLab 37, KeyLab Essential mk3 and KeyLab mk3: sounds, looper and recording.&lt;/p&gt;&lt;p&gt;Licence: GNU GPL version 3 or later. Source code and downloads: %1&lt;/p&gt;&lt;p&gt;Uses Qt (LGPL), FluidSynth (LGPL), labsupport by Simon Peter (BSD-2-Clause), RtMidi by Gary P. Scavone (MIT-like licence), miniaudio by David Reid (public domain), and the GeneralUser GS sounds by S. Christian Collins. MiniLab and KeyLab are trademarks of Arturia; Ritournelle is not affiliated with Arturia.&lt;/p&gt;</source>
+        <translation>&lt;p&gt;Logiciel libre pour les Arturia MiniLab 3, MiniLab 37, KeyLab Essential mk3 et KeyLab mk3 : sons, looper et enregistrement.&lt;/p&gt;&lt;p&gt;Licence : GNU GPL version 3 ou ultérieure. Code source et téléchargements : %1&lt;/p&gt;&lt;p&gt;Utilise Qt (LGPL), FluidSynth (LGPL), labsupport de Simon Peter (BSD-2-Clause), RtMidi de Gary P. Scavone (licence de type MIT), miniaudio de David Reid (domaine public), et les sons GeneralUser GS de S. Christian Collins. MiniLab et KeyLab sont des marques d'Arturia ; Ritournelle n'est pas affilié à Arturia.&lt;/p&gt;</translation>
     </message>
     <message>
         <source>Close</source>

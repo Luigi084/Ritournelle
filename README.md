@@ -2,8 +2,8 @@
 
 # Ritournelle
 
-**Free software for the Arturia MiniLab 3 (and, being tested, the KeyLab Essential mk3 and KeyLab mk3): play, loop and
-record — on Windows, Linux and macOS.**
+**Free software for the Arturia MiniLab 3 (and, being tested, the MiniLab 37, KeyLab Essential mk3 and KeyLab mk3):
+play, loop and record — on Windows, Linux and macOS.**
 *[Version française plus bas](#français).*
 
 **Download for Windows, Linux and macOS: <https://ritournelle.arden-hifi.fr/>** — by **Luigi LAPLACE**.
@@ -12,7 +12,7 @@ Ritournelle wants to use **100 % of the MiniLab 3**: choose sounds from the keyb
 them, record in high quality (up to 24 bit / 192 kHz, FLAC and Ogg Opus), with the best free sound libraries.
 A kind of GarageBand made for a 25-key keyboard, open to everyone.
 
-## Status: beta 0.5 — the KeyLab Essential mk3 and KeyLab mk3 too (being tested)
+## Status: beta 0.6 — the MiniLab 37, KeyLab Essential mk3 and KeyLab mk3 too (being tested)
 
 What works today:
 
@@ -51,6 +51,8 @@ What works today:
   at the next launch, even after the computer was switched off; projects can also be saved and opened as
   `.rit` files (Ctrl+S, Ctrl+O);
 - the MiniLab 3 is found automatically and followed when it is plugged in or out, drawn live in the window;
+- **MiniLab 37** (being tested; from Arturia's own scripts): found and drawn the same way, with its 37 keys and its
+  pads in two rows; its Transport pads work the loop; DAW mode with Shift + the Prog pad;
 - **KeyLab Essential mk3 and KeyLab mk3, 49, 61 or 88 keys** (being tested on the devices, see
   [docs/TEST-KEYLAB.md](docs/TEST-KEYLAB.md); every control number checked against Arturia's own DAW scripts):
   found the same way and drawn as they are, with all their keys, 9 knobs, 9 faders and their pads; faders 5 to 9
@@ -107,8 +109,8 @@ MiniLab, KeyLab and Arturia are trademarks of Arturia; Ritournelle is not affili
 
 ## Français
 
-**Logiciel libre pour l'Arturia MiniLab 3 (et, en test, les KeyLab Essential mk3 et KeyLab mk3) : jouer, boucler,
-enregistrer — sous Windows, Linux et macOS.**
+**Logiciel libre pour l'Arturia MiniLab 3 (et, en test, la MiniLab 37 et les KeyLab Essential mk3 et KeyLab mk3) :
+jouer, boucler, enregistrer — sous Windows, Linux et macOS.**
 
 **Téléchargement pour Windows, Linux et macOS : <https://ritournelle.arden-hifi.fr/>** — par **Luigi LAPLACE**.
 
@@ -116,7 +118,7 @@ Ritournelle veut exploiter **100 % du MiniLab 3** : choisir les sons depuis le c
 boucler, enregistrer en haute qualité (jusqu'à 24 bits / 192 kHz, FLAC et Ogg Opus), avec les meilleures banques
 de sons libres. Une sorte de GarageBand pensé pour un clavier 25 touches, ouvert à tous.
 
-**État : bêta 0.5, les KeyLab Essential mk3 et KeyLab mk3 aussi, en 49, 61 ou 88 touches (en test, voir
+**État : bêta 0.6, la MiniLab 37 (mode DAW : Shift + pad Prog) et les KeyLab Essential mk3 et KeyLab mk3 aussi, en 49, 61 ou 88 touches (en test, voir
 [docs/TEST-KEYLAB.md](docs/TEST-KEYLAB.md)) : le clavier branché est reconnu et dessiné tel qu'il est ; Clavier >
 Contrôleur choisit quand plusieurs sont branchés.** Branchez le MiniLab 3 et jouez : 274 sons et 13 kits de
 batterie (la banque libre *GeneralUser GS*, fournie) et **20 sons de synthés des années 80** (*Ritournelle 80s* :

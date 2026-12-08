@@ -618,6 +618,7 @@ void MainWindow::buildMenus() {
     m_controllerAuto = addController(0);
     m_controllerMenu->addSeparator();
     m_controllerMiniLab = addController(CS_FAMILY_MINILAB3);
+    m_controllerMiniLab37 = addController(CS_FAMILY_MINILAB37);
     m_controllerKeyLab = addController(CS_FAMILY_KEYLAB_ESSENTIAL_MK3);
     m_controllerKeyLabMk3 = addController(CS_FAMILY_KEYLAB_MK3);
     {
@@ -762,6 +763,7 @@ void MainWindow::refreshControllerMenu() {
     };
     m_controllerAuto->setText(tr("&Automatic (the MiniLab 3 first when several are plugged in)"));
     m_controllerMiniLab->setText(label(QStringLiteral("Arturia &MiniLab 3"), [](const QString& p) { return p == QLatin1String("MiniLab 3"); }));
+    m_controllerMiniLab37->setText(label(QStringLiteral("Arturia MiniLab 3&7"), [](const QString& p) { return p == QLatin1String("MiniLab 37"); }));
     m_controllerKeyLab->setText(label(QStringLiteral("Arturia &KeyLab Essential mk3"), [](const QString& p) {
         return p.startsWith(QLatin1String("KeyLab Essential")) && p.endsWith(QLatin1String("mk3"));
     }));
@@ -784,6 +786,11 @@ void MainWindow::refreshHint() {
                            "Knobs 1 and 2: volume and pan of the keys, 3 to 8: the sound. Faders 1 to 4: volume, reverb, chorus, "
                            "drums; 5 to 9: volume of loop layers 1 to 5. Record, Play, Stop: the loop; Undo: its last layer; "
                            "Metronome: on or off; Tap: tempo; Save: the project.").arg(padsText));
+    } else if (family == CS_FAMILY_MINILAB37) {
+        m_hint->setText(tr("Main encoder: turn to change the sound, press for the next family. Pads of bank A: drums; bank B: one pad "
+                           "per loop layer, press to record, mute or hear, hold to remove. Faders: volume, reverb, chorus, drums. "
+                           "Knobs 1 and 2: volume and pan of the keys, 3 to 8: the sound. Transport pads: Record and Play/Stop "
+                           "for the loop, Loop undoes its last layer, Metro: the metronome, Tap: tempo."));
     } else {
         m_hint->setText(tr("Main encoder: turn to change the sound, press for the next family. Pads of bank A: drums. "
                            "Faders: volume, reverb, chorus, drums. Knobs 1 and 2: volume and pan of the keys. "
@@ -796,11 +803,13 @@ void MainWindow::refreshHint() {
 void MainWindow::refreshStatus() {
     QString text;
     if (!m_device->isConnected()) {
-        text = tr("Looking for your keyboard (MiniLab 3, KeyLab Essential mk3 or KeyLab mk3)... Plug it in with its USB cable.");
+        text = tr("Looking for your keyboard (MiniLab 3, MiniLab 37, KeyLab Essential mk3 or KeyLab mk3)... Plug it in with its USB cable.");
         if (!m_problem.isEmpty()) text += QStringLiteral("\n") + m_problem;
     } else if (m_device->wrongMode()) {
         if (m_device->family() == CS_FAMILY_MINILAB3)
             text = tr("Your %1 is not in DAW mode: press Shift + Pad 3 until its display shows DAW.").arg(m_device->modelName());
+        else if (m_device->family() == CS_FAMILY_MINILAB37)
+            text = tr("Your %1 is not in DAW mode: press Shift + the Prog pad until its display shows DAW.").arg(m_device->modelName());
         else
             text = tr("Your %1 is not in its DAW program: choose DAW with its Prog button, or click Reconnect.").arg(m_device->modelName());
     } else {
@@ -948,7 +957,7 @@ void MainWindow::about() {
     box.setText(QStringLiteral("<h3>Ritournelle %1</h3>").arg(QStringLiteral(RITOURNELLE_VERSION_LABEL)) +
                 tr("<p>By %1. Download page: %2</p>")
                     .arg(QStringLiteral("Luigi LAPLACE"), QStringLiteral("<a href=\"%1\">%1</a>").arg(QString::fromLatin1(kSite))) +
-                tr("<p>Free software for the Arturia MiniLab 3, KeyLab Essential mk3 and KeyLab mk3: sounds, looper and recording.</p>"
+                tr("<p>Free software for the Arturia MiniLab 3, MiniLab 37, KeyLab Essential mk3 and KeyLab mk3: sounds, looper and recording.</p>"
                    "<p>Licence: GNU GPL version 3 or later. Source code and downloads: %1</p>"
                    "<p>Uses Qt (LGPL), FluidSynth (LGPL), labsupport by Simon Peter (BSD-2-Clause), RtMidi by Gary P. Scavone "
                    "(MIT-like licence), miniaudio by David Reid (public domain), and the GeneralUser GS sounds by "

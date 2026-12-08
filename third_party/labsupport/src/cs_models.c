@@ -11,6 +11,7 @@
 #include <stddef.h>
 
 extern const cs_protocol cs_proto_minilab3;
+extern const cs_protocol cs_proto_minilab37;
 extern const cs_protocol cs_proto_keylab;
 extern const cs_protocol cs_proto_keylab_essential;
 extern const cs_protocol cs_proto_keylab_mk2;
@@ -22,6 +23,9 @@ extern const cs_protocol cs_proto_keylab_mk3;
 const cs_model cs_models[] = {
     /* name, family, vendor, products, product string, pads, knobs, faders, lines, chars, rgb, bars */
     {"MiniLab 3", CS_FAMILY_MINILAB3, ARTURIA, {0x020B, 0x220B}, "Minilab3", 16, 8, 4, 2, 30, 1, 1},
+    /* MiniLab 37 (added by Ritournelle): USB product ID not known yet; found by its port names
+     * ("MiniLab 37 MIDI" and "MiniLab 37 DAW" on Windows, "Minilab37 DAW" on macOS). */
+    {"MiniLab 37", CS_FAMILY_MINILAB37, ARTURIA, {0, 0}, "Minilab37", 16, 8, 4, 2, 30, 1, 1},
     /* USB IDs carry a size code in the third digit: 0x24x = 49 keys,
      * 0x28x = 61, 0x2Cx = 88. The Essential mk3 product string is the short
      * "KL Essential" the unit reports. */
@@ -54,6 +58,8 @@ const cs_protocol *cs_protocol_of(cs_family f)
     switch (f) {
     case CS_FAMILY_MINILAB3:
         return &cs_proto_minilab3;
+    case CS_FAMILY_MINILAB37:
+        return &cs_proto_minilab37;
     case CS_FAMILY_KEYLAB:
         return &cs_proto_keylab;
     case CS_FAMILY_KEYLAB_ESSENTIAL:

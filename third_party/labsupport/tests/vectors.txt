@@ -17,6 +17,35 @@
 # Strings are in double quotes. <bytes> is hex, or "none" for a 0 return.
 # A decoder lives from one "model" line to the next.
 
+# --------------------------------------------------------------- MiniLab 37
+# Added by Ritournelle, from Arturia's FL Studio and Logic Pro scripts for it: the MiniLab 3's
+# messages, keys on "MIDI", controls, display and lights on "DAW", pads in two rows of four.
+
+model "MiniLab 37"
+port "MiniLab 37 MIDI" keys
+port "MiniLab 37 DAW" controls+display
+port "Minilab37 DAW" controls+display
+port "Minilab37 MIDI" keys
+port "Minilab3 MIDI" none
+cable 0 keys
+cable 1 controls+display
+decode 0 99 28 64 -> pad 0 100 0
+decode 1 99 24 64 -> pad 4 100 0
+decode 2 99 27 01 -> pad 7 1 0
+decode 3 99 2B 01 -> pad 3 1 0
+decode 3 99 30 40 -> pad 8 64 0
+decode 4 99 2C 40 -> pad 12 64 0
+decode 5 89 28 00 -> pad 0 0 0
+decode 6 B0 6B 7F -> button 25 1 0
+decode 8 B0 66 7F -> swallowed 0 127 0
+pad 0 127 0 64 -> F0 00 20 6B 7F 42 02 02 16 34 7F 00 40 F7
+pad 4 1 2 3 -> F0 00 20 6B 7F 42 02 02 16 38 01 02 03 F7
+pad 15 1 2 3 -> F0 00 20 6B 7F 42 02 02 16 4B 01 02 03 F7
+connect -> F0 00 20 6B 7F 42 02 02 40 6A 21 F7
+
+model "Minilab3"
+port "Minilab37 DAW" none
+
 # ---------------------------------------------------------------- MiniLab 3
 # Bytes as an Android app sends them to a real MiniLab 3.
 

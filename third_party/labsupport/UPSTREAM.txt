@@ -1,3 +1,7 @@
 labsupport, commit 5415573ecfd28df9073aa5d691451e72d040c981 of 2026-12-01 (https://github.com/probonopd/labsupport), with one change by Ritournelle:
 - src/cs_keylab_mk3.c, pad_light: the message starts 00 02 03 (was 04 02 03), as Arturia's
   own KeyLab mk3 FL Studio script sends its LEDs; tests/vectors.txt follows.
+- MiniLab 37 added (CS_FAMILY_MINILAB37, model entry, cs_proto_minilab37 in src/cs_minilab3.c,
+  test vectors), from Arturia's own FL Studio and Logic Pro scripts for it and Arturia's support
+  pages: the MiniLab 3's messages on two ports (MIDI: keys; DAW: controls, display, lights) and
+  its pads in two rows of four.

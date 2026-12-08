@@ -838,16 +838,24 @@
         <translation>Hauptdrehregler: drehen, um den Klang zu wechseln, drücken für die nächste Familie. %1 Regler 1 und 2: Lautstärke und Panorama der Tasten, 3 bis 8: der Klang. Fader 1 bis 4: Lautstärke, Hall, Chorus, Schlagzeug; 5 bis 9: Lautstärke der Schleifenebenen 1 bis 5. Record, Play, Stop: die Schleife; Undo: ihre letzte Ebene; Metronome: an oder aus; Tap: Tempo; Save: das Projekt.</translation>
     </message>
     <message>
+        <source>Main encoder: turn to change the sound, press for the next family. Pads of bank A: drums; bank B: one pad per loop layer, press to record, mute or hear, hold to remove. Faders: volume, reverb, chorus, drums. Knobs 1 and 2: volume and pan of the keys, 3 to 8: the sound. Transport pads: Record and Play/Stop for the loop, Loop undoes its last layer, Metro: the metronome, Tap: tempo.</source>
+        <translation>Hauptdrehregler: drehen, um den Klang zu wechseln, drücken für die nächste Familie. Pads der Bank A: Schlagzeug; Bank B: ein Pad pro Ebene der Schleife, drücken zum Aufnehmen, Stummschalten oder Hören, halten zum Entfernen. Fader: Lautstärke, Hall, Chorus, Schlagzeug. Regler 1 und 2: Lautstärke und Panorama der Tasten, 3 bis 8: der Klang. Transport-Pads: Record und Play/Stop für die Schleife, Loop macht ihre letzte Ebene rückgängig, Metro: das Metronom, Tap: Tempo.</translation>
+    </message>
+    <message>
         <source>Main encoder: turn to change the sound, press for the next family. Pads of bank A: drums. Faders: volume, reverb, chorus, drums. Knobs 1 and 2: volume and pan of the keys. Loop: Shift + Pad 7 records, Shift + Pad 6 plays or stops, Shift + Pad 4 undoes; pads of bank B (Shift + Pad 2): one pad per layer, press to record, mute or hear, hold to remove. Notes repeating by themselves? The MiniLab's arpeggiator is on: Shift + Pad 1 turns it off.</source>
         <translation>Hauptencoder: drehen, um den Klang zu wechseln, drücken für die nächste Familie. Pads der Bank A: Schlagzeug. Fader: Lautstärke, Hall, Chorus, Schlagzeug. Regler 1 und 2: Lautstärke und Panorama der Tasten. Loop: Shift + Pad 7 nimmt auf, Shift + Pad 6 spielt ab oder stoppt, Shift + Pad 4 macht rückgängig; Pads der Bank B (Shift + Pad 2): ein Pad pro Ebene, drücken zum Aufnehmen, Stummschalten oder Hören, halten zum Löschen. Noten wiederholen sich von selbst? Der Arpeggiator des MiniLab ist an: Shift + Pad 1 schaltet ihn aus.</translation>
     </message>
     <message>
-        <source>Looking for your keyboard (MiniLab 3, KeyLab Essential mk3 or KeyLab mk3)... Plug it in with its USB cable.</source>
-        <translation>Suche nach Ihrer Tastatur (MiniLab 3, KeyLab Essential mk3 oder KeyLab mk3)... Schließen Sie sie mit ihrem USB-Kabel an.</translation>
+        <source>Looking for your keyboard (MiniLab 3, MiniLab 37, KeyLab Essential mk3 or KeyLab mk3)... Plug it in with its USB cable.</source>
+        <translation>Suche nach Ihrer Tastatur (MiniLab 3, MiniLab 37, KeyLab Essential mk3 oder KeyLab mk3)... Schließen Sie sie mit ihrem USB-Kabel an.</translation>
     </message>
     <message>
         <source>Your %1 is not in DAW mode: press Shift + Pad 3 until its display shows DAW.</source>
         <translation>Ihr %1 ist nicht im DAW-Modus: Drücken Sie Shift + Pad 3, bis das Display DAW anzeigt.</translation>
+    </message>
+    <message>
+        <source>Your %1 is not in DAW mode: press Shift + the Prog pad until its display shows DAW.</source>
+        <translation>Ihr %1 ist nicht im DAW-Modus: Drücken Sie Shift + das Prog-Pad, bis das Display DAW zeigt.</translation>
     </message>
     <message>
         <source>Your %1 is not in its DAW program: choose DAW with its Prog button, or click Reconnect.</source>
@@ -922,8 +930,8 @@
         <translation>&lt;p&gt;Von %1. Download-Seite: %2&lt;/p&gt;</translation>
     </message>
     <message>
-        <source>&lt;p&gt;Free software for the Arturia MiniLab 3, KeyLab Essential mk3 and KeyLab mk3: sounds, looper and recording.&lt;/p&gt;&lt;p&gt;Licence: GNU GPL version 3 or later. Source code and downloads: %1&lt;/p&gt;&lt;p&gt;Uses Qt (LGPL), FluidSynth (LGPL), labsupport by Simon Peter (BSD-2-Clause), RtMidi by Gary P. Scavone (MIT-like licence), miniaudio by David Reid (public domain), and the GeneralUser GS sounds by S. Christian Collins. MiniLab and KeyLab are trademarks of Arturia; Ritournelle is not affiliated with Arturia.&lt;/p&gt;</source>
-        <translation>&lt;p&gt;Freie Software für Arturia MiniLab 3, KeyLab Essential mk3 und KeyLab mk3: Klänge, Looper und Aufnahme.&lt;/p&gt;&lt;p&gt;Lizenz: GNU GPL Version 3 oder später. Quellcode und Downloads: %1&lt;/p&gt;&lt;p&gt;Verwendet Qt (LGPL), FluidSynth (LGPL), labsupport von Simon Peter (BSD-2-Clause), RtMidi von Gary P. Scavone (MIT-ähnliche Lizenz), miniaudio von David Reid (gemeinfrei) sowie die Klänge GeneralUser GS von S. Christian Collins. MiniLab und KeyLab sind Marken von Arturia; Ritournelle steht in keiner Verbindung zu Arturia.&lt;/p&gt;</translation>
+        <source>&lt;p&gt;Free software for the Arturia MiniLab 3, MiniLab 37, KeyLab Essential mk3 and KeyLab mk3: sounds, looper and recording.&lt;/p&gt;&lt;p&gt;Licence: GNU GPL version 3 or later. Source code and downloads: %1&lt;/p&gt;&lt;p&gt;Uses Qt (LGPL), FluidSynth (LGPL), labsupport by Simon Peter (BSD-2-Clause), RtMidi by Gary P. Scavone (MIT-like licence), miniaudio by David Reid (public domain), and the GeneralUser GS sounds by S. Christian Collins. MiniLab and KeyLab are trademarks of Arturia; Ritournelle is not affiliated with Arturia.&lt;/p&gt;</source>
+        <translation>&lt;p&gt;Freie Software für Arturia MiniLab 3, MiniLab 37, KeyLab Essential mk3 und KeyLab mk3: Klänge, Looper und Aufnahme.&lt;/p&gt;&lt;p&gt;Lizenz: GNU GPL Version 3 oder später. Quellcode und Downloads: %1&lt;/p&gt;&lt;p&gt;Verwendet Qt (LGPL), FluidSynth (LGPL), labsupport von Simon Peter (BSD-2-Clause), RtMidi von Gary P. Scavone (MIT-ähnliche Lizenz), miniaudio von David Reid (gemeinfrei) sowie die Klänge GeneralUser GS von S. Christian Collins. MiniLab und KeyLab sind Marken von Arturia; Ritournelle steht in keiner Verbindung zu Arturia.&lt;/p&gt;</translation>
     </message>
     <message>
         <source>Close</source>
