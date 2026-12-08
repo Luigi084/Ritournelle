@@ -4,9 +4,18 @@
 # every setting it needs is made here, in a function so that none of them reaches the rest of Ritournelle.
 function(ritournelle_add_sfizz)
     get_filename_component(tree "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../third_party/sfizz" ABSOLUTE)
-    # sfizz picks its own C++ standard (C++14, C++17 with MSVC), as upstream builds it; its header is included
-    # from Ritournelle's C++20 (tests/test_sfz.cpp checks it). Its cache entry CMAKE_CXX_STANDARD=14 does not
-    # change Ritournelle, whose own setting (a normal variable, set first) hides it.
+    # sfizz is built as upstream builds it, not with Ritournelle's settings: its own C++ standard (C++14, C++17
+    # with MSVC) with the compiler's extensions (it uses hexadecimal float literals, refused by a strict
+    # -std=c++14: the first CI build failed so), its C code without Ritournelle's strict C99, and no Qt moc or
+    # rcc. Its header is included from Ritournelle's C++20 (tests/test_sfz.cpp). Its cache entry
+    # CMAKE_CXX_STANDARD=14 does not change Ritournelle, whose own setting (a normal variable) hides it.
+    unset(CMAKE_CXX_STANDARD)
+    unset(CMAKE_CXX_STANDARD_REQUIRED)
+    unset(CMAKE_CXX_EXTENSIONS)
+    unset(CMAKE_C_STANDARD)
+    set(CMAKE_AUTOMOC OFF)
+    set(CMAKE_AUTORCC OFF)
+    set(CMAKE_AUTOUIC OFF)
     set(CMAKE_POSITION_INDEPENDENT_CODE ON)
     # The library alone: no JACK client, renderer, plug-in, test, benchmark, libsndfile (its own WAV, FLAC,
     # Ogg Vorbis, AIFF and WavPack readers), git submodule check (the tree has no .git), link-time optimisation.
