@@ -10,16 +10,17 @@
 
 // The keyboard drawn on screen, following the device live: knobs, faders, pads (with their lights),
 // display, main encoder, touch strips or wheels, sustain pedal and keys. The MiniLab 3 (25 keys, 8 knobs,
-// 4 faders) or the KeyLab Essential mk3 (49 keys, 9 knobs, 9 faders). Display only (no mouse input).
+// 4 faders) or a KeyLab (49, 61 or 88 keys, 9 knobs, 9 faders, 8 or 12 pads). Display only (no mouse input).
 class SurfaceView : public QWidget {
     Q_OBJECT
 public:
     explicit SurfaceView(QWidget* parent = nullptr);
 
     void setConnected(bool on);
-    void setFamily(int family);                      // cs_family of the keyboard plugged in (MiniLab 3 otherwise)
+    // The keyboard plugged in: its cs_family (a MiniLab 3 unless a KeyLab), its keys and pads.
+    void setKeyboard(int family, int keys, int pads);
     bool isKeyLab() const { return m_keyLab; }
-    int keyCount() const { return m_keyLab ? 49 : 25; }
+    int keyCount() const { return m_keys; }
     void setPad(int pad, int velocity);              // 0 = released
     void setPadColor(int pad, const QColor& color);
     void setBank(int bank);                          // the bank chosen on the MiniLab (Shift + Pad 2): 0 = A, 1 = B
@@ -68,6 +69,9 @@ private:
     std::array<int, 9> m_knob{};
     std::array<int, 9> m_fader{};
     bool m_keyLab = false;
+    int m_keys = 25;
+    int m_padsShown = 8;   // 8 of a bank, or the 12 of the KeyLab mk3 at once
+    QString m_name = QStringLiteral("MiniLab 3");
     int m_bank = 0;                                  // 0: pads 1-8 shown, 1: pads 9-16
     int m_encoderAngle = 0;
     bool m_encoderDown = false;

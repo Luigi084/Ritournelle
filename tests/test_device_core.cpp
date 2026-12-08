@@ -126,6 +126,38 @@ static void keyLab() {
                                         "KL Essential 49 mk3 MIDI"});
     CHECK_EQ(present.size(), size_t(2));
     CHECK(present.size() == 2 && std::strcmp(present[0]->name, "MiniLab 3") == 0 && std::strcmp(present[1]->name, "KeyLab Essential 49 mk3") == 0);
+    // The Essential carries its keys and controls on one port: no keys port of its own.
+    d = chooseDevicePorts({"KL Essential 49 mk3:KL Essential 49 mk3 MIDI 28:0"}, {"KL Essential 49 mk3:KL Essential 49 mk3 MIDI 28:0"});
+    CHECK(d.found() && d.keysInput == -1);
+
+    // KeyLab mk3: the controls on "DAW", the keys on "MIDI" (both opened), the display on "DAW".
+    d = chooseDevicePorts({"KeyLab 61 mk3:KeyLab 61 mk3 MIDI 28:0", "KeyLab 61 mk3:KeyLab 61 mk3 DAW 28:1"},
+                          {"KeyLab 61 mk3:KeyLab 61 mk3 MIDI 28:0", "KeyLab 61 mk3:KeyLab 61 mk3 DAW 28:1"});
+    CHECK(d.found() && d.model->family == CS_FAMILY_KEYLAB_MK3);
+    CHECK_EQ(d.input, 1);
+    CHECK_EQ(d.keysInput, 0);
+    CHECK_EQ(d.output, 1);
+    d = chooseDevicePorts({"KeyLab 88 mk3 MIDI", "KeyLab 88 mk3 DAW"}, {"KeyLab 88 mk3 MIDI", "KeyLab 88 mk3 DAW"}, CS_FAMILY_KEYLAB_MK3);
+    CHECK(d.found() && d.input == 1 && d.keysInput == 0 && d.output == 1);
+    // The MiniLab 3 still first in automatic, the KeyLab mk3 on request.
+    const std::vector<std::string> three = {"KeyLab 61 mk3 MIDI", "KeyLab 61 mk3 DAW", "Minilab3 MIDI", "KL Essential 49 mk3 MIDI"};
+    CHECK(chooseDevicePorts(three, three).model->family == CS_FAMILY_MINILAB3);
+    CHECK(chooseDevicePorts(three, three, CS_FAMILY_KEYLAB_MK3).model->family == CS_FAMILY_KEYLAB_MK3);
+    CHECK(chooseDevicePorts(three, three, CS_FAMILY_KEYLAB_ESSENTIAL_MK3).model->family == CS_FAMILY_KEYLAB_ESSENTIAL_MK3);
+    CHECK_EQ(modelsPresent(three).size(), size_t(3));
+
+    // The keys of each model, from its name.
+    int sizes[5] = {0, 0, 0, 0, 0};
+    for (const cs_model* m = cs_models; m->name; ++m) {
+        const int k = keyCountOf(m);
+        if (m->family == CS_FAMILY_MINILAB3) CHECK_EQ(k, 25);
+        if (std::strstr(m->name, " 49 ")) CHECK_EQ(k, 49);
+        if (std::strstr(m->name, " 61")) CHECK_EQ(k, 61);
+        if (std::strstr(m->name, " 88")) CHECK_EQ(k, 88);
+        sizes[k == 25 ? 0 : k == 49 ? 1 : k == 61 ? 2 : k == 88 ? 3 : 4]++;
+    }
+    CHECK_EQ(sizes[4], 0);
+    CHECK_EQ(keyCountOf(nullptr), 25);
 }
 
 static void identity() {

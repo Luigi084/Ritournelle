@@ -822,28 +822,36 @@
         <translation>%1（已连接：%2）</translation>
     </message>
     <message>
-        <source>&amp;Automatic (the MiniLab 3 first when both are plugged in)</source>
-        <translation>自动(&amp;A)（两台都连接时优先 MiniLab 3）</translation>
+        <source>&amp;Automatic (the MiniLab 3 first when several are plugged in)</source>
+        <translation>自动(&amp;A)（连接多台时优先 MiniLab 3）</translation>
     </message>
     <message>
-        <source>Main encoder: turn to change the sound, press for the next family. Pads of bank A: drums; bank B: one pad per loop layer, press to record, mute or hear, hold to remove. Knobs 1 and 2: volume and pan of the keys, 3 to 8: the sound. Faders 1 to 4: volume, reverb, chorus, drums; 5 to 9: volume of loop layers 1 to 5. Record, Play, Stop: the loop; Undo: its last layer; Metronome: on or off; Tap: tempo; Save: the project.</source>
-        <translation>主旋钮：旋转切换音色，按下切换到下一类。A 组打击垫：鼓；B 组：每个垫对应循环的一层，按下录音、静音或收听，按住删除。旋钮 1 和 2：琴键的音量和声像，3 到 8：音色。推子 1 到 4：音量、混响、合唱、鼓；5 到 9：循环第 1 到 5 层的音量。Record、Play、Stop：循环；Undo：撤销最后一层；Metronome：开或关；Tap：速度；Save：项目。</translation>
+        <source>Pads 1 to 8: drums; 9 to 12: one pad per loop layer (1 to 4), press to record, mute or hear, hold to remove.</source>
+        <translation>打击垫 1 到 8：鼓；9 到 12：每个垫对应循环的一层（1 到 4），按下录音、静音或收听，按住删除。</translation>
+    </message>
+    <message>
+        <source>Pads of bank A: drums; bank B: one pad per loop layer, press to record, mute or hear, hold to remove.</source>
+        <translation>A 组打击垫：鼓；B 组：每个垫对应循环的一层，按下录音、静音或收听，按住删除。</translation>
+    </message>
+    <message>
+        <source>Main encoder: turn to change the sound, press for the next family. %1 Knobs 1 and 2: volume and pan of the keys, 3 to 8: the sound. Faders 1 to 4: volume, reverb, chorus, drums; 5 to 9: volume of loop layers 1 to 5. Record, Play, Stop: the loop; Undo: its last layer; Metronome: on or off; Tap: tempo; Save: the project.</source>
+        <translation>主旋钮：旋转切换音色，按下切换到下一类。%1旋钮 1 和 2：琴键的音量和声像，3 到 8：音色。推子 1 到 4：音量、混响、合唱、鼓；5 到 9：循环第 1 到 5 层的音量。Record、Play、Stop：循环；Undo：撤销最后一层；Metronome：开或关；Tap：速度；Save：项目。</translation>
     </message>
     <message>
         <source>Main encoder: turn to change the sound, press for the next family. Pads of bank A: drums. Faders: volume, reverb, chorus, drums. Knobs 1 and 2: volume and pan of the keys. Loop: Shift + Pad 7 records, Shift + Pad 6 plays or stops, Shift + Pad 4 undoes; pads of bank B (Shift + Pad 2): one pad per layer, press to record, mute or hear, hold to remove. Notes repeating by themselves? The MiniLab's arpeggiator is on: Shift + Pad 1 turns it off.</source>
         <translation>主编码器：旋转切换音色，按下跳到下一个类别。A 组打击垫：鼓。推子：音量、混响、合唱、鼓。旋钮 1 和 2：键盘的音量和声像。循环：Shift + 打击垫 7 录制，Shift + 打击垫 6 播放或停止，Shift + 打击垫 4 撤销；B 组打击垫（Shift + 打击垫 2）：每个打击垫一层，按下录制、静音或开启，按住删除。音符自己重复？MiniLab 的琶音器已开启：Shift + 打击垫 1 可将其关闭。</translation>
     </message>
     <message>
-        <source>Looking for your keyboard (MiniLab 3 or KeyLab Essential mk3)... Plug it in with its USB cable.</source>
-        <translation>正在查找你的键盘（MiniLab 3 或 KeyLab Essential mk3）……请用 USB 线连接。</translation>
+        <source>Looking for your keyboard (MiniLab 3, KeyLab Essential mk3 or KeyLab mk3)... Plug it in with its USB cable.</source>
+        <translation>正在查找你的键盘（MiniLab 3、KeyLab Essential mk3 或 KeyLab mk3）……请用 USB 线连接。</translation>
     </message>
     <message>
         <source>Your %1 is not in DAW mode: press Shift + Pad 3 until its display shows DAW.</source>
         <translation>您的 %1 不在 DAW 模式：请按 Shift + Pad 3，直到屏幕显示 DAW。</translation>
     </message>
     <message>
-        <source>Your %1 left its DAW program (another program was chosen on it): click Reconnect to give it back.</source>
-        <translation>你的 %1 离开了 DAW 程序（在它上面选择了其他程序）：点击“重新连接”即可恢复。</translation>
+        <source>Your %1 is not in its DAW program: choose DAW with its Prog button, or click Reconnect.</source>
+        <translation>你的 %1 不在 DAW 程序中：用它的 Prog 按钮选择 DAW，或点击“重新连接”。</translation>
     </message>
     <message>
         <source>%1 connected.</source>
@@ -898,6 +906,10 @@
         <translation>前进</translation>
     </message>
     <message>
+        <source>Back</source>
+        <translation>返回</translation>
+    </message>
+    <message>
         <source>Button %1</source>
         <translation>按钮 %1</translation>
     </message>
@@ -910,8 +922,8 @@
         <translation>&lt;p&gt;作者：%1。下载页面：%2&lt;/p&gt;</translation>
     </message>
     <message>
-        <source>&lt;p&gt;Free software for the Arturia MiniLab 3 and KeyLab Essential mk3: sounds, looper and recording.&lt;/p&gt;&lt;p&gt;Licence: GNU GPL version 3 or later. Source code and downloads: %1&lt;/p&gt;&lt;p&gt;Uses Qt (LGPL), FluidSynth (LGPL), labsupport by Simon Peter (BSD-2-Clause), RtMidi by Gary P. Scavone (MIT-like licence), miniaudio by David Reid (public domain), and the GeneralUser GS sounds by S. Christian Collins. MiniLab and KeyLab are trademarks of Arturia; Ritournelle is not affiliated with Arturia.&lt;/p&gt;</source>
-        <translation>&lt;p&gt;适用于 Arturia MiniLab 3 和 KeyLab Essential mk3 的自由软件：音色、循环器和录音。&lt;/p&gt;&lt;p&gt;许可证：GNU GPL 第 3 版或更高版本。源代码和下载：%1&lt;/p&gt;&lt;p&gt;使用 Qt（LGPL）、FluidSynth（LGPL）、Simon Peter 的 labsupport（BSD-2-Clause）、Gary P. Scavone 的 RtMidi（类 MIT 许可证）、David Reid 的 miniaudio（公有领域），以及 S. Christian Collins 的 GeneralUser GS 音色。MiniLab 和 KeyLab 是 Arturia 的商标；Ritournelle 与 Arturia 无关联。&lt;/p&gt;</translation>
+        <source>&lt;p&gt;Free software for the Arturia MiniLab 3, KeyLab Essential mk3 and KeyLab mk3: sounds, looper and recording.&lt;/p&gt;&lt;p&gt;Licence: GNU GPL version 3 or later. Source code and downloads: %1&lt;/p&gt;&lt;p&gt;Uses Qt (LGPL), FluidSynth (LGPL), labsupport by Simon Peter (BSD-2-Clause), RtMidi by Gary P. Scavone (MIT-like licence), miniaudio by David Reid (public domain), and the GeneralUser GS sounds by S. Christian Collins. MiniLab and KeyLab are trademarks of Arturia; Ritournelle is not affiliated with Arturia.&lt;/p&gt;</source>
+        <translation>&lt;p&gt;适用于 Arturia MiniLab 3、KeyLab Essential mk3 和 KeyLab mk3 的自由软件：音色、循环器和录音。&lt;/p&gt;&lt;p&gt;许可证：GNU GPL 第 3 版或更高版本。源代码和下载：%1&lt;/p&gt;&lt;p&gt;使用 Qt（LGPL）、FluidSynth（LGPL）、Simon Peter 的 labsupport（BSD-2-Clause）、Gary P. Scavone 的 RtMidi（类 MIT 许可证）、David Reid 的 miniaudio（公有领域），以及 S. Christian Collins 的 GeneralUser GS 音色。MiniLab 和 KeyLab 是 Arturia 的商标；Ritournelle 与 Arturia 无关联。&lt;/p&gt;</translation>
     </message>
     <message>
         <source>Close</source>
@@ -1690,6 +1702,10 @@
     <message>
         <source>Pads - bank B (9-16)</source>
         <translation>打击垫 - B 组 (9-16)</translation>
+    </message>
+    <message>
+        <source>Pads</source>
+        <translation>打击垫</translation>
     </message>
 </context>
 <context>

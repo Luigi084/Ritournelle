@@ -52,16 +52,24 @@ void SurfaceView::changeEvent(QEvent* e) {
 }
 
 void SurfaceView::updateDescription() {
-    const QString name = m_keyLab ? QStringLiteral("KeyLab Essential mk3") : QStringLiteral("MiniLab 3");
-    setAccessibleName(tr("%1 view").arg(name));
-    setAccessibleDescription(tr("Shows the knobs, faders, pads and keys of the %1 as you play them.").arg(name));
+    setAccessibleName(tr("%1 view").arg(m_name));
+    setAccessibleDescription(tr("Shows the knobs, faders, pads and keys of the %1 as you play them.").arg(m_name));
 }
 
-void SurfaceView::setFamily(int family) {
-    const bool keyLab = family == CS_FAMILY_KEYLAB_ESSENTIAL_MK3;
-    if (keyLab == m_keyLab) return;
+void SurfaceView::setKeyboard(int family, int keys, int pads) {
+    const bool keyLab = family == CS_FAMILY_KEYLAB_ESSENTIAL_MK3 || family == CS_FAMILY_KEYLAB_MK3;
+    if (!keyLab) keys = 25;
+    else if (keys != 49 && keys != 61 && keys != 88) keys = 49;
+    const int shown = keyLab && pads == 12 ? 12 : 8;
+    if (keyLab == m_keyLab && keys == m_keys && shown == m_padsShown) return;
     m_keyLab = keyLab;
-    m_keyboardBase = keyLab ? 36 : 48;
+    m_keys = keys;
+    m_padsShown = shown;
+    m_name = !keyLab ? QStringLiteral("MiniLab 3")
+             : family == CS_FAMILY_KEYLAB_MK3 ? QStringLiteral("KeyLab %1 mk3").arg(keys)
+                                               : QStringLiteral("KeyLab Essential %1 mk3").arg(keys);
+    // The keys drawn at first: C3 to C5 (25), C2 up (49, 61), A0 to C8 (88)
+    m_keyboardBase = keys == 25 ? 48 : keys == 88 ? 21 : 36;
     m_knob.fill(0);
     m_fader.fill(0);
     updateDescription();
@@ -69,9 +77,10 @@ void SurfaceView::setFamily(int family) {
 }
 
 void SurfaceView::followNote(int note) {
-    const int span = keyCount() - 1;   // 24 or 48
-    if (note < m_keyboardBase) m_keyboardBase = 12 * (note / 12);
-    else if (note > m_keyboardBase + span) m_keyboardBase = 12 * (note / 12) - (span - 12);
+    // The keys drawn move by octaves until the note is in sight.
+    const int span = keyCount() - 1;
+    while (note < m_keyboardBase) m_keyboardBase -= 12;
+    while (note > m_keyboardBase + span) m_keyboardBase += 12;
 }
 
 void SurfaceView::setConnected(bool on) {
@@ -244,10 +253,11 @@ void SurfaceView::paintEvent(QPaintEvent*) {
     if (m_keyLab) drawKeyLabTop(p, small, label);
     else drawMiniLabTop(p, small, label);
 
-    // Keys: 25 (two octaves and a C) or 49 (four octaves and a C), following the octave played
+    // Keys: 25, 49, 61 or 88, following the octave played
     {
         const QRectF area(40, 296, 920, 150);
-        const int whites = m_keyLab ? 29 : 15;
+        int whites = 0;
+        for (int note = m_keyboardBase; note < m_keyboardBase + keyCount(); ++note) whites += isBlack(note) ? 0 : 1;
         const qreal ww = area.width() / whites;
         int w = 0;
         QList<QPair<QRectF, int>> blacks;
@@ -263,7 +273,8 @@ void SurfaceView::paintEvent(QPaintEvent*) {
             if (m_notes.contains(note)) key = kAccent;
             p.setBrush(key);
             p.drawRoundedRect(r.adjusted(1, 0, -1, 0), 4, 4);
-            const QString label = m_labels.value(note, m_showNames ? noteLabel(note, note % 12 == 0) : QString());
+            // Narrow keys (88): the names of the Cs only.
+            const QString label = m_labels.value(note, m_showNames && (ww > 22 || note % 12 == 0) ? noteLabel(note, note % 12 == 0) : QString());
             if (!label.isEmpty() || note % 12 == 0) {
                 p.setPen(QColor(0x40, 0x46, 0x50));
                 QFont f = small;
@@ -281,7 +292,7 @@ void SurfaceView::paintEvent(QPaintEvent*) {
             if (m_notes.contains(b.second)) key = kAccent.darker(115);
             p.setBrush(key);
             p.drawRoundedRect(b.first, 3, 3);
-            const QString label = m_labels.value(b.second, m_showNames ? noteLabel(b.second, false) : QString());
+            const QString label = m_labels.value(b.second, m_showNames && ww > 22 ? noteLabel(b.second, false) : QString());
             if (!label.isEmpty()) {
                 QFont f = small;
                 f.setPixelSize(std::max(7, f.pixelSize() - 4));
@@ -408,11 +419,16 @@ void SurfaceView::drawKeyLabTop(QPainter& p, const QFont& small, const QFont& la
         p.setFont(label);
         p.drawText(QRectF(245, 150, 150, 56), Qt::AlignCenter | Qt::TextWordWrap, m_transport);
     }
-    // Pads: two rows of four, the bank played last (A: 1-8, B: 9-16)
+    // Pads: two rows of four, the bank played last (A: 1-8, B: 9-16); or the KeyLab mk3's twelve, three rows of four
     p.setFont(small);
     p.setPen(kDim);
-    p.drawText(QRectF(404, 38, 220, 16), Qt::AlignLeft | Qt::AlignVCenter, m_bank == 0 ? tr("Pads - bank A (1-8)") : tr("Pads - bank B (9-16)"));
-    for (int k = 0; k < 8; ++k) drawPad(p, QRectF(404 + (k % 4) * 54, 60 + (k / 4) * 54, 46, 46), m_bank * 8 + k);
+    if (m_padsShown == 12) {
+        p.drawText(QRectF(404, 38, 220, 16), Qt::AlignLeft | Qt::AlignVCenter, tr("Pads"));
+        for (int k = 0; k < 12; ++k) drawPad(p, QRectF(404 + (k % 4) * 54, 58 + (k / 4) * 50, 46, 44), k);
+    } else {
+        p.drawText(QRectF(404, 38, 220, 16), Qt::AlignLeft | Qt::AlignVCenter, m_bank == 0 ? tr("Pads - bank A (1-8)") : tr("Pads - bank B (9-16)"));
+        for (int k = 0; k < 8; ++k) drawPad(p, QRectF(404 + (k % 4) * 54, 60 + (k / 4) * 54, 46, 46), m_bank * 8 + k);
+    }
     // Nine knobs in a row, nine faders under them
     for (int i = 0; i < 9; ++i) {
         const qreal x = 662 + i * 37;

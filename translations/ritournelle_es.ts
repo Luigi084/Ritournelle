@@ -822,28 +822,36 @@
         <translation>%1 (conectado: %2)</translation>
     </message>
     <message>
-        <source>&amp;Automatic (the MiniLab 3 first when both are plugged in)</source>
-        <translation>&amp;Automático (primero el MiniLab 3 si los dos están conectados)</translation>
+        <source>&amp;Automatic (the MiniLab 3 first when several are plugged in)</source>
+        <translation>&amp;Automático (primero el MiniLab 3 si hay varios conectados)</translation>
     </message>
     <message>
-        <source>Main encoder: turn to change the sound, press for the next family. Pads of bank A: drums; bank B: one pad per loop layer, press to record, mute or hear, hold to remove. Knobs 1 and 2: volume and pan of the keys, 3 to 8: the sound. Faders 1 to 4: volume, reverb, chorus, drums; 5 to 9: volume of loop layers 1 to 5. Record, Play, Stop: the loop; Undo: its last layer; Metronome: on or off; Tap: tempo; Save: the project.</source>
-        <translation>Codificador principal: gira para cambiar el sonido, pulsa para la familia siguiente. Pads del banco A: batería; banco B: un pad por capa del bucle, pulsa para grabar, silenciar u oír, mantén para quitar. Perillas 1 y 2: volumen y panorama de las teclas, 3 a 8: el sonido. Faders 1 a 4: volumen, reverberación, chorus, batería; 5 a 9: volumen de las capas 1 a 5 del bucle. Record, Play, Stop: el bucle; Undo: su última capa; Metronome: activado o no; Tap: tempo; Save: el proyecto.</translation>
+        <source>Pads 1 to 8: drums; 9 to 12: one pad per loop layer (1 to 4), press to record, mute or hear, hold to remove.</source>
+        <translation>Pads 1 a 8: batería; 9 a 12: un pad por capa del bucle (1 a 4), pulsa para grabar, silenciar u oír, mantén para quitar.</translation>
+    </message>
+    <message>
+        <source>Pads of bank A: drums; bank B: one pad per loop layer, press to record, mute or hear, hold to remove.</source>
+        <translation>Pads del banco A: batería; banco B: un pad por capa del bucle, pulsa para grabar, silenciar u oír, mantén para quitar.</translation>
+    </message>
+    <message>
+        <source>Main encoder: turn to change the sound, press for the next family. %1 Knobs 1 and 2: volume and pan of the keys, 3 to 8: the sound. Faders 1 to 4: volume, reverb, chorus, drums; 5 to 9: volume of loop layers 1 to 5. Record, Play, Stop: the loop; Undo: its last layer; Metronome: on or off; Tap: tempo; Save: the project.</source>
+        <translation>Codificador principal: gira para cambiar el sonido, pulsa para la familia siguiente. %1 Perillas 1 y 2: volumen y panorama de las teclas, 3 a 8: el sonido. Faders 1 a 4: volumen, reverberación, chorus, batería; 5 a 9: volumen de las capas 1 a 5 del bucle. Record, Play, Stop: el bucle; Undo: su última capa; Metronome: activado o no; Tap: tempo; Save: el proyecto.</translation>
     </message>
     <message>
         <source>Main encoder: turn to change the sound, press for the next family. Pads of bank A: drums. Faders: volume, reverb, chorus, drums. Knobs 1 and 2: volume and pan of the keys. Loop: Shift + Pad 7 records, Shift + Pad 6 plays or stops, Shift + Pad 4 undoes; pads of bank B (Shift + Pad 2): one pad per layer, press to record, mute or hear, hold to remove. Notes repeating by themselves? The MiniLab's arpeggiator is on: Shift + Pad 1 turns it off.</source>
         <translation>Codificador principal: gíralo para cambiar de sonido, púlsalo para la familia siguiente. Pads del banco A: batería. Faders: volumen, reverberación, chorus, batería. Perillas 1 y 2: volumen y panorama del teclado. Bucle: Shift + Pad 7 graba, Shift + Pad 6 reproduce o detiene, Shift + Pad 4 deshace; pads del banco B (Shift + Pad 2): un pad por capa, pulsa para grabar, silenciar u oír, mantén para borrar. ¿Las notas se repiten solas? El arpegiador del MiniLab está activado: Shift + Pad 1 lo apaga.</translation>
     </message>
     <message>
-        <source>Looking for your keyboard (MiniLab 3 or KeyLab Essential mk3)... Plug it in with its USB cable.</source>
-        <translation>Buscando tu teclado (MiniLab 3 o KeyLab Essential mk3)... Conéctalo con su cable USB.</translation>
+        <source>Looking for your keyboard (MiniLab 3, KeyLab Essential mk3 or KeyLab mk3)... Plug it in with its USB cable.</source>
+        <translation>Buscando tu teclado (MiniLab 3, KeyLab Essential mk3 o KeyLab mk3)... Conéctalo con su cable USB.</translation>
     </message>
     <message>
         <source>Your %1 is not in DAW mode: press Shift + Pad 3 until its display shows DAW.</source>
         <translation>Tu %1 no está en modo DAW: pulsa Shift + Pad 3 hasta que su pantalla muestre DAW.</translation>
     </message>
     <message>
-        <source>Your %1 left its DAW program (another program was chosen on it): click Reconnect to give it back.</source>
-        <translation>Tu %1 ha salido de su programa DAW (se eligió otro programa en él): haz clic en Reconectar para devolvérselo.</translation>
+        <source>Your %1 is not in its DAW program: choose DAW with its Prog button, or click Reconnect.</source>
+        <translation>Tu %1 no está en su programa DAW: elige DAW con su botón Prog, o haz clic en Reconectar.</translation>
     </message>
     <message>
         <source>%1 connected.</source>
@@ -898,6 +906,10 @@
         <translation>Avanzar</translation>
     </message>
     <message>
+        <source>Back</source>
+        <translation>Atrás</translation>
+    </message>
+    <message>
         <source>Button %1</source>
         <translation>Botón %1</translation>
     </message>
@@ -910,8 +922,8 @@
         <translation>&lt;p&gt;Por %1. Página de descarga: %2&lt;/p&gt;</translation>
     </message>
     <message>
-        <source>&lt;p&gt;Free software for the Arturia MiniLab 3 and KeyLab Essential mk3: sounds, looper and recording.&lt;/p&gt;&lt;p&gt;Licence: GNU GPL version 3 or later. Source code and downloads: %1&lt;/p&gt;&lt;p&gt;Uses Qt (LGPL), FluidSynth (LGPL), labsupport by Simon Peter (BSD-2-Clause), RtMidi by Gary P. Scavone (MIT-like licence), miniaudio by David Reid (public domain), and the GeneralUser GS sounds by S. Christian Collins. MiniLab and KeyLab are trademarks of Arturia; Ritournelle is not affiliated with Arturia.&lt;/p&gt;</source>
-        <translation>&lt;p&gt;Software libre para Arturia MiniLab 3 y KeyLab Essential mk3: sonidos, looper y grabación.&lt;/p&gt;&lt;p&gt;Licencia: GNU GPL versión 3 o posterior. Código fuente y descargas: %1&lt;/p&gt;&lt;p&gt;Usa Qt (LGPL), FluidSynth (LGPL), labsupport de Simon Peter (BSD-2-Clause), RtMidi de Gary P. Scavone (licencia tipo MIT), miniaudio de David Reid (dominio público), y los sonidos GeneralUser GS de S. Christian Collins. MiniLab y KeyLab son marcas de Arturia; Ritournelle no está afiliado a Arturia.&lt;/p&gt;</translation>
+        <source>&lt;p&gt;Free software for the Arturia MiniLab 3, KeyLab Essential mk3 and KeyLab mk3: sounds, looper and recording.&lt;/p&gt;&lt;p&gt;Licence: GNU GPL version 3 or later. Source code and downloads: %1&lt;/p&gt;&lt;p&gt;Uses Qt (LGPL), FluidSynth (LGPL), labsupport by Simon Peter (BSD-2-Clause), RtMidi by Gary P. Scavone (MIT-like licence), miniaudio by David Reid (public domain), and the GeneralUser GS sounds by S. Christian Collins. MiniLab and KeyLab are trademarks of Arturia; Ritournelle is not affiliated with Arturia.&lt;/p&gt;</source>
+        <translation>&lt;p&gt;Software libre para Arturia MiniLab 3, KeyLab Essential mk3 y KeyLab mk3: sonidos, looper y grabación.&lt;/p&gt;&lt;p&gt;Licencia: GNU GPL versión 3 o posterior. Código fuente y descargas: %1&lt;/p&gt;&lt;p&gt;Usa Qt (LGPL), FluidSynth (LGPL), labsupport de Simon Peter (BSD-2-Clause), RtMidi de Gary P. Scavone (licencia tipo MIT), miniaudio de David Reid (dominio público), y los sonidos GeneralUser GS de S. Christian Collins. MiniLab y KeyLab son marcas de Arturia; Ritournelle no está afiliado a Arturia.&lt;/p&gt;</translation>
     </message>
     <message>
         <source>Close</source>
@@ -1690,6 +1702,10 @@
     <message>
         <source>Pads - bank B (9-16)</source>
         <translation>Pads - banco B (9-16)</translation>
+    </message>
+    <message>
+        <source>Pads</source>
+        <translation>Pads</translation>
     </message>
 </context>
 <context>

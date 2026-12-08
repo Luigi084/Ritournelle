@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #pragma once
+#include <array>
+
 #include <QColor>
 #include <QMainWindow>
 #include <QPointer>
@@ -121,11 +123,13 @@ private:
     QAction* m_diagnosticAction = nullptr;
     QAction* m_showNames = nullptr;
     QAction* m_fixedVelocity = nullptr;
+    std::array<int, 9> m_endlessKnob{64, 64, 64, 64, 64, 64, 64, 64, 64};   // knobs with no setting of their own
     QMenu* m_controllerMenu = nullptr;     // which keyboard to take when several are plugged in
     QActionGroup* m_controllers = nullptr;
     QAction* m_controllerAuto = nullptr;
     QAction* m_controllerMiniLab = nullptr;
     QAction* m_controllerKeyLab = nullptr;
+    QAction* m_controllerKeyLabMk3 = nullptr;
     QAction* m_systemLanguage = nullptr;
     QActionGroup* m_languages = nullptr;
     QAction* m_checkUpdates = nullptr;

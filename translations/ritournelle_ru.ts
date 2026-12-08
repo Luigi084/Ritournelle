@@ -822,28 +822,36 @@
         <translation>%1 (подключён: %2)</translation>
     </message>
     <message>
-        <source>&amp;Automatic (the MiniLab 3 first when both are plugged in)</source>
-        <translation>&amp;Автоматически (сначала MiniLab 3, если подключены обе)</translation>
+        <source>&amp;Automatic (the MiniLab 3 first when several are plugged in)</source>
+        <translation>&amp;Автоматически (сначала MiniLab 3, если подключено несколько)</translation>
     </message>
     <message>
-        <source>Main encoder: turn to change the sound, press for the next family. Pads of bank A: drums; bank B: one pad per loop layer, press to record, mute or hear, hold to remove. Knobs 1 and 2: volume and pan of the keys, 3 to 8: the sound. Faders 1 to 4: volume, reverb, chorus, drums; 5 to 9: volume of loop layers 1 to 5. Record, Play, Stop: the loop; Undo: its last layer; Metronome: on or off; Tap: tempo; Save: the project.</source>
-        <translation>Главный энкодер: поверните, чтобы сменить звук, нажмите для следующего семейства. Пэды банка A: ударные; банк B: по пэду на слой петли, нажмите для записи, отключения или прослушивания, удерживайте для удаления. Ручки 1 и 2: громкость и панорама клавиш, 3–8: звук. Фейдеры 1–4: громкость, реверберация, хорус, ударные; 5–9: громкость слоёв петли 1–5. Record, Play, Stop: петля; Undo: её последний слой; Metronome: вкл. или выкл.; Tap: темп; Save: проект.</translation>
+        <source>Pads 1 to 8: drums; 9 to 12: one pad per loop layer (1 to 4), press to record, mute or hear, hold to remove.</source>
+        <translation>Пэды 1–8: ударные; 9–12: по пэду на слой петли (1–4), нажмите для записи, отключения или прослушивания, удерживайте для удаления.</translation>
+    </message>
+    <message>
+        <source>Pads of bank A: drums; bank B: one pad per loop layer, press to record, mute or hear, hold to remove.</source>
+        <translation>Пэды банка A: ударные; банк B: по пэду на слой петли, нажмите для записи, отключения или прослушивания, удерживайте для удаления.</translation>
+    </message>
+    <message>
+        <source>Main encoder: turn to change the sound, press for the next family. %1 Knobs 1 and 2: volume and pan of the keys, 3 to 8: the sound. Faders 1 to 4: volume, reverb, chorus, drums; 5 to 9: volume of loop layers 1 to 5. Record, Play, Stop: the loop; Undo: its last layer; Metronome: on or off; Tap: tempo; Save: the project.</source>
+        <translation>Главный энкодер: поверните, чтобы сменить звук, нажмите для следующего семейства. %1 Ручки 1 и 2: громкость и панорама клавиш, 3–8: звук. Фейдеры 1–4: громкость, реверберация, хорус, ударные; 5–9: громкость слоёв петли 1–5. Record, Play, Stop: петля; Undo: её последний слой; Metronome: вкл. или выкл.; Tap: темп; Save: проект.</translation>
     </message>
     <message>
         <source>Main encoder: turn to change the sound, press for the next family. Pads of bank A: drums. Faders: volume, reverb, chorus, drums. Knobs 1 and 2: volume and pan of the keys. Loop: Shift + Pad 7 records, Shift + Pad 6 plays or stops, Shift + Pad 4 undoes; pads of bank B (Shift + Pad 2): one pad per layer, press to record, mute or hear, hold to remove. Notes repeating by themselves? The MiniLab's arpeggiator is on: Shift + Pad 1 turns it off.</source>
         <translation>Главный энкодер: поверните, чтобы сменить звук, нажмите — следующее семейство. Пэды банка A: ударные. Фейдеры: громкость, реверберация, хорус, ударные. Ручки 1 и 2: громкость и панорама клавиш. Луп: Shift + пэд 7 — запись, Shift + пэд 6 — воспроизведение/стоп, Shift + пэд 4 — отмена; пэды банка B (Shift + пэд 2): один пэд на слой, нажмите для записи, выключения или включения, удерживайте для удаления. Ноты повторяются сами? Включён арпеджиатор MiniLab: Shift + пэд 1 выключает его.</translation>
     </message>
     <message>
-        <source>Looking for your keyboard (MiniLab 3 or KeyLab Essential mk3)... Plug it in with its USB cable.</source>
-        <translation>Поиск вашей клавиатуры (MiniLab 3 или KeyLab Essential mk3)... Подключите её USB-кабелем.</translation>
+        <source>Looking for your keyboard (MiniLab 3, KeyLab Essential mk3 or KeyLab mk3)... Plug it in with its USB cable.</source>
+        <translation>Поиск вашей клавиатуры (MiniLab 3, KeyLab Essential mk3 или KeyLab mk3)... Подключите её USB-кабелем.</translation>
     </message>
     <message>
         <source>Your %1 is not in DAW mode: press Shift + Pad 3 until its display shows DAW.</source>
         <translation>Ваш %1 не в режиме DAW: нажимайте Shift + Pad 3, пока на экране не появится DAW.</translation>
     </message>
     <message>
-        <source>Your %1 left its DAW program (another program was chosen on it): click Reconnect to give it back.</source>
-        <translation>Ваша %1 вышла из программы DAW (на ней выбрана другая программа): нажмите «Переподключить», чтобы вернуть её.</translation>
+        <source>Your %1 is not in its DAW program: choose DAW with its Prog button, or click Reconnect.</source>
+        <translation>Ваша %1 не в программе DAW: выберите DAW кнопкой Prog или нажмите «Переподключить».</translation>
     </message>
     <message>
         <source>%1 connected.</source>
@@ -898,6 +906,10 @@
         <translation>Вперёд</translation>
     </message>
     <message>
+        <source>Back</source>
+        <translation>Назад</translation>
+    </message>
+    <message>
         <source>Button %1</source>
         <translation>Кнопка %1</translation>
     </message>
@@ -910,8 +922,8 @@
         <translation>&lt;p&gt;Автор: %1. Страница загрузки: %2&lt;/p&gt;</translation>
     </message>
     <message>
-        <source>&lt;p&gt;Free software for the Arturia MiniLab 3 and KeyLab Essential mk3: sounds, looper and recording.&lt;/p&gt;&lt;p&gt;Licence: GNU GPL version 3 or later. Source code and downloads: %1&lt;/p&gt;&lt;p&gt;Uses Qt (LGPL), FluidSynth (LGPL), labsupport by Simon Peter (BSD-2-Clause), RtMidi by Gary P. Scavone (MIT-like licence), miniaudio by David Reid (public domain), and the GeneralUser GS sounds by S. Christian Collins. MiniLab and KeyLab are trademarks of Arturia; Ritournelle is not affiliated with Arturia.&lt;/p&gt;</source>
-        <translation>&lt;p&gt;Свободная программа для Arturia MiniLab 3 и KeyLab Essential mk3: звуки, лупер и запись.&lt;/p&gt;&lt;p&gt;Лицензия: GNU GPL версии 3 или более поздней. Исходный код и загрузки: %1&lt;/p&gt;&lt;p&gt;Использует Qt (LGPL), FluidSynth (LGPL), labsupport Саймона Питера (BSD-2-Clause), RtMidi Гэри П. Скавоне (лицензия типа MIT), miniaudio Дэвида Рида (общественное достояние), а также звуки GeneralUser GS С. Кристиана Коллинза. MiniLab и KeyLab — товарные знаки Arturia; Ritournelle не связан с Arturia.&lt;/p&gt;</translation>
+        <source>&lt;p&gt;Free software for the Arturia MiniLab 3, KeyLab Essential mk3 and KeyLab mk3: sounds, looper and recording.&lt;/p&gt;&lt;p&gt;Licence: GNU GPL version 3 or later. Source code and downloads: %1&lt;/p&gt;&lt;p&gt;Uses Qt (LGPL), FluidSynth (LGPL), labsupport by Simon Peter (BSD-2-Clause), RtMidi by Gary P. Scavone (MIT-like licence), miniaudio by David Reid (public domain), and the GeneralUser GS sounds by S. Christian Collins. MiniLab and KeyLab are trademarks of Arturia; Ritournelle is not affiliated with Arturia.&lt;/p&gt;</source>
+        <translation>&lt;p&gt;Свободная программа для Arturia MiniLab 3, KeyLab Essential mk3 и KeyLab mk3: звуки, лупер и запись.&lt;/p&gt;&lt;p&gt;Лицензия: GNU GPL версии 3 или более поздней. Исходный код и загрузки: %1&lt;/p&gt;&lt;p&gt;Использует Qt (LGPL), FluidSynth (LGPL), labsupport Саймона Питера (BSD-2-Clause), RtMidi Гэри П. Скавоне (лицензия типа MIT), miniaudio Дэвида Рида (общественное достояние), а также звуки GeneralUser GS С. Кристиана Коллинза. MiniLab и KeyLab — товарные знаки Arturia; Ritournelle не связан с Arturia.&lt;/p&gt;</translation>
     </message>
     <message>
         <source>Close</source>
@@ -1690,6 +1702,10 @@
     <message>
         <source>Pads - bank B (9-16)</source>
         <translation>Пэды - банк B (9-16)</translation>
+    </message>
+    <message>
+        <source>Pads</source>
+        <translation>Пэды</translation>
     </message>
 </context>
 <context>

@@ -45,6 +45,7 @@ public:
     bool wrongMode() const { return m_wrongMode; }
     QString modelName() const;
     int family() const { return m_model ? static_cast<int>(m_model->family) : 0; }   // cs_family, 0 when none
+    int keyCount() const;                                     // 25, 49, 61 or 88 (MiniLab 3: 25)
     // The family to take when several devices are plugged in (cs_family; 0: automatic, the MiniLab 3 first).
     // Changing it while another device is open opens the preferred one, if it is there.
     void setPreferredFamily(int family);
@@ -123,6 +124,7 @@ private:
     std::unique_ptr<RtMidiIn> m_probeIn;
     std::unique_ptr<RtMidiOut> m_probeOut;
     std::unique_ptr<RtMidiIn> m_in;
+    std::unique_ptr<RtMidiIn> m_keysIn;   // the keys' own port, when the device has one
     std::unique_ptr<RtMidiOut> m_out;
     DevicePorts m_ports;
     const cs_model* m_model = nullptr;

@@ -3,6 +3,19 @@
 Each section `## <label> — <date>` becomes the text of the GitHub release and of the "Update available"
 window. / Chaque section devient le texte de la version sur GitHub et de la fenêtre « Mise à jour disponible ».
 
+## beta 0.5 — 2026-12-08
+
+- Arturia KeyLab 49/61/88 mk3 too: found by itself, its controls on its "DAW" port and its keys on its "MIDI" port
+  (both opened), its endless knobs moving the value from where it is, its 12 pads (1-8: drums, 9-12: loop layers
+  1-4), its Tap, Metro, Save, Undo buttons; touching a knob or fader no longer plays anything.
+- The keyboard drawn is the one plugged in, with its keys: 25, 49, 61 or 88 (the 88 from A0 to C8), its pads (8 of a
+  bank, or the KeyLab mk3's 12), nothing to choose; Keyboard > Controller only when several are plugged in.
+- Checked against Arturia's own DAW scripts (FL Studio) for the MiniLab 3, the KeyLab Essential mk3 and the KeyLab
+  mk3: every control number, pad note, display and light message. Two fixes from them: the KeyLab mk3's Save,
+  Quantize, Undo and Redo are CC 41-44 (40-43 on the Essential), and its pad lights start 00 02 03 (labsupport sent
+  04 02 03). / Vérifié avec les scripts DAW d'Arturia pour les trois claviers ; deux corrections pour le KeyLab mk3.
+- The status message for a KeyLab out of its DAW program tells about its Prog button.
+
 ## beta 0.4 — 2026-12-06
 
 - Arturia KeyLab Essential 49/61/88 mk3, to be confirmed on the device (labsupport's protocol, from Arturia's

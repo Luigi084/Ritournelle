@@ -163,13 +163,15 @@ static size_t value(const cs_model *m, cs_bar bar, int v, const char *l1, const 
 }
 
 /* The 12 DAW pads are LEDs 0x52-0x5D. The message is 15 bytes long: the last
- * data byte is a state (0 to 2; what 1 and 2 do is not known), 0 here. */
+ * data byte is a state (0 to 2; what 1 and 2 do is not known), 0 here. Like the
+ * display and connection messages it starts with 00 (Ritournelle: Arturia's own
+ * FL Studio script sends its LEDs as 00 02 03, never 04 02 03). */
 static size_t pad_light(const cs_model *m, int pad, int r, int g, int b, uint8_t *buf, size_t cap)
 {
     cs_out o;
     (void)m;
     cs_out_init(&o, buf, cap);
-    head(&o, 0x04, 0x02, 0x03);
+    head(&o, 0x00, 0x02, 0x03);
     cs_out_byte(&o, 0x52 + pad);
     cs_out_byte(&o, r);
     cs_out_byte(&o, g);

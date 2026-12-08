@@ -2,6 +2,7 @@
 #include "MiniLabDevice.h"
 
 #include <QMetaObject>
+#include <QTimer>
 
 #include "RtMidi.h"
 #include "device/OledText.h"
@@ -148,6 +149,18 @@ void MiniLabDevice::open(const DevicePorts& ports) {
         if (!in->isPortOpen()) return;
         in->ignoreTypes(false, true, true);   // SysEx wanted (identity); clock and active sensing ignored
         in->setCallback(&MiniLabDevice::onMidi, this);
+        std::unique_ptr<RtMidiIn> keys;
+        if (ports.keysInput >= 0) {   // the keys' own port (KeyLab mk3)
+            keys = std::make_unique<RtMidiIn>(RtMidi::UNSPECIFIED, kClientName, 1000);
+            keys->setErrorCallback(&errorCallback, this);
+            keys->openPort(static_cast<unsigned>(ports.keysInput), std::string(kClientName) + " keys");
+            if (keys->isPortOpen()) {
+                keys->ignoreTypes(false, true, true);
+                keys->setCallback(&MiniLabDevice::onMidi, this);
+            } else {
+                keys.reset();
+            }
+        }
         std::unique_ptr<RtMidiOut> out;
         if (ports.output >= 0) {
             out = std::make_unique<RtMidiOut>(RtMidi::UNSPECIFIED, kClientName);
@@ -156,10 +169,12 @@ void MiniLabDevice::open(const DevicePorts& ports) {
             if (!out->isPortOpen()) out.reset();
         }
         m_in = std::move(in);
+        m_keysIn = std::move(keys);
         m_out = std::move(out);
     } catch (const RtMidiError& e) {
         emit problem(QString::fromStdString(e.getMessage()));
         m_in.reset();
+        m_keysIn.reset();
         m_out.reset();
         return;
     }
@@ -186,7 +201,7 @@ void MiniLabDevice::openExtraPorts() {
     if (!m_model) return;
     for (int i = 0; i < m_systemIns.size(); ++i) {
         const std::string name = m_systemIns[i].toStdString();
-        if (name == m_ports.inputName || identifyPort(name).model != m_model) continue;
+        if (name == m_ports.inputName || name == m_ports.keysInputName || identifyPort(name).model != m_model) continue;
         try {
             auto port = std::make_unique<ExtraPort>();
             port->self = this;
@@ -230,6 +245,8 @@ void MiniLabDevice::close(bool notify) {
     closeExtraPorts();
     if (m_in) m_in->cancelCallback();
     m_in.reset();
+    if (m_keysIn) m_keysIn->cancelCallback();
+    m_keysIn.reset();
     m_out.reset();
     m_ports = DevicePorts{};
     m_model = nullptr;
@@ -387,24 +404,39 @@ void MiniLabDevice::handle(const QByteArray& msg) {
 }
 
 bool MiniLabDevice::keyLabCommand(int status, int d1, int d2, const QByteArray& msg) {
-    // KeyLab Essential mk3, DAW program, channel 1 (labsupport's table; to be confirmed on the device).
-    if (family() != CS_FAMILY_KEYLAB_ESSENTIAL_MK3 || status != 0xB0) return false;
+    // The KeyLab buttons labsupport leaves out, in their DAW program on channel 1. The numbers are those of
+    // Arturia's own FL Studio scripts for each keyboard; the two families differ from Save on.
+    const int fam = family();
+    if ((fam != CS_FAMILY_KEYLAB_ESSENTIAL_MK3 && fam != CS_FAMILY_KEYLAB_MK3) || status != 0xB0) return false;
+    const bool essential = fam == CS_FAMILY_KEYLAB_ESSENTIAL_MK3;
+    // The KeyLab mk3 tells when a knob or fader is touched (knobs 1-8: CC 8-15; faders 1-8: CC 28-31 and 33-36;
+    // knob 9 and fader 9: CC 38 and 37): nothing to play.
+    if (!essential && ((d1 >= 8 && d1 <= 15) || (d1 >= 28 && d1 <= 38 && d1 != 32))) {
+        emit midiLogged(true, msg, QStringLiteral("Touch CC %1 %2").arg(d1).arg(d2 ? QStringLiteral("on") : QStringLiteral("off")));
+        return true;
+    }
     const bool down = d2 >= 64;
     int command = -1;
     QString name;
-    switch (d1) {
-    case 23:   // Tap: the same as the MiniLab's Shift + Pad 8
+    if (d1 == 23) {   // Tap: the same as the MiniLab's Shift + Pad 8
         emit midiLogged(true, msg, QStringLiteral("Tap tempo %1").arg(down ? QStringLiteral("down") : QStringLiteral("up")));
         emit buttonChanged(CS_BTN_TAP, down);
         return true;
-    case 27: command = Metronome; name = QStringLiteral("Metronome"); break;
-    case 40: command = Save; name = QStringLiteral("Save"); break;
-    case 41: command = Quantize; name = QStringLiteral("Quantize"); break;
-    case 42: command = Undo; name = QStringLiteral("Undo"); break;
-    case 43: command = Redo; name = QStringLiteral("Redo"); break;
-    case 118: command = Bank; name = QStringLiteral("Bank"); break;
-    case 119: command = Part; name = QStringLiteral("Part"); break;
-    default: return false;
+    }
+    if (d1 == 27) {
+        command = Metronome;
+        name = QStringLiteral("Metronome");
+    } else if (d1 >= (essential ? 40 : 41) && d1 <= (essential ? 43 : 44)) {
+        static const Command order[4] = {Save, Quantize, Undo, Redo};
+        static const char* names[4] = {"Save", "Quantize", "Undo", "Redo"};
+        const int i = d1 - (essential ? 40 : 41);
+        command = order[i];
+        name = QString::fromLatin1(names[i]);
+    } else if (essential && (d1 == 118 || d1 == 119)) {
+        command = d1 == 118 ? Bank : Part;
+        name = d1 == 118 ? QStringLiteral("Bank") : QStringLiteral("Part");
+    } else {
+        return false;
     }
     m_lastActivity.restart();
     emit midiLogged(true, msg, QStringLiteral("%1 button %2").arg(name, down ? QStringLiteral("down") : QStringLiteral("up")));
@@ -413,6 +445,8 @@ bool MiniLabDevice::keyLabCommand(int status, int d1, int d2, const QByteArray& 
     emit commandButton(command, down);
     return true;
 }
+
+int MiniLabDevice::keyCount() const { return keyCountOf(m_model); }
 
 void MiniLabDevice::handleChannel(const QByteArray& msg) {
     const auto at = [&](int i) { return i < msg.size() ? static_cast<uint8_t>(msg[i]) : 0; };
@@ -437,9 +471,10 @@ void MiniLabDevice::handleChannel(const QByteArray& msg) {
     case CS_EV_PAD:
         emit midiLogged(true, msg, e.value ? QStringLiteral("Pad %1 pressed, velocity %2").arg(e.index + 1).arg(e.value)
                                            : QStringLiteral("Pad %1 released").arg(e.index + 1));
-        // The MiniLab 3 tells its bank by SysEx; the others by the pad played (1-8: A, 9-16: B). Their lights of
-        // the bank not shown are ignored by the device: sent again when it shows.
-        if (e.value && family() != CS_FAMILY_MINILAB3 && m_padBank != e.index / 8) {
+        // The MiniLab 3 tells its bank by SysEx; the KeyLab Essential mk3 by the pad played (1-8: A, 9-16: B).
+        // Its lights of the bank not shown are ignored by the device: sent again when it shows. (The KeyLab mk3
+        // shows its 12 DAW pads at once.)
+        if (e.value && family() == CS_FAMILY_KEYLAB_ESSENTIAL_MK3 && m_padBank != e.index / 8) {
             m_padBank = e.index / 8;
             relightPads();
             emit padBankChanged(m_padBank);

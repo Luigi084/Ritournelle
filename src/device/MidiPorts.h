@@ -27,9 +27,10 @@ std::vector<std::string> nameCandidates(const std::string& systemName);
 // The ports to open for the first supported device found among the system's ports.
 struct DevicePorts {
     const cs_model* model = nullptr;
-    int input = -1;    // carries the keys and the controls
+    int input = -1;    // carries the controls (and the keys, but on the KeyLab mk3)
     int output = -1;   // takes the display and the lights
-    std::string inputName, outputName;
+    int keysInput = -1;   // the keys when they come on a port of their own (KeyLab mk3: "MIDI" beside "DAW")
+    std::string inputName, outputName, keysInputName;
     bool found() const { return model != nullptr && input >= 0; }
     bool canDisplay() const { return found() && output >= 0; }
 };
@@ -37,6 +38,9 @@ struct DevicePorts {
 // the MiniLab 3, then any other.
 DevicePorts chooseDevicePorts(const std::vector<std::string>& inputs, const std::vector<std::string>& outputs,
                               int preferredFamily = 0);
+// A model's keys, from its name: "KeyLab Essential 61 mk3" 61, "KeyLab 88 mk3" 88; the MiniLab 3 and any
+// name without a size, 25.
+int keyCountOf(const cs_model* model);
 // The supported devices among the system's input ports, each once, in the order of the ports.
 std::vector<const cs_model*> modelsPresent(const std::vector<std::string>& inputs);
 

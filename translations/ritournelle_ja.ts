@@ -822,28 +822,36 @@
         <translation>%1（接続中：%2）</translation>
     </message>
     <message>
-        <source>&amp;Automatic (the MiniLab 3 first when both are plugged in)</source>
-        <translation>自動(&amp;A)（両方接続時は MiniLab 3 を優先）</translation>
+        <source>&amp;Automatic (the MiniLab 3 first when several are plugged in)</source>
+        <translation>自動(&amp;A)（複数接続時は MiniLab 3 を優先）</translation>
     </message>
     <message>
-        <source>Main encoder: turn to change the sound, press for the next family. Pads of bank A: drums; bank B: one pad per loop layer, press to record, mute or hear, hold to remove. Knobs 1 and 2: volume and pan of the keys, 3 to 8: the sound. Faders 1 to 4: volume, reverb, chorus, drums; 5 to 9: volume of loop layers 1 to 5. Record, Play, Stop: the loop; Undo: its last layer; Metronome: on or off; Tap: tempo; Save: the project.</source>
-        <translation>メインエンコーダー：回して音色を変更、押して次のカテゴリー。バンク A のパッド：ドラム。バンク B：ループのレイヤーごとに 1 パッド、押して録音・ミュート・再生、長押しで削除。ノブ 1 と 2：鍵盤の音量とパン、3〜8：音色。フェーダー 1〜4：音量、リバーブ、コーラス、ドラム。5〜9：ループのレイヤー 1〜5 の音量。Record、Play、Stop：ループ。Undo：最後のレイヤー。Metronome：オン/オフ。Tap：テンポ。Save：プロジェクト。</translation>
+        <source>Pads 1 to 8: drums; 9 to 12: one pad per loop layer (1 to 4), press to record, mute or hear, hold to remove.</source>
+        <translation>パッド 1〜8：ドラム。9〜12：ループのレイヤーごとに 1 パッド（1〜4）、押して録音・ミュート・再生、長押しで削除。</translation>
+    </message>
+    <message>
+        <source>Pads of bank A: drums; bank B: one pad per loop layer, press to record, mute or hear, hold to remove.</source>
+        <translation>バンク A のパッド：ドラム。バンク B：ループのレイヤーごとに 1 パッド、押して録音・ミュート・再生、長押しで削除。</translation>
+    </message>
+    <message>
+        <source>Main encoder: turn to change the sound, press for the next family. %1 Knobs 1 and 2: volume and pan of the keys, 3 to 8: the sound. Faders 1 to 4: volume, reverb, chorus, drums; 5 to 9: volume of loop layers 1 to 5. Record, Play, Stop: the loop; Undo: its last layer; Metronome: on or off; Tap: tempo; Save: the project.</source>
+        <translation>メインエンコーダー：回して音色を変更、押して次のカテゴリー。%1ノブ 1 と 2：鍵盤の音量とパン、3〜8：音色。フェーダー 1〜4：音量、リバーブ、コーラス、ドラム。5〜9：ループのレイヤー 1〜5 の音量。Record、Play、Stop：ループ。Undo：最後のレイヤー。Metronome：オン/オフ。Tap：テンポ。Save：プロジェクト。</translation>
     </message>
     <message>
         <source>Main encoder: turn to change the sound, press for the next family. Pads of bank A: drums. Faders: volume, reverb, chorus, drums. Knobs 1 and 2: volume and pan of the keys. Loop: Shift + Pad 7 records, Shift + Pad 6 plays or stops, Shift + Pad 4 undoes; pads of bank B (Shift + Pad 2): one pad per layer, press to record, mute or hear, hold to remove. Notes repeating by themselves? The MiniLab's arpeggiator is on: Shift + Pad 1 turns it off.</source>
         <translation>メインエンコーダー：回すと音色を切り替え、押すと次のカテゴリーへ。バンク A のパッド：ドラム。フェーダー：音量、リバーブ、コーラス、ドラム。ノブ 1 と 2：鍵盤の音量とパン。ループ：Shift + パッド 7 で録音、Shift + パッド 6 で再生／停止、Shift + パッド 4 で元に戻す。バンク B のパッド（Shift + パッド 2）：1 パッドに 1 レイヤー、押すと録音・ミュート・オン、長押しで消去。音が勝手に繰り返す？MiniLab のアルペジエーターがオンです：Shift + パッド 1 でオフにします。</translation>
     </message>
     <message>
-        <source>Looking for your keyboard (MiniLab 3 or KeyLab Essential mk3)... Plug it in with its USB cable.</source>
-        <translation>キーボード（MiniLab 3 または KeyLab Essential mk3）を探しています... USB ケーブルで接続してください。</translation>
+        <source>Looking for your keyboard (MiniLab 3, KeyLab Essential mk3 or KeyLab mk3)... Plug it in with its USB cable.</source>
+        <translation>キーボード（MiniLab 3、KeyLab Essential mk3 または KeyLab mk3）を探しています... USB ケーブルで接続してください。</translation>
     </message>
     <message>
         <source>Your %1 is not in DAW mode: press Shift + Pad 3 until its display shows DAW.</source>
         <translation>%1 が DAW モードになっていません。画面に DAW と表示されるまで Shift + Pad 3 を押してください。</translation>
     </message>
     <message>
-        <source>Your %1 left its DAW program (another program was chosen on it): click Reconnect to give it back.</source>
-        <translation>%1 が DAW プログラムを離れました（本体で別のプログラムが選ばれました）：「再接続」をクリックすると戻ります。</translation>
+        <source>Your %1 is not in its DAW program: choose DAW with its Prog button, or click Reconnect.</source>
+        <translation>%1 が DAW プログラムになっていません：Prog ボタンで DAW を選ぶか、「再接続」をクリックしてください。</translation>
     </message>
     <message>
         <source>%1 connected.</source>
@@ -898,6 +906,10 @@
         <translation>早送り</translation>
     </message>
     <message>
+        <source>Back</source>
+        <translation>戻る</translation>
+    </message>
+    <message>
         <source>Button %1</source>
         <translation>ボタン %1</translation>
     </message>
@@ -910,8 +922,8 @@
         <translation>&lt;p&gt;作者：%1。ダウンロードページ：%2&lt;/p&gt;</translation>
     </message>
     <message>
-        <source>&lt;p&gt;Free software for the Arturia MiniLab 3 and KeyLab Essential mk3: sounds, looper and recording.&lt;/p&gt;&lt;p&gt;Licence: GNU GPL version 3 or later. Source code and downloads: %1&lt;/p&gt;&lt;p&gt;Uses Qt (LGPL), FluidSynth (LGPL), labsupport by Simon Peter (BSD-2-Clause), RtMidi by Gary P. Scavone (MIT-like licence), miniaudio by David Reid (public domain), and the GeneralUser GS sounds by S. Christian Collins. MiniLab and KeyLab are trademarks of Arturia; Ritournelle is not affiliated with Arturia.&lt;/p&gt;</source>
-        <translation>&lt;p&gt;Arturia MiniLab 3 と KeyLab Essential mk3 のためのフリーソフトウェア：音色、ルーパー、録音。&lt;/p&gt;&lt;p&gt;ライセンス：GNU GPL バージョン 3 以降。ソースコードとダウンロード：%1&lt;/p&gt;&lt;p&gt;Qt（LGPL）、FluidSynth（LGPL）、Simon Peter による labsupport（BSD-2-Clause）、Gary P. Scavone による RtMidi（MIT 系ライセンス）、David Reid による miniaudio（パブリックドメイン）、S. Christian Collins による GeneralUser GS の音色を使用しています。MiniLab と KeyLab は Arturia の商標です。Ritournelle は Arturia とは関係ありません。&lt;/p&gt;</translation>
+        <source>&lt;p&gt;Free software for the Arturia MiniLab 3, KeyLab Essential mk3 and KeyLab mk3: sounds, looper and recording.&lt;/p&gt;&lt;p&gt;Licence: GNU GPL version 3 or later. Source code and downloads: %1&lt;/p&gt;&lt;p&gt;Uses Qt (LGPL), FluidSynth (LGPL), labsupport by Simon Peter (BSD-2-Clause), RtMidi by Gary P. Scavone (MIT-like licence), miniaudio by David Reid (public domain), and the GeneralUser GS sounds by S. Christian Collins. MiniLab and KeyLab are trademarks of Arturia; Ritournelle is not affiliated with Arturia.&lt;/p&gt;</source>
+        <translation>&lt;p&gt;Arturia MiniLab 3、KeyLab Essential mk3、KeyLab mk3 のためのフリーソフトウェア：音色、ルーパー、録音。&lt;/p&gt;&lt;p&gt;ライセンス：GNU GPL バージョン 3 以降。ソースコードとダウンロード：%1&lt;/p&gt;&lt;p&gt;Qt（LGPL）、FluidSynth（LGPL）、Simon Peter による labsupport（BSD-2-Clause）、Gary P. Scavone による RtMidi（MIT 系ライセンス）、David Reid による miniaudio（パブリックドメイン）、S. Christian Collins による GeneralUser GS の音色を使用しています。MiniLab と KeyLab は Arturia の商標です。Ritournelle は Arturia とは関係ありません。&lt;/p&gt;</translation>
     </message>
     <message>
         <source>Close</source>
@@ -1690,6 +1702,10 @@
     <message>
         <source>Pads - bank B (9-16)</source>
         <translation>パッド - バンク B (9-16)</translation>
+    </message>
+    <message>
+        <source>Pads</source>
+        <translation>パッド</translation>
     </message>
 </context>
 <context>

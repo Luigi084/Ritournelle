@@ -116,6 +116,17 @@ DevicePorts choosePorts(const std::vector<std::string>& inputs, const std::vecto
         }
     }
     if (!d.found()) return d;
+    // The keys on a port of their own, when the device's controls port does not carry them.
+    if (!(identifyPort(d.inputName).roles & CS_ROLE_KEYS)) {
+        for (size_t i = 0; i < inputs.size(); ++i) {
+            const PortMatch p = identifyPort(inputs[i]);
+            if (static_cast<int>(i) != d.input && p.model == d.model && (p.roles & CS_ROLE_KEYS)) {
+                d.keysInput = static_cast<int>(i);
+                d.keysInputName = inputs[i];
+                break;
+            }
+        }
+    }
     for (int pass = 0; pass < 2 && d.output < 0; ++pass) {
         for (size_t i = 0; i < outputs.size(); ++i) {
             const PortMatch p = identifyPort(outputs[i]);
@@ -136,6 +147,20 @@ DevicePorts choosePorts(const std::vector<std::string>& inputs, const std::vecto
 DevicePorts chooseDevicePorts(const std::vector<std::string>& inputs, const std::vector<std::string>& outputs, int preferredFamily) {
     const DevicePorts first = choosePorts(inputs, outputs, preferredFamily ? preferredFamily : CS_FAMILY_MINILAB3);
     return first.found() ? first : choosePorts(inputs, outputs, 0);
+}
+
+int keyCountOf(const cs_model* model) {
+    if (!model || !model->name) return 25;
+    const std::string name = model->name;
+    for (const int size : {25, 37, 49, 61, 88}) {
+        const std::string n = std::to_string(size);
+        for (size_t at = name.find(n); at != std::string::npos; at = name.find(n, at + 1)) {
+            const bool before = at == 0 || name[at - 1] == ' ';
+            const bool after = at + n.size() == name.size() || name[at + n.size()] == ' ';
+            if (before && after) return size;
+        }
+    }
+    return 25;
 }
 
 std::vector<const cs_model*> modelsPresent(const std::vector<std::string>& inputs) {
