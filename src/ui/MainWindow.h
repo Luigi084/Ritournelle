@@ -3,6 +3,7 @@
 #include <array>
 
 #include <QColor>
+#include <QHash>
 #include <QMainWindow>
 #include <QPointer>
 #include <QString>
@@ -81,6 +82,9 @@ private:
     QAction* m_importFolder = nullptr;
     QAction* m_exportMidi = nullptr;
     QTimer* m_blinkTimer = nullptr;
+    QTimer* m_lampTimer = nullptr;          // the transport lamps, the metronome's beat
+    QHash<int, QRgb> m_lampsSent;           // by cs_button: what the keyboard shows, sent once
+    void updateLamps();
     bool m_blink = false;
     QColor m_loopPadSent[8];
     qint64 m_loopPadDown[8] = {};          // when each pad 9-16 was pressed (ms)
@@ -103,6 +107,8 @@ private:
     QAction* m_loopRecord = nullptr;
     QAction* m_loopPlay = nullptr;
     QAction* m_loopUndo = nullptr;
+    QAction* m_loopRedo = nullptr;
+    QAction* m_loopQuantize = nullptr;
     QAction* m_loopClear = nullptr;
     QAction* m_loopCopy = nullptr;
     QAction* m_loopPaste = nullptr;
@@ -110,6 +116,7 @@ private:
     QAction* m_loopRemoveBlock = nullptr;
     QMenu* m_helpMenu = nullptr;
     QAction* m_quit = nullptr;
+    QAction* m_audioOutput = nullptr;
     QAction* m_takeAction = nullptr;
     QAction* m_newProject = nullptr;
     QAction* m_openProject = nullptr;

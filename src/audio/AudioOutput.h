@@ -8,9 +8,9 @@
 
 namespace rt::audio {
 
-// The sound card: a stereo output stream on the system's default output device, through miniaudio
-// (WASAPI then DirectSound on Windows, Core Audio on macOS, PulseAudio / PipeWire then ALSA on Linux).
-// On Windows and macOS the stream follows the default device when the user changes it. No Qt here.
+// The sound card: a stereo output stream, through miniaudio (WASAPI then DirectSound on Windows, Core Audio on
+// macOS, PulseAudio / PipeWire then ALSA on Linux), on the system's default output device or the one chosen.
+// On the default device, on Windows and macOS, the stream follows the system when the user changes it. No Qt here.
 //
 // render is called on the audio thread for every buffer: it must fill frames * 2 interleaved floats and
 // never wait (no lock that the GUI may hold for long, no allocation, no file).
@@ -19,6 +19,23 @@ public:
     using RenderFn = std::function<void(float* interleaved, unsigned frames)>;
     // The stream stopped by itself (device unplugged, driver error...): called on any thread.
     using ProblemFn = std::function<void(const std::string& text)>;
+
+    // An output device: id is miniaudio's identifier written as text (kept in the settings, the same from one
+    // start to the next), name is what the system calls it.
+    struct DeviceInfo {
+        std::string id, name;
+        bool isDefault = false;
+    };
+    static std::vector<DeviceInfo> devices();
+
+    // What the user chose: a device (empty: the system's default), the frames of a buffer (0: automatic),
+    // the exclusive mode (WASAPI only: the device for Ritournelle alone, the shortest delay).
+    struct Choice {
+        std::string deviceId;
+        unsigned bufferFrames = 0;
+        bool exclusive = false;
+    };
+    static unsigned automaticFrames(bool exclusive) { return exclusive ? 128 : 256; }
 
     AudioOutput(RenderFn render, ProblemFn problem);
     ~AudioOutput();
@@ -29,12 +46,18 @@ public:
     // may choose another). On failure, error says why (English, technical) and noDevice() tells whether
     // there was simply no output device.
     bool open(std::string& error, unsigned bufferFrames = 256);
+    // The same with a choice. A device that is not there any more, or an exclusive mode the system refuses,
+    // falls back to the default device or the shared mode: notes says so (English), empty when all was granted.
+    bool open(std::string& error, const Choice& choice, std::string& notes);
     void close();
     bool isOpen() const;
     bool noDevice() const { return m_noDevice; }
 
     unsigned sampleRate() const { return m_rate; }
     double latencyMs() const;              // what the system really uses: period x periods
+    unsigned periodFrames() const;         // the frames of a period the system granted
+    unsigned periods() const;
+    bool exclusive() const { return m_exclusive; }
     const std::string& deviceName() const { return m_device; }
     std::string apiName() const { return m_api; }
 
@@ -45,6 +68,7 @@ public:
         double maxRenderMs = 0;
         double maxGapMs = 0;
         unsigned lastFrames = 0;
+        double meanGapMs = 0;   // the time between two buffers, measured on the audio thread (the real period)
     };
     Stats stats() const;
     void resetStats();
@@ -69,6 +93,8 @@ private:
     std::atomic<double> m_maxRender{0};
     std::atomic<double> m_maxGap{0};
     std::atomic<unsigned> m_lastFrames{0};
+    std::atomic<double> m_meanGap{0};
+    bool m_exclusive = false;
     long long m_lastStart = 0;            // audio thread only
 };
 

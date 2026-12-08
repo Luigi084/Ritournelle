@@ -40,6 +40,28 @@ int nextCategoryStart(const std::vector<Sound>& sounds, int from) {
     return from;
 }
 
+int previousCategoryStart(const std::vector<Sound>& sounds, int from) {
+    const int n = static_cast<int>(sounds.size());
+    if (n == 0) return -1;
+    if (from < 0 || from >= n) return 0;
+    // Back to the last sound of another family, then to the first of that family.
+    const int cat = sounds[from].category();
+    int i = from;
+    int k = 1;
+    for (; k < n; ++k) {
+        i = (from - k + n) % n;
+        if (sounds[i].category() != cat) break;
+    }
+    if (k == n) return from;   // one family only
+    const int prev = sounds[i].category();
+    for (int j = 1; j < n; ++j) {
+        const int before = (i - 1 + n) % n;
+        if (sounds[before].category() != prev) break;
+        i = before;
+    }
+    return i;
+}
+
 int padDrumNote(int pad) {
     static const int notes[16] = {
         36, 38, 42, 46, 39, 45, 50, 49,    // kick, snare, closed hi-hat, open hi-hat, clap, low tom, high tom, crash

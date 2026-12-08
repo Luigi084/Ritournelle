@@ -67,6 +67,90 @@ static Sound sound(int program, const char* name) {
     return s;
 }
 
+// Redo and quantize: a layer undone comes back as it was, the loop going on; quantize places the notes of the
+// last layer on a sixteenth of the loop (a free loop: of its first recording) and gives them back as played.
+static void redoAndQuantize() {
+    Looper l;
+    l.setTiming(50000, 0);
+    Recorder r;
+    LoopGrid free;
+    l.setGrid(free);
+    run(l, r, 500);
+    // A free loop of 16000 frames: a sixteenth is 1000 frames.
+    l.record(sound(0, "Piano"));
+    l.input(0x90, 60, 100);
+    run(l, r, 4000);
+    l.input(0x80, 60, 0);
+    run(l, r, 12000);
+    l.record(sound(0, "Piano"));
+    CHECK(l.state() == Looper::State::Playing);
+    CHECK(l.length() == 16000);
+    // A second layer: a note 2300 frames into the turn, held 1500.
+    const uint64_t turn = r.frame;
+    CHECK((turn - (turn - turn % 16000)) % 16000 == r.frame % 16000);
+    l.record(sound(33, "Bass"));
+    run(l, r, 2300);
+    l.input(0x90, 40, 100);
+    run(l, r, 1500);
+    l.input(0x80, 40, 0);
+    run(l, r, 16000 - 3800);
+    l.record(sound(33, "Bass"));
+    CHECK(l.layers().size() == 2);
+    const auto noteOn = [&l](int layer) -> int64_t {
+        for (const LoopEvent& e : l.layers()[layer].events)
+            if ((e.status & 0xF0) == 0x90 && e.d2 > 0) return e.frame;
+        return -1;
+    };
+    const auto noteOff = [&l](int layer) -> int64_t {
+        for (const LoopEvent& e : l.layers()[layer].events)
+            if ((e.status & 0xF0) == 0x80 || ((e.status & 0xF0) == 0x90 && e.d2 == 0)) return e.frame;
+        return -1;
+    };
+    const int64_t played = noteOn(1);
+    std::printf("bass note at %lld, off at %lld\n", static_cast<long long>(played), static_cast<long long>(noteOff(1)));
+    CHECK(played >= 2200 && played <= 2400);
+    CHECK(l.quantizeLast() == 1);
+    CHECK(noteOn(1) == 2000);                           // the nearest sixteenth
+    CHECK(noteOff(1) - noteOn(1) == 1500);              // the same length
+    CHECK(noteOn(0) == 0);                              // the other layer untouched
+    CHECK(l.quantizeLast() == -1);                      // again: as played
+    CHECK(noteOn(1) == played);
+    CHECK(l.quantizeLast() == 1);
+    // Undo, then redo: the bass back (quantized as it was), the loop playing all along.
+    CHECK(!l.canRedo());
+    CHECK(l.undo());
+    CHECK(l.layers().size() == 1 && l.canRedo());
+    CHECK(l.redo());
+    CHECK(l.layers().size() == 2 && l.layers()[1].sound.name == "Bass" && noteOn(1) == 2000);
+    CHECK(l.state() == Looper::State::Playing);
+    CHECK(!l.redo());
+    r.log.clear();
+    run(l, r, 32000);
+    CHECK(r.notesOn(0x92).size() == 2);                 // heard again, every turn
+    // Undo everything: the loop is gone; redo brings it back, playing.
+    CHECK(l.undo() && l.undo());
+    CHECK(l.state() == Looper::State::Empty);
+    CHECK(l.redo());
+    CHECK(l.layers().size() == 1 && l.state() == Looper::State::Playing && l.length() == 16000);
+    CHECK(l.redo());
+    CHECK(l.layers().size() == 2);
+    // A new recording forgets what was undone.
+    CHECK(l.undo());
+    l.record(sound(48, "Strings"));
+    CHECK(!l.canRedo());
+    l.undo();
+    CHECK(!l.redo());
+    // A loop in bars: a sixteenth of a beat (120 a minute at 50 kHz: a beat is 25000 frames, 6250 a sixteenth).
+    l.clear();
+    LoopGrid bars;
+    bars.bars = true;
+    bars.bpm = 120;
+    bars.beatsPerBar = 4;
+    bars.barCount = 1;
+    l.setGrid(bars);
+    CHECK(l.quantizeLast() == 0);                       // nothing yet
+}
+
 int main() {
     Looper::setTestClock(&testClock);
     Looper l;
@@ -605,6 +689,7 @@ int main() {
         CHECK(b.layers()[0].units == 2 && b.length() == 200000);
     }
 
+    redoAndQuantize();
     std::printf("%d checks, %d failures\n", g_checks, g_failures);
     return g_failures == 0 ? 0 : 1;
 }

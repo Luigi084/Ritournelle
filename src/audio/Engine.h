@@ -10,6 +10,7 @@
 #include <memory>
 #include <vector>
 
+#include "audio/AudioOutput.h"
 #include "audio/Looper.h"
 #include "audio/Performance.h"
 #include "audio/Sounds.h"
@@ -57,6 +58,14 @@ public:
     QString apiName() const;
     unsigned sampleRate() const;
     double latencyMs() const;
+    // The sound output chosen (device, buffer, exclusive mode): opened again at once when the sound runs.
+    void setOutputChoice(const AudioOutput::Choice& c);
+    const AudioOutput::Choice& outputChoice() const { return m_choice; }
+    QString outputNotes() const { return m_outputNotes; }   // what could not be granted, last time (English)
+    unsigned periodFrames() const;
+    unsigned periods() const;
+    bool exclusiveOutput() const;
+    double measuredPeriodMs() const;   // the real time between two buffers, measured
     // One line on the running output for the diagnostic (English): system, device, rate, buffers, and what
     // the audio thread measured since the last call (longest render, longest gap between two buffers).
     QString audioReport();
@@ -73,7 +82,9 @@ public:
     void selectSound(int index);
     void step(int delta);                                  // next / previous sound (wraps)
     void nextCategory();                                   // first sound of the next family
+    void previousCategory();                               // first sound of the family before
     void selectKit(int index);
+    void stepKit(int delta);                               // next / previous drum kit of the pads (wraps)
     int level(Level l) const { return m_levels[l]; }
     void setLevel(Level l, int value);
     // Sound controls of the keys (knobs 3 to 8, see Synth::Control): heard at once, recorded in the loop and
@@ -98,6 +109,8 @@ public:
     void loopTogglePlay();
     void loopStop();
     bool loopUndo();
+    bool loopRedo();       // the last layer undone back (Looper::redo)
+    int loopQuantize();    // the last layer on the grid, or back as played (Looper::quantizeLast)
     void loopClear();
     void loopMute(int layer, bool muted);
     void loopRemove(int layer);
@@ -182,6 +195,8 @@ private:
     void save() const;
 
     std::unique_ptr<AudioOutput> m_output;
+    AudioOutput::Choice m_choice;
+    QString m_outputNotes;
     std::unique_ptr<Synth> m_synth;
     std::atomic<Synth*> m_live{nullptr};      // read by the audio thread
     std::atomic<float> m_peakL{0.0f};

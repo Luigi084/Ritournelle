@@ -128,20 +128,34 @@ QString Engine::deviceName() const { return m_output ? QString::fromStdString(m_
 QString Engine::apiName() const { return m_output ? QString::fromStdString(m_output->apiName()) : QString(); }
 unsigned Engine::sampleRate() const { return m_output && m_output->isOpen() ? m_output->sampleRate() : 0; }
 double Engine::latencyMs() const { return m_output ? m_output->latencyMs() : 0.0; }
+unsigned Engine::periodFrames() const { return m_output ? m_output->periodFrames() : 0; }
+unsigned Engine::periods() const { return m_output ? m_output->periods() : 0; }
+bool Engine::exclusiveOutput() const { return m_output && m_output->isOpen() && m_output->exclusive(); }
+double Engine::measuredPeriodMs() const { return m_output && m_output->isOpen() ? m_output->stats().meanGapMs : 0.0; }
+
+void Engine::setOutputChoice(const AudioOutput::Choice& c) {
+    m_choice = c;
+    // Opened again now if the sound was started (or tried); otherwise at start.
+    if (m_state != State::Off && m_state != State::NoBank && m_state != State::BankError && !m_bankPath.isEmpty()) openOutput();
+}
 
 QString Engine::audioReport() {
     if (!m_output || !m_output->isOpen()) return QStringLiteral("Audio: not running (%1)").arg(m_detail.isEmpty() ? QStringLiteral("-") : m_detail);
     const AudioOutput::Stats st = m_output->stats();
     m_output->resetStats();
-    return QStringLiteral("Audio: %1, \"%2\", %3 Hz, latency %4 ms; %5 buffers (last %6 frames), longest render %7 ms, "
-                          "longest gap %8 ms")
-        .arg(apiName(), deviceName())
+    return QStringLiteral("Audio: %1%2, \"%3\", %4 Hz, %5 x %6 frames = latency %7 ms (measured period %8 ms); %9 buffers "
+                          "(last %10 frames), longest render %11 ms, longest gap %12 ms%13")
+        .arg(apiName(), m_output->exclusive() ? QStringLiteral(" exclusive") : QString(), deviceName())
         .arg(m_output->sampleRate())
+        .arg(m_output->periods())
+        .arg(m_output->periodFrames())
         .arg(m_output->latencyMs(), 0, 'f', 1)
+        .arg(st.meanGapMs, 0, 'f', 2)
         .arg(st.buffers)
         .arg(st.lastFrames)
         .arg(st.maxRenderMs, 0, 'f', 2)
-        .arg(st.maxGapMs, 0, 'f', 1);
+        .arg(st.maxGapMs, 0, 'f', 1)
+        .arg(m_outputNotes.isEmpty() ? QString() : QStringLiteral(" (") + m_outputNotes + QLatin1Char(')'));
 }
 
 void Engine::setState(State s, const QString& detail) {
@@ -193,8 +207,10 @@ void Engine::openOutput() {
                 QMetaObject::invokeMethod(this, [this, t] { streamProblem(t); }, Qt::QueuedConnection);
             });
     }
-    std::string error;
-    if (!m_output->open(error)) {
+    std::string error, notes;
+    const bool opened = m_output->open(error, m_choice, notes);
+    m_outputNotes = QString::fromStdString(notes).trimmed();
+    if (!opened) {
         setState(m_output->noDevice() ? State::NoDevice : State::DeviceError, QString::fromStdString(error));
         m_retry.start();
         return;
@@ -586,6 +602,18 @@ bool Engine::loopUndo() {
     return done;
 }
 
+bool Engine::loopRedo() {
+    const bool done = m_looper.redo();
+    emit loopChanged();
+    return done;
+}
+
+int Engine::loopQuantize() {
+    const int r = m_looper.quantizeLast();
+    emit loopChanged();
+    return r;
+}
+
 void Engine::loopClear() {
     m_looper.clear();
     emit loopChanged();
@@ -638,6 +666,18 @@ void Engine::step(int delta) {
 void Engine::nextCategory() {
     const int i = nextCategoryStart(sounds(), m_sound);
     if (i >= 0) selectSound(i);
+}
+
+void Engine::previousCategory() {
+    const int i = previousCategoryStart(sounds(), m_sound);
+    if (i >= 0) selectSound(i);
+}
+
+void Engine::stepKit(int delta) {
+    const int n = static_cast<int>(drumKits().size());
+    if (n == 0) return;
+    const int from = m_kit < 0 ? 0 : m_kit;
+    selectKit(((from + delta) % n + n) % n);
 }
 
 void Engine::selectKit(int index) {

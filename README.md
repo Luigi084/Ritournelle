@@ -64,11 +64,17 @@ What works today:
 - **KeyLab Essential mk3 and KeyLab mk3, 49, 61 or 88 keys** (being tested on the devices, see
   [docs/TEST-KEYLAB.md](docs/TEST-KEYLAB.md); every control number checked against Arturia's own DAW scripts):
   found the same way and drawn as they are, with all their keys, 9 knobs, 9 faders and their pads; faders 5 to 9
-  set the volume of loop layers 1 to 5; Record, Play, Stop, Undo, Metronome, Tap and Save do what they say. With
-  several keyboards plugged in, Keyboard > Controller chooses (the MiniLab 3 by default);
+  set the volume of loop layers 1 to 5; Record, Play, Stop, Undo, Redo, Quantize, Metronome, Tap and Save do what
+  they say, and their lamps follow (Play green while the loop runs, Record red while it records, Metro beating
+  time); the buttons under the display, labelled on it, change the family and the drum kit. With several keyboards
+  plugged in, Keyboard > Controller chooses (the MiniLab 3 by default);
+- **the loop**: Undo and Redo of its layers, Quantize of the last one (pressed again: back as played), also in the
+  Loop menu (Ctrl+Z; Ctrl+Y on Windows, Ctrl+Shift+Z elsewhere; Ctrl+U);
+- **sound output and latency** (File menu): the output, the buffer (automatic by default), WASAPI exclusive mode on
+  Windows, and the latency obtained, measured;
 - MIDI diagnostic window, 9 languages, automatic updates.
 
-Coming next (see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)): choice of the sound output and latency, more sound libraries (SFZ).
+Coming next (see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)): more sound libraries (SFZ).
 
 ### The MiniLab 3 must be in DAW mode
 
@@ -169,8 +175,9 @@ clavier ou en silence, en partition ou en notes qui tombent, les touches à joue
 touches** (une percussion par touche), **découpe** du début ou de la fin d'une couche, nom des notes sur les
 touches, même force pour toutes les touches pour les débutants, export de la boucle en MIDI.
 Détection automatique, clavier dessiné en direct, diagnostic MIDI, 9 langues, mises à jour automatiques.
-À venir : choix de la
-sortie son et de la latence, banques SFZ.
+Sortie son et latence au choix
+(menu Fichier : sortie, tampon, mode exclusif WASAPI, latence mesurée), boucle avec Annuler, Rétablir et
+Quantifier, voyants et boutons sous l'écran des KeyLab. À venir : banques SFZ.
 
 **Le MiniLab 3 doit être en mode DAW** : appuyez sur **Shift + Pad 3** jusqu'à ce que l'écran affiche **DAW**
 (l'ordinateur ne peut pas changer le mode lui-même). Ritournelle vous prévient si ce n'est pas le cas. Les KeyLab,

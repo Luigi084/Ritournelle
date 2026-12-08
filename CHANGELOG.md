@@ -3,6 +3,22 @@
 Each section `## <label> — <date>` becomes the text of the GitHub release and of the "Update available"
 window. / Chaque section devient le texte de la version sur GitHub et de la fenêtre « Mise à jour disponible ».
 
+## beta 0.7 — 2026-12-08
+
+- Sound output and latency (File menu): the output (the system's default, followed when it changes, or one chosen),
+  the buffer (automatic by default: 256 frames, 128 in exclusive mode; or 64 to 1024), WASAPI exclusive mode on
+  Windows (back to shared mode, said so, when the system refuses), the latency obtained and the period measured on
+  the audio thread, with a verdict; also in the diagnostic. / Sortie son et latence au choix, latence mesurée.
+- The loop: Redo brings back the last layer undone (16 steps, even the whole loop after its last layer was undone);
+  Quantize places the notes of the last layer on the beat (a sixteenth of a beat for a loop in bars, of the first
+  recording for a free one), each note keeping its length; pressed again, they are back as played. Loop menu,
+  Ctrl+Y / Ctrl+Shift+Z and Ctrl+U, and the Redo and Quantize buttons of the KeyLabs. / Rétablir et quantifier.
+- Transport lamps on the four keyboards: Play green while the loop runs, Record red while it records, Stop lit when
+  stopped, Metro beating time (Tap on the MiniLabs), Undo and Redo lit when there is something to undo or redo.
+- The buttons under the KeyLabs' display, labelled on it: family before or after, drum kit before or after
+  (KeyLab mk3: and the same loudness for every key, bottom row). From Arturia's FL Studio scripts; added to the
+  vendored labsupport (cs_soft_labels, test vectors). / Boutons sous l'écran des KeyLab, avec leurs libellés.
+
 ## beta 0.6 — 2026-12-08
 
 - Arturia MiniLab 37 too, from Arturia's own FL Studio and Logic Pro scripts for it (no unit tested yet): found by

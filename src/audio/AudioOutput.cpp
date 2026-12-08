@@ -9,8 +9,14 @@
 namespace rt::audio {
 
 struct AudioOutput::Device {
+    ma_context context{};
+    bool contextReady = false;
     ma_device device{};
     bool initialised = false;
+    ~Device() {
+        if (initialised) ma_device_uninit(&device);
+        if (contextReady) ma_context_uninit(&context);
+    }
 };
 
 namespace {
@@ -24,13 +30,45 @@ void raise(std::atomic<double>& a, double v) {
     while (v > cur && !a.compare_exchange_weak(cur, v, std::memory_order_relaxed)) {}
 }
 
+// miniaudio's device id as text and back: its bytes in hex (a union: the bytes the backend fills, the rest 0).
+std::string idText(const ma_device_id& id) {
+    static const char* hex = "0123456789abcdef";
+    const auto* b = reinterpret_cast<const unsigned char*>(&id);
+    size_t n = sizeof id;
+    while (n > 0 && b[n - 1] == 0) --n;
+    std::string out;
+    for (size_t i = 0; i < n; ++i) {
+        out += hex[b[i] >> 4];
+        out += hex[b[i] & 15];
+    }
+    return out;
+}
+
+bool idFromText(const std::string& s, ma_device_id& id) {
+    std::memset(&id, 0, sizeof id);
+    if (s.empty() || s.size() % 2 || s.size() / 2 > sizeof id) return false;
+    auto* b = reinterpret_cast<unsigned char*>(&id);
+    const auto v = [](char c) { return c >= '0' && c <= '9' ? c - '0' : c >= 'a' && c <= 'f' ? c - 'a' + 10 : -1; };
+    for (size_t i = 0; i < s.size() / 2; ++i) {
+        const int hi = v(s[2 * i]), lo = v(s[2 * i + 1]);
+        if (hi < 0 || lo < 0) return false;
+        b[i] = static_cast<unsigned char>(hi * 16 + lo);
+    }
+    return true;
+}
+
 } // namespace
 
 struct Callbacks {
     static void data(ma_device* d, void* out, const void*, ma_uint32 frames) {
         auto* self = static_cast<AudioOutput*>(d->pUserData);
         const long long start = nowNs();
-        if (self->m_lastStart) raise(self->m_maxGap, (start - self->m_lastStart) / 1e6);
+        if (self->m_lastStart) {
+            const double gap = (start - self->m_lastStart) / 1e6;
+            raise(self->m_maxGap, gap);
+            const double mean = self->m_meanGap.load(std::memory_order_relaxed);
+            self->m_meanGap.store(mean == 0 ? gap : mean * 0.98 + gap * 0.02, std::memory_order_relaxed);   // smoothed
+        }
         self->m_lastStart = start;
         self->m_render(static_cast<float*>(out), frames);
         raise(self->m_maxRender, (nowNs() - start) / 1e6);
@@ -69,12 +107,35 @@ double AudioOutput::latencyMs() const {
     return 1000.0 * p.internalPeriodSizeInFrames * p.internalPeriods / p.internalSampleRate;
 }
 
+unsigned AudioOutput::periodFrames() const { return isOpen() ? m_dev->device.playback.internalPeriodSizeInFrames : 0; }
+unsigned AudioOutput::periods() const { return isOpen() ? m_dev->device.playback.internalPeriods : 0; }
+
+std::vector<AudioOutput::DeviceInfo> AudioOutput::devices() {
+    std::vector<DeviceInfo> out;
+    ma_context ctx;
+    if (ma_context_init(nullptr, 0, nullptr, &ctx) != MA_SUCCESS) return out;
+    ma_device_info* list = nullptr;
+    ma_uint32 count = 0;
+    if (ma_context_get_devices(&ctx, &list, &count, nullptr, nullptr) == MA_SUCCESS) {
+        for (ma_uint32 i = 0; i < count; ++i) {
+            DeviceInfo d;
+            d.id = idText(list[i].id);
+            d.name = list[i].name;
+            d.isDefault = list[i].isDefault != 0;
+            if (!d.id.empty()) out.push_back(d);
+        }
+    }
+    ma_context_uninit(&ctx);
+    return out;
+}
+
 AudioOutput::Stats AudioOutput::stats() const {
     Stats s;
     s.buffers = m_buffers.load();
     s.maxRenderMs = m_maxRender.load();
     s.maxGapMs = m_maxGap.load();
     s.lastFrames = m_lastFrames.load();
+    s.meanGapMs = m_meanGap.load();
     return s;
 }
 
@@ -84,28 +145,68 @@ void AudioOutput::resetStats() {
 }
 
 bool AudioOutput::open(std::string& error, unsigned bufferFrames) {
+    Choice c;
+    c.bufferFrames = bufferFrames;
+    std::string notes;
+    return open(error, c, notes);
+}
+
+bool AudioOutput::open(std::string& error, const Choice& choice, std::string& notes) {
     close();
+    notes.clear();
     m_noDevice = false;
+    m_exclusive = false;
     m_buffers.store(0);
+    m_meanGap.store(0);
     resetStats();
     m_lastStart = 0;
     auto dev = std::make_unique<Device>();
+    if (ma_context_init(nullptr, 0, nullptr, &dev->context) != MA_SUCCESS) {
+        error = "No audio system";
+        return false;
+    }
+    dev->contextReady = true;
 
-    for (int attempt = 0; attempt < 2; ++attempt) {
+    // The device chosen, if it is still there.
+    ma_device_id wanted{};
+    bool useWanted = false;
+    if (!choice.deviceId.empty() && idFromText(choice.deviceId, wanted)) {
+        ma_device_info* list = nullptr;
+        ma_uint32 count = 0;
+        if (ma_context_get_devices(&dev->context, &list, &count, nullptr, nullptr) == MA_SUCCESS)
+            for (ma_uint32 i = 0; i < count && !useWanted; ++i) useWanted = idText(list[i].id) == choice.deviceId;
+        if (!useWanted) notes += "The chosen output is not there: the default one is used. ";
+    }
+    const bool exclusiveWanted = choice.exclusive && dev->context.backend == ma_backend_wasapi;
+    if (choice.exclusive && !exclusiveWanted) notes += "Exclusive mode exists with WASAPI only: shared mode used. ";
+    const unsigned frames = choice.bufferFrames ? choice.bufferFrames : automaticFrames(exclusiveWanted);
+
+    // Attempts: as chosen; shared mode if exclusive is refused; 48 kHz if the device's own rate is unusable.
+    bool exclusive = exclusiveWanted;
+    unsigned rate = 0;
+    for (int attempt = 0; attempt < 4; ++attempt) {
         ma_device_config cfg = ma_device_config_init(ma_device_type_playback);
         cfg.playback.format = ma_format_f32;
         cfg.playback.channels = 2;                       // miniaudio adapts to mono or surround devices
-        cfg.sampleRate = attempt == 0 ? 0 : 48000;       // 0: the device's own rate (no conversion)
+        cfg.playback.pDeviceID = useWanted ? &wanted : nullptr;
+        cfg.playback.shareMode = exclusive ? ma_share_mode_exclusive : ma_share_mode_shared;
+        cfg.sampleRate = rate;                           // 0: the device's own rate (no conversion)
         cfg.performanceProfile = ma_performance_profile_low_latency;
-        cfg.periodSizeInFrames = bufferFrames;
+        cfg.periodSizeInFrames = frames;
         cfg.periods = 2;
         cfg.dataCallback = &Callbacks::data;
         cfg.notificationCallback = &Callbacks::notification;
         cfg.pUserData = this;
         cfg.noPreSilencedOutputBuffer = MA_TRUE;         // render() writes every sample
         cfg.noClip = MA_TRUE;                            // render() limits already
-        const ma_result r = ma_device_init(nullptr, &cfg, &dev->device);
+        cfg.wasapi.noAutoConvertSRC = exclusive ? MA_TRUE : MA_FALSE;
+        const ma_result r = ma_device_init(&dev->context, &cfg, &dev->device);
         if (r != MA_SUCCESS) {
+            if (exclusive) {   // refused (another program has it, or the format): shared mode
+                exclusive = false;
+                notes += std::string("Exclusive mode refused (") + ma_result_description(r) + "): shared mode used. ";
+                continue;
+            }
             m_noDevice = r == MA_NO_DEVICE || r == MA_DEVICE_NOT_INITIALIZED;
             error = m_noDevice ? std::string("No audio output device") : std::string(ma_result_description(r));
             return false;
@@ -115,11 +216,13 @@ bool AudioOutput::open(std::string& error, unsigned bufferFrames) {
         if (dev->device.sampleRate <= 96000 && dev->device.sampleRate >= 22050) break;
         ma_device_uninit(&dev->device);
         dev->initialised = false;
+        rate = 48000;
     }
     if (!dev->initialised) {
         error = "No usable sample rate";
         return false;
     }
+    m_exclusive = exclusive;
     m_rate = dev->device.sampleRate;
     m_api = ma_get_backend_name(dev->device.pContext->backend);
     ma_device_info info{};
@@ -139,8 +242,7 @@ bool AudioOutput::open(std::string& error, unsigned bufferFrames) {
 void AudioOutput::close() {
     if (!m_dev) return;
     m_closing.store(true);   // the stop that follows is not a problem to report
-    if (m_dev->initialised) ma_device_uninit(&m_dev->device);   // stops the stream and waits for the audio thread
-    m_dev.reset();
+    m_dev.reset();           // stops the stream, waits for the audio thread, frees the context
 }
 
 } // namespace rt::audio

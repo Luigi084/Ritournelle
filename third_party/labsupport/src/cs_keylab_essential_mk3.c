@@ -174,11 +174,78 @@ static size_t pad_light(const cs_model *m, int pad, int r, int g, int b, uint8_t
     return cs_out_end(&o);
 }
 
+/* The lamps of the buttons (added by Ritournelle): LED ids of Arturia's FL Studio script for this keyboard
+ * (LedIds.py), set with the pads' message. */
+static size_t button_light(const cs_model *m, int button, int r, int g, int b, uint8_t *buf, size_t cap)
+{
+    cs_out o;
+    int id;
+    (void)m;
+    switch (button) {
+    case CS_BTN_SAVE: id = 12; break;
+    case CS_BTN_UNDO: id = 14; break;
+    case CS_BTN_REDO: id = 15; break;
+    case CS_BTN_LOOP: id = 16; break;
+    case CS_BTN_REWIND: id = 17; break;
+    case CS_BTN_FORWARD: id = 18; break;
+    case CS_BTN_METRONOME: id = 19; break;
+    case CS_BTN_STOP: id = 20; break;
+    case CS_BTN_PLAY: id = 21; break;
+    case CS_BTN_RECORD: id = 22; break;
+    case CS_BTN_TAP: id = 23; break;
+    case CS_BTN_SOFT1: case CS_BTN_SOFT2: case CS_BTN_SOFT3: case CS_BTN_SOFT4:
+        id = 24 + (button - CS_BTN_SOFT1); /* eLedContext_1..4 */
+        break;
+    default: return 0;
+    }
+    cs_out_init(&o, buf, cap);
+    head(&o, 0x04, 0x16);
+    cs_out_byte(&o, id);
+    cs_out_byte(&o, r);
+    cs_out_byte(&o, g);
+    cs_out_byte(&o, b);
+    cs_out_byte(&o, 0xF7);
+    return cs_out_end(&o);
+}
+
+/* The footer of the display (added by Ritournelle, after Arturia's FL Studio
+ * script for this keyboard, KLEss3Display.Footer and KLEss3Buttons): screen 0x03
+ * then, for button I (0..3), field 0x10 + 16 I its state and field 0x11 + 16 I
+ * its text, each followed by a zero; the script leaves out the icon field
+ * 0x12 + 16 I when there is none. State 0 is a button at rest, 3 one that is on
+ * (the script's Mute and Solo when set). The script writes the four buttons
+ * every time, as here. The width a label shows is not documented: the script's
+ * texts are 4 characters, so labels are cut at 5. */
+#define SOFT_MAX 5
+
+static size_t soft_labels(const cs_model *m, const char *const *labels, int count, unsigned active,
+                          uint8_t *buf, size_t cap)
+{
+    cs_out o;
+    int i;
+    (void)m;
+    cs_out_init(&o, buf, cap);
+    head(&o, 0x04, 0x60);
+    cs_out_byte(&o, 0x03);
+    for (i = 0; i < 4; ++i) {
+        const char *s = i < count && labels && labels[i] ? labels[i] : "";
+        cs_out_byte(&o, 0x10 + 16 * i);
+        cs_out_byte(&o, (active >> i) & 1u ? 0x03 : 0x00);
+        cs_out_byte(&o, 0x00);
+        cs_out_byte(&o, 0x11 + 16 * i);
+        cs_out_ascii(&o, s, SOFT_MAX, 0);
+        cs_out_byte(&o, 0x00);
+    }
+    cs_out_byte(&o, 0xF7);
+    return cs_out_end(&o);
+}
+
 const cs_protocol cs_proto_keylab_essential_mk3 = {
     controls, sizeof controls / sizeof controls[0], CS_ENC_OFFSET,
     /* MIDI, DINTHRU, MCU/HUI, ALV */
     {"midi", "dinthru", "mcu/hui", "alv"},
     {CS_ROLE_KEYS | CS_ROLE_CONTROLS | CS_ROLE_DISPLAY, 0, 0, 0},
     connect, disconnect, text, value, pad_light,
-    0, 0, NULL, NULL, NULL,
+    0, 0, NULL, NULL, button_light,
+    4, soft_labels,
 };

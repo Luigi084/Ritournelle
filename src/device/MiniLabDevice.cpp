@@ -2,7 +2,9 @@
 #include "MiniLabDevice.h"
 
 #include <QMetaObject>
+#include <QStringList>
 #include <QTimer>
+#include <algorithm>
 
 #include "RtMidi.h"
 #include "device/OledText.h"
@@ -269,6 +271,29 @@ void MiniLabDevice::takeDisplay() {
         if (m_pads[i].isValid()) setPadColor(i, m_pads[i]);
     for (int i = 0; i < 64; ++i)
         if (m_buttonLights[i].isValid()) setButtonLight(i, m_buttonLights[i]);
+    sendSoftLabels();
+}
+
+int MiniLabDevice::softButtonCount() const { return m_model ? cs_soft_buttons(m_model) : 0; }
+
+void MiniLabDevice::setSoftLabels(const QStringList& labels, unsigned active) {
+    if (labels == m_softLabels && active == m_softActive) return;
+    m_softLabels = labels;
+    m_softActive = active;
+    sendSoftLabels();
+}
+
+void MiniLabDevice::sendSoftLabels() {
+    if (!m_out || !m_model || m_wrongMode || m_softLabels.isEmpty()) return;
+    const int count = std::min<int>(cs_soft_buttons(m_model), static_cast<int>(m_softLabels.size()));
+    if (count <= 0) return;
+    std::vector<std::string> text;
+    std::vector<const char*> ptr;
+    for (int i = 0; i < count; ++i) text.push_back(toOledAscii(m_softLabels[i].toStdString()));
+    for (const std::string& t : text) ptr.push_back(t.c_str());
+    uint8_t buf[CS_SYSEX_MAX];
+    const size_t n = cs_soft_labels(m_model, ptr.data(), count, m_softActive, buf, sizeof buf);
+    if (n) send(buf, n, QStringLiteral("Button labels: %1").arg(m_softLabels.mid(0, count).join(QStringLiteral(" | "))));
 }
 
 void MiniLabDevice::setButtonLight(int csButton, const QColor& color) {
@@ -294,6 +319,7 @@ void MiniLabDevice::showText(const QString& line1, const QString& line2) {
     uint8_t buf[CS_SYSEX_MAX];
     const size_t n = cs_text(m_model, a.c_str(), b.c_str(), buf, sizeof buf);
     if (n) send(buf, n, QStringLiteral("Display: \"%1\" / \"%2\"").arg(QString::fromStdString(a), QString::fromStdString(b)));
+    sendSoftLabels();
 }
 
 void MiniLabDevice::showValue(bool fader, int value, const QString& line1, const QString& line2) {

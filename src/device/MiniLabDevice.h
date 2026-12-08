@@ -8,6 +8,7 @@
 #include <QStringList>
 #include <QTimer>
 #include <memory>
+#include <string>
 #include <vector>
 
 #include "device/DeviceState.h"
@@ -75,6 +76,11 @@ public:
     void setPadColor(int pad, const QColor& color);
     // Lamp of Shift + Pads 4-8 (cs_button CS_BTN_LOOP...); kept and sent again like the pads.
     void setButtonLight(int csButton, const QColor& color);
+    // The buttons under the display that show a label (4 on a KeyLab Essential mk3, 8 on a KeyLab mk3, else 0),
+    // and their labels (transliterated to ASCII; bit i of ACTIVE shows button i as on); kept and sent again
+    // like the text, and after it (a new screen may have hidden them).
+    int softButtonCount() const;
+    void setSoftLabels(const QStringList& labels, unsigned active);
     // Sends the identity request again (the answer arrives as identityReceived()).
     void requestIdentity();
 
@@ -140,6 +146,9 @@ private:
     QString m_line1, m_line2;
     std::vector<QColor> m_pads;
     QColor m_buttonLights[64];   // by cs_button
+    QStringList m_softLabels;
+    unsigned m_softActive = 0;
+    void sendSoftLabels();
     int m_padBank = -1;
     int m_preferredFamily = 0;
     QStringList m_present, m_systemIns, m_systemOuts;

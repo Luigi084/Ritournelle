@@ -9,6 +9,9 @@
 #include <string>
 #include <vector>
 
+#include <thread>
+#include <chrono>
+#include <atomic>
 #include "audio/AudioOutput.h"
 #include "audio/Sounds.h"
 #include "audio/Synth.h"
@@ -60,6 +63,11 @@ static void catalogue() {
     CHECK(nextCategoryStart(melodic, 3) == 4);   // basses -> strings
     CHECK(nextCategoryStart(melodic, 4) == 5);   // strings -> drum kits
     CHECK(nextCategoryStart(melodic, 5) == 0);   // wraps
+    CHECK(previousCategoryStart(melodic, 4) == 3);   // strings -> basses
+    CHECK(previousCategoryStart(melodic, 3) == 0);   // basses -> the first piano
+    CHECK(previousCategoryStart(melodic, 1) == 5);   // within the pianos: the family before (wraps)
+    CHECK(previousCategoryStart(melodic, 0) == 5);
+    CHECK(previousCategoryStart({}, 0) == -1);
     CHECK(drumNoteName(81) != nullptr && drumNoteName(82) == nullptr);
     CHECK(nextCategoryStart({}, 0) == -1);
 
@@ -248,11 +256,64 @@ static void twoBanks(const char* bank, const char* synth80) {
     CHECK(t.bankCount() == 1);
 }
 
+// The output chosen: a device by its id, the buffer size, a device gone and the exclusive mode refused fall back
+// and say so. Needs a device (miniaudio's silent "null" one in the tests' build); skipped without one.
+static void outputChoice() {
+    const auto list = AudioOutput::devices();
+    std::printf("output devices: %zu\n", list.size());
+    if (list.empty()) {
+        std::printf("no output device: choice not tested\n");
+        return;
+    }
+    std::atomic<unsigned long long> frames{0};
+    AudioOutput out([&frames](float* buf, unsigned n) {
+        std::memset(buf, 0, sizeof(float) * n * 2);
+        frames += n;
+    }, nullptr);
+    std::string error, notes;
+    AudioOutput::Choice c;
+    c.deviceId = list.front().id;
+    c.bufferFrames = 128;
+    if (!out.open(error, c, notes)) {
+        std::printf("the device does not open (%s): choice not tested\n", error.c_str());
+        return;
+    }
+    std::printf("opened %s \"%s\"\n", out.apiName().c_str(), out.deviceName().c_str());
+    CHECK(notes.empty());
+    CHECK(out.deviceName() == list.front().name);
+    CHECK(out.periodFrames() == 128u);
+    CHECK(out.latencyMs() > 0);
+    std::this_thread::sleep_for(std::chrono::milliseconds(300));
+    CHECK(frames.load() > 0);
+    const AudioOutput::Stats st = out.stats();
+    const double expected = 1000.0 * out.periodFrames() / out.sampleRate();
+    std::printf("period %u frames at %u Hz: %.2f ms expected, %.2f ms measured\n", out.periodFrames(), out.sampleRate(), expected, st.meanGapMs);
+    // A real device keeps time; ALSA's "null" device (CI machines) takes the samples at once.
+    if (out.deviceName().find("Discard") == std::string::npos) CHECK(st.meanGapMs > expected * 0.5 && st.meanGapMs < expected * 2.0);
+    // A device that is not there, and the exclusive mode outside WASAPI: both fall back, and say so.
+    c.deviceId = "00ff00ff";
+    c.bufferFrames = 0;
+    c.exclusive = true;
+    const bool again = out.open(error, c, notes);
+    std::printf("notes: %s\n", notes.c_str());
+    CHECK(notes.find("not there") != std::string::npos);
+    CHECK(out.apiName() == "WASAPI" || notes.find("Exclusive mode exists with WASAPI only") != std::string::npos);
+    bool hasDefault = false;
+    for (const auto& d : list) hasDefault = hasDefault || d.isDefault;
+    if (hasDefault) {   // no default output on some machines (CI): then the fallback cannot open
+        CHECK(again);
+        CHECK(!out.exclusive() || out.apiName() == "WASAPI");
+        CHECK(out.periodFrames() == AudioOutput::automaticFrames(out.exclusive()));
+    }
+    out.close();
+}
+
 int main(int argc, char** argv) {
     catalogue();
     limiter();
     rendering(argc > 1 ? argv[1] : nullptr);
     twoBanks(argc > 1 ? argv[1] : nullptr, argc > 2 ? argv[2] : nullptr);
+    outputChoice();
     const std::vector<std::string> apis = AudioOutput::compiledApis();
     std::printf("audio systems:");
     for (const std::string& a : apis) std::printf(" %s", a.c_str());

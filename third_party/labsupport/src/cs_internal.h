@@ -60,6 +60,10 @@ typedef struct cs_protocol {
     int (*other_mode)(int status, int d1, int d2);
     /* The lamp of a transport button (a cs_button), NULL when the device has none to write. */
     size_t (*button_light)(const cs_model *m, int button, int r, int g, int b, uint8_t *buf, size_t cap);
+    /* The buttons under the display that take a label, and their writer (cs_soft_labels). */
+    int soft_buttons;
+    size_t (*soft_labels)(const cs_model *m, const char *const *labels, int count, unsigned active,
+                          uint8_t *buf, size_t cap);
 } cs_protocol;
 
 const cs_protocol *cs_protocol_of(cs_family f);

@@ -211,6 +211,7 @@ const cs_protocol cs_proto_minilab37 = {
     0, 0,
     "Press Shift + the Prog pad until the display says DAW.",
     other_mode, button_light,
+    0, NULL,
 };
 
 const cs_protocol cs_proto_minilab3 = {
@@ -224,4 +225,5 @@ const cs_protocol cs_proto_minilab3 = {
     "Press Shift + Pad 3 until the display says DAW (the device cycles Arturia, DAW and User; "
     "the computer cannot switch it).",
     other_mode, button_light,
+    0, NULL,
 };

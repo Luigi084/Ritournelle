@@ -12,7 +12,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define MAX_TOKENS 64
+#define MAX_TOKENS 512
 
 static int failures, checks;
 
@@ -221,6 +221,21 @@ int main(int argc, char **argv)
         } else if (strcmp(op, "button") == 0) {
             expect_bytes(lineno, tok, n, arrow, buf,
                          cs_button_light(m, atoi(tok[1]), atoi(tok[2]), atoi(tok[3]), atoi(tok[4]), buf, sizeof buf));
+        } else if (strcmp(op, "softcount") == 0) {
+            char got[8];
+            snprintf(got, sizeof got, "%d", cs_soft_buttons(m));
+            checks++;
+            if (strcmp(got, tok[arrow + 1]) != 0) {
+                fail(lineno, tok[arrow + 1], got);
+            }
+        } else if (strcmp(op, "soft") == 0) {
+            const char *labels[8];
+            int count = 0;
+            for (int i = 2; i < arrow && count < 8; i++) {
+                labels[count++] = tok[i];
+            }
+            expect_bytes(lineno, tok, n, arrow, buf,
+                         cs_soft_labels(m, labels, count, (unsigned)atoi(tok[1]), buf, sizeof buf));
         } else if (strcmp(op, "connect") == 0) {
             expect_bytes(lineno, tok, n, arrow, buf, cs_connect(m, buf, sizeof buf));
         } else if (strcmp(op, "disconnect") == 0) {

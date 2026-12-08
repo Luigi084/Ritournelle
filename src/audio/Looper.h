@@ -40,6 +40,9 @@ struct LoopLayer {
     uint32_t trimStart = 0;
     uint32_t trimEnd = 0;
     std::vector<LoopEvent> events;   // one block, in time order (frames from the start of the block)
+    // Quantize: the notes as they were played, while the layer is quantized (empty: not quantized). Not kept
+    // in a project: a project keeps the notes as they are heard.
+    std::vector<LoopEvent> asPlayed;
 };
 
 // How a loop gets its length: free (closed by Rec or Play, like a looper pedal) or a number of bars at a
@@ -149,6 +152,14 @@ public:
     void play();
     void stop();
     bool undo();                                             // false: nothing to undo
+    // The last layer undone back (as it was, the loop going on); false: nothing to redo. A new recording or a
+    // new loop forgets what was undone.
+    bool redo();
+    bool canRedo() const { return !m_redo.empty(); }
+    // The notes of the last layer placed on the grid: a sixteenth of a beat for a loop in bars, a sixteenth of
+    // the first recording for a free loop; each note keeps its length. Again: the notes as played. Returns 1
+    // quantized, -1 back as played, 0 nothing to quantize.
+    int quantizeLast();
     bool remove(int layer);                                  // one layer, whichever
     int layerOnChannel(int channel) const;                   // index in layers(), or -1
     int armedChannel() const { return m_state == State::Armed ? m_armedChannel : -1; }   // chosen by a pad, or -1
@@ -210,6 +221,12 @@ private:
     static void insertSorted(std::vector<LoopEvent>& v, const LoopEvent& e);
 
     // GUI thread
+    struct RedoStep {
+        LoopLayer layer;
+        LoopState whole;      // the loop it was the last layer of (it was emptied), else empty
+        bool playing = false;
+    };
+    std::vector<RedoStep> m_redo;
     State m_state = State::Empty;
     std::vector<LoopLayer> m_layers;
     uint32_t m_length = 0;             // the whole loop

@@ -421,6 +421,25 @@ size_t cs_pad_light(const cs_model *m, int pad, int r, int g, int b, uint8_t *bu
     return p->pad_light(m, pad, clamp7(r), clamp7(g), clamp7(b), buf, cap);
 }
 
+int cs_soft_buttons(const cs_model *m)
+{
+    const cs_protocol *p = cs_protocol_of(m->family);
+    return p->soft_labels == NULL ? 0 : p->soft_buttons;
+}
+
+size_t cs_soft_labels(const cs_model *m, const char *const *labels, int count, unsigned active,
+                      uint8_t *buf, size_t cap)
+{
+    const cs_protocol *p = cs_protocol_of(m->family);
+    if (p->soft_labels == NULL || count < 0) {
+        return 0;
+    }
+    if (count > p->soft_buttons) {
+        count = p->soft_buttons;
+    }
+    return p->soft_labels(m, labels, count, active, buf, cap);
+}
+
 size_t cs_button_light(const cs_model *m, int button, int r, int g, int b, uint8_t *buf, size_t cap)
 {
     const cs_protocol *p = cs_protocol_of(m->family);

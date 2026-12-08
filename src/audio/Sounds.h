@@ -41,6 +41,8 @@ void sortSounds(const std::vector<Sound>& all, std::vector<Sound>& melodic, std:
 // Index of the next sound in the list after `from` (wrapping) whose family differs: the first sound of
 // the next family. -1 for an empty list.
 int nextCategoryStart(const std::vector<Sound>& sounds, int from);
+// The first sound of the family before the one of FROM (wraps); -1 for an empty list.
+int previousCategoryStart(const std::vector<Sound>& sounds, int from);
 
 // Pads of the MiniLab 3: the General MIDI drum note each one plays (bank A: pads 1-8, bank B: 9-16).
 // Bank A is a basic kit (kick, snare, hi-hats, clap, toms, crash), bank B its extras.

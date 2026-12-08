@@ -2,6 +2,89 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="it" sourcelanguage="en">
 <context>
+    <name>AudioOutputDialog</name>
+    <message>
+        <source>Sound output and latency</source>
+        <translation>Uscita audio e latenza</translation>
+    </message>
+    <message>
+        <source>The latency is the time between a key and its sound. Under 10 ms it cannot be felt; a smaller buffer gives less of it, but if the sound crackles, choose a bigger one.</source>
+        <translation>La latenza è il tempo tra un tasto e il suo suono. Sotto i 10 ms non si avverte; un buffer più piccolo la riduce, ma se il suono gracchia, scegline uno più grande.</translation>
+    </message>
+    <message>
+        <source>Refresh</source>
+        <translation>Aggiorna</translation>
+    </message>
+    <message>
+        <source>&amp;Output:</source>
+        <translation>&amp;Uscita:</translation>
+    </message>
+    <message>
+        <source>&amp;Buffer:</source>
+        <translation>&amp;Buffer:</translation>
+    </message>
+    <message>
+        <source>&amp;Exclusive mode (Windows): the shortest delay, but no sound from other programs meanwhile</source>
+        <translation>Modalità &amp;esclusiva (Windows): il ritardo più breve, ma nel frattempo nessun suono dagli altri programmi</translation>
+    </message>
+    <message>
+        <source>Ritournelle alone uses the output (WASAPI exclusive mode). If the system refuses it, the shared mode is used and this window says so.</source>
+        <translation>Ritournelle usa l'uscita da sola (modalità esclusiva WASAPI). Se il sistema la rifiuta, viene usata la modalità condivisa e questa finestra lo segnala.</translation>
+    </message>
+    <message>
+        <source>&amp;Apply</source>
+        <translation>&amp;Applica</translation>
+    </message>
+    <message>
+        <source>The system's default output</source>
+        <translation>L'uscita predefinita del sistema</translation>
+    </message>
+    <message>
+        <source>The system's default output (now %1)</source>
+        <translation>L'uscita predefinita del sistema (ora %1)</translation>
+    </message>
+    <message>
+        <source>Automatic (%1 frames, %2 ms)</source>
+        <translation>Automatico (%1 frame, %2 ms)</translation>
+    </message>
+    <message>
+        <source>%1 frames (%2 ms)</source>
+        <translation>%1 frame (%2 ms)</translation>
+    </message>
+    <message>
+        <source>The sound is not running.</source>
+        <translation>L'audio non è attivo.</translation>
+    </message>
+    <message>
+        <source>Now: %1%2, "%3", %4 Hz, %5 buffers of %6 frames: latency %7 ms.</source>
+        <translation>Ora: %1%2, «%3», %4 Hz, %5 buffer da %6 frame: latenza %7 ms.</translation>
+    </message>
+    <message>
+        <source> exclusive</source>
+        <translation> esclusiva</translation>
+    </message>
+    <message>
+        <source>Measured: a buffer every %1 ms.</source>
+        <translation>Misurato: un buffer ogni %1 ms.</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;Very good&lt;/b&gt;: the delay cannot be felt.</source>
+        <translation>&lt;b&gt;Ottimo&lt;/b&gt;: il ritardo non si avverte.</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;Good&lt;/b&gt;: fine for playing; a smaller buffer would make it shorter.</source>
+        <translation>&lt;b&gt;Buono&lt;/b&gt;: va bene per suonare; un buffer più piccolo lo accorcerebbe.</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;Can be felt&lt;/b&gt;: choose a smaller buffer%1.</source>
+        <translation>&lt;b&gt;Si avverte&lt;/b&gt;: scegli un buffer più piccolo%1.</translation>
+    </message>
+    <message>
+        <source> or the exclusive mode</source>
+        <translation> o la modalità esclusiva</translation>
+    </message>
+</context>
+<context>
     <name>DiagnosticDialog</name>
     <message>
         <source>Mark %1</source>
@@ -582,6 +665,22 @@
         <translation>Tap tempo</translation>
     </message>
     <message>
+        <source>Kit of the pads</source>
+        <translation>Kit dei pad</translation>
+    </message>
+    <message>
+        <source>Same loudness</source>
+        <translation>Stesso volume</translation>
+    </message>
+    <message>
+        <source>On: velocity off</source>
+        <translation>Sì: velocity off</translation>
+    </message>
+    <message>
+        <source>Off: velocity on</source>
+        <translation>No: velocity on</translation>
+    </message>
+    <message>
         <source>Metronome on</source>
         <translation>Metronomo attivo</translation>
     </message>
@@ -596,6 +695,26 @@
     <message>
         <source>Nothing to undo</source>
         <translation>Niente da annullare</translation>
+    </message>
+    <message>
+        <source>Layer back</source>
+        <translation>Livello ripristinato</translation>
+    </message>
+    <message>
+        <source>Nothing to redo</source>
+        <translation>Niente da ripristinare</translation>
+    </message>
+    <message>
+        <source>Layer quantized</source>
+        <translation>Livello quantizzato</translation>
+    </message>
+    <message>
+        <source>As played again</source>
+        <translation>Come suonato</translation>
+    </message>
+    <message>
+        <source>Nothing to quantize</source>
+        <translation>Niente da quantizzare</translation>
     </message>
     <message>
         <source>Project saved</source>
@@ -710,6 +829,10 @@
         <translation>Spartiti</translation>
     </message>
     <message>
+        <source>Sound o&amp;utput and latency...</source>
+        <translation>Uscita audio e &amp;latenza...</translation>
+    </message>
+    <message>
         <source>&amp;Quit</source>
         <translation>&amp;Esci</translation>
     </message>
@@ -748,6 +871,14 @@
     <message>
         <source>&amp;Undo the last layer</source>
         <translation>&amp;Annulla l'ultimo livello</translation>
+    </message>
+    <message>
+        <source>&amp;Redo the layer undone</source>
+        <translation>&amp;Ripristina il livello annullato</translation>
+    </message>
+    <message>
+        <source>&amp;Quantize the last layer (again: as played)</source>
+        <translation>&amp;Quantizza l'ultimo livello (di nuovo: come suonato)</translation>
     </message>
     <message>
         <source>&amp;Clear the loop...</source>
@@ -834,8 +965,8 @@
         <translation>Pad del banco A: batteria; banco B: un pad per livello del loop, premi per registrare, silenziare o ascoltare, tieni premuto per rimuovere.</translation>
     </message>
     <message>
-        <source>Main encoder: turn to change the sound, press for the next family. %1 Knobs 1 and 2: volume and pan of the keys, 3 to 8: the sound. Faders 1 to 4: volume, reverb, chorus, drums; 5 to 9: volume of loop layers 1 to 5. Record, Play, Stop: the loop; Undo: its last layer; Metronome: on or off; Tap: tempo; Save: the project.</source>
-        <translation>Encoder principale: gira per cambiare suono, premi per la famiglia successiva. %1 Manopole 1 e 2: volume e panorama dei tasti, da 3 a 8: il suono. Fader da 1 a 4: volume, riverbero, chorus, batteria; da 5 a 9: volume dei livelli 1-5 del loop. Record, Play, Stop: il loop; Undo: il suo ultimo livello; Metronome: attivo o spento; Tap: tempo; Save: il progetto.</translation>
+        <source>Main encoder: turn to change the sound, press for the next family. %1 Knobs 1 and 2: volume and pan of the keys, 3 to 8: the sound. Faders 1 to 4: volume, reverb, chorus, drums; 5 to 9: volume of loop layers 1 to 5. Record, Play, Stop: the loop; Undo: its last layer, Redo: brings it back; Quantize: the last layer on the beat (again: as played); Metronome: on or off; Tap: tempo; Save: the project. Buttons under the display: family before or after, drum kit before or after (KeyLab mk3: and the same loudness for every key).</source>
+        <translation>Encoder principale: ruota per cambiare suono, premi per la famiglia successiva. %1 Manopole 1 e 2: volume e panorama dei tasti, da 3 a 8: il suono. Fader da 1 a 4: volume, riverbero, chorus, batteria; da 5 a 9: volume dei livelli 1-5 del loop. Record, Play, Stop: il loop; Undo: il suo ultimo livello, Redo: lo ripristina; Quantize: l'ultimo livello sul tempo (di nuovo: come suonato); Metronome: acceso o spento; Tap: tempo; Save: il progetto. Tasti sotto il display: famiglia precedente o successiva, kit di batteria precedente o successivo (KeyLab mk3: e lo stesso volume per tutti i tasti).</translation>
     </message>
     <message>
         <source>Main encoder: turn to change the sound, press for the next family. Pads of bank A: drums; bank B: one pad per loop layer, press to record, mute or hear, hold to remove. Faders: volume, reverb, chorus, drums. Knobs 1 and 2: volume and pan of the keys, 3 to 8: the sound. Transport pads: Record and Play/Stop for the loop, Loop undoes its last layer, Metro: the metronome, Tap: tempo.</source>

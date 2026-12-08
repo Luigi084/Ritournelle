@@ -2,6 +2,89 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="ru" sourcelanguage="en">
 <context>
+    <name>AudioOutputDialog</name>
+    <message>
+        <source>Sound output and latency</source>
+        <translation>Аудиовыход и задержка</translation>
+    </message>
+    <message>
+        <source>The latency is the time between a key and its sound. Under 10 ms it cannot be felt; a smaller buffer gives less of it, but if the sound crackles, choose a bigger one.</source>
+        <translation>Задержка — это время между нажатием клавиши и звуком. Меньше 10 мс она не ощущается; меньший буфер уменьшает её, но если звук трещит, выберите больший.</translation>
+    </message>
+    <message>
+        <source>Refresh</source>
+        <translation>Обновить</translation>
+    </message>
+    <message>
+        <source>&amp;Output:</source>
+        <translation>&amp;Выход:</translation>
+    </message>
+    <message>
+        <source>&amp;Buffer:</source>
+        <translation>&amp;Буфер:</translation>
+    </message>
+    <message>
+        <source>&amp;Exclusive mode (Windows): the shortest delay, but no sound from other programs meanwhile</source>
+        <translation>&amp;Монопольный режим (Windows): самая короткая задержка, но звук других программ в это время не слышен</translation>
+    </message>
+    <message>
+        <source>Ritournelle alone uses the output (WASAPI exclusive mode). If the system refuses it, the shared mode is used and this window says so.</source>
+        <translation>Ritournelle использует выход единолично (монопольный режим WASAPI). Если система отказывает, используется общий режим, и это окно сообщает об этом.</translation>
+    </message>
+    <message>
+        <source>&amp;Apply</source>
+        <translation>&amp;Применить</translation>
+    </message>
+    <message>
+        <source>The system's default output</source>
+        <translation>Выход системы по умолчанию</translation>
+    </message>
+    <message>
+        <source>The system's default output (now %1)</source>
+        <translation>Выход системы по умолчанию (сейчас %1)</translation>
+    </message>
+    <message>
+        <source>Automatic (%1 frames, %2 ms)</source>
+        <translation>Автоматически (%1 кадров, %2 мс)</translation>
+    </message>
+    <message>
+        <source>%1 frames (%2 ms)</source>
+        <translation>%1 кадров (%2 мс)</translation>
+    </message>
+    <message>
+        <source>The sound is not running.</source>
+        <translation>Звук не запущен.</translation>
+    </message>
+    <message>
+        <source>Now: %1%2, "%3", %4 Hz, %5 buffers of %6 frames: latency %7 ms.</source>
+        <translation>Сейчас: %1%2, «%3», %4 Гц, %5 буферов по %6 кадров: задержка %7 мс.</translation>
+    </message>
+    <message>
+        <source> exclusive</source>
+        <translation> монопольный</translation>
+    </message>
+    <message>
+        <source>Measured: a buffer every %1 ms.</source>
+        <translation>Измерено: буфер каждые %1 мс.</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;Very good&lt;/b&gt;: the delay cannot be felt.</source>
+        <translation>&lt;b&gt;Отлично&lt;/b&gt;: задержка не ощущается.</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;Good&lt;/b&gt;: fine for playing; a smaller buffer would make it shorter.</source>
+        <translation>&lt;b&gt;Хорошо&lt;/b&gt;: играть можно; меньший буфер сократит задержку.</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;Can be felt&lt;/b&gt;: choose a smaller buffer%1.</source>
+        <translation>&lt;b&gt;Ощущается&lt;/b&gt;: выберите буфер поменьше%1.</translation>
+    </message>
+    <message>
+        <source> or the exclusive mode</source>
+        <translation> или монопольный режим</translation>
+    </message>
+</context>
+<context>
     <name>DiagnosticDialog</name>
     <message>
         <source>Mark %1</source>
@@ -582,6 +665,22 @@
         <translation>Тап-темп</translation>
     </message>
     <message>
+        <source>Kit of the pads</source>
+        <translation>Набор пэдов</translation>
+    </message>
+    <message>
+        <source>Same loudness</source>
+        <translation>Одна громкость</translation>
+    </message>
+    <message>
+        <source>On: velocity off</source>
+        <translation>Вкл: скорость выкл</translation>
+    </message>
+    <message>
+        <source>Off: velocity on</source>
+        <translation>Выкл: скорость вкл</translation>
+    </message>
+    <message>
         <source>Metronome on</source>
         <translation>Метроном включён</translation>
     </message>
@@ -596,6 +695,26 @@
     <message>
         <source>Nothing to undo</source>
         <translation>Нечего отменять</translation>
+    </message>
+    <message>
+        <source>Layer back</source>
+        <translation>Слой возвращён</translation>
+    </message>
+    <message>
+        <source>Nothing to redo</source>
+        <translation>Нечего вернуть</translation>
+    </message>
+    <message>
+        <source>Layer quantized</source>
+        <translation>Слой квантован</translation>
+    </message>
+    <message>
+        <source>As played again</source>
+        <translation>Как сыграно</translation>
+    </message>
+    <message>
+        <source>Nothing to quantize</source>
+        <translation>Нечего квантовать</translation>
     </message>
     <message>
         <source>Project saved</source>
@@ -710,6 +829,10 @@
         <translation>Ноты</translation>
     </message>
     <message>
+        <source>Sound o&amp;utput and latency...</source>
+        <translation>Аудиовыход и &amp;задержка...</translation>
+    </message>
+    <message>
         <source>&amp;Quit</source>
         <translation>&amp;Выход</translation>
     </message>
@@ -748,6 +871,14 @@
     <message>
         <source>&amp;Undo the last layer</source>
         <translation>&amp;Отменить последний слой</translation>
+    </message>
+    <message>
+        <source>&amp;Redo the layer undone</source>
+        <translation>&amp;Вернуть отменённый слой</translation>
+    </message>
+    <message>
+        <source>&amp;Quantize the last layer (again: as played)</source>
+        <translation>&amp;Квантовать последний слой (повторно: как сыграно)</translation>
     </message>
     <message>
         <source>&amp;Clear the loop...</source>
@@ -834,8 +965,8 @@
         <translation>Пэды банка A: ударные; банк B: по пэду на слой петли, нажмите для записи, отключения или прослушивания, удерживайте для удаления.</translation>
     </message>
     <message>
-        <source>Main encoder: turn to change the sound, press for the next family. %1 Knobs 1 and 2: volume and pan of the keys, 3 to 8: the sound. Faders 1 to 4: volume, reverb, chorus, drums; 5 to 9: volume of loop layers 1 to 5. Record, Play, Stop: the loop; Undo: its last layer; Metronome: on or off; Tap: tempo; Save: the project.</source>
-        <translation>Главный энкодер: поверните, чтобы сменить звук, нажмите для следующего семейства. %1 Ручки 1 и 2: громкость и панорама клавиш, 3–8: звук. Фейдеры 1–4: громкость, реверберация, хорус, ударные; 5–9: громкость слоёв петли 1–5. Record, Play, Stop: петля; Undo: её последний слой; Metronome: вкл. или выкл.; Tap: темп; Save: проект.</translation>
+        <source>Main encoder: turn to change the sound, press for the next family. %1 Knobs 1 and 2: volume and pan of the keys, 3 to 8: the sound. Faders 1 to 4: volume, reverb, chorus, drums; 5 to 9: volume of loop layers 1 to 5. Record, Play, Stop: the loop; Undo: its last layer, Redo: brings it back; Quantize: the last layer on the beat (again: as played); Metronome: on or off; Tap: tempo; Save: the project. Buttons under the display: family before or after, drum kit before or after (KeyLab mk3: and the same loudness for every key).</source>
+        <translation>Главный энкодер: поверните, чтобы сменить звук, нажмите для следующего семейства. %1 Ручки 1 и 2: громкость и панорама клавиш, 3–8: звук. Фейдеры 1–4: громкость, реверберация, хорус, ударные; 5–9: громкость слоёв 1–5 петли. Record, Play, Stop: петля; Undo: её последний слой, Redo: возвращает его; Quantize: последний слой в долю (повторно: как сыграно); Metronome: вкл. или выкл.; Tap: темп; Save: проект. Кнопки под экраном: предыдущее или следующее семейство, предыдущий или следующий набор ударных (KeyLab mk3: и одна громкость для всех клавиш).</translation>
     </message>
     <message>
         <source>Main encoder: turn to change the sound, press for the next family. Pads of bank A: drums; bank B: one pad per loop layer, press to record, mute or hear, hold to remove. Faders: volume, reverb, chorus, drums. Knobs 1 and 2: volume and pan of the keys, 3 to 8: the sound. Transport pads: Record and Play/Stop for the loop, Loop undoes its last layer, Metro: the metronome, Tap: tempo.</source>

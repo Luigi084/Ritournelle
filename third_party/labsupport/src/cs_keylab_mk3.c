@@ -181,11 +181,86 @@ static size_t pad_light(const cs_model *m, int pad, int r, int g, int b, uint8_t
     return cs_out_end(&o);
 }
 
+/* The lamps of the buttons (added by Ritournelle): LED ids of Arturia's FL Studio script for this keyboard
+ * (LedId.py), the message of its pads. */
+static size_t button_light(const cs_model *m, int button, int r, int g, int b, uint8_t *buf, size_t cap)
+{
+    cs_out o;
+    int id;
+    (void)m;
+    switch (button) {
+    case CS_BTN_TAP: id = 4; break;
+    case CS_BTN_RECORD: id = 5; break;
+    case CS_BTN_PLAY: id = 6; break;
+    case CS_BTN_STOP: id = 7; break;
+    case CS_BTN_LOOP: id = 8; break;
+    case CS_BTN_REWIND: id = 9; break;
+    case CS_BTN_FORWARD: id = 10; break;
+    case CS_BTN_METRONOME: id = 11; break;
+    case CS_BTN_REDO: id = 12; break;
+    case CS_BTN_UNDO: id = 13; break;
+    case CS_BTN_SAVE: id = 15; break;
+    case CS_BTN_SOFT1: case CS_BTN_SOFT2: case CS_BTN_SOFT3: case CS_BTN_SOFT4:
+    case CS_BTN_SOFT5: case CS_BTN_SOFT6: case CS_BTN_SOFT7: case CS_BTN_SOFT8:
+        id = 21 + (button - CS_BTN_SOFT1); /* eContextual1..8 */
+        break;
+    default: return 0;
+    }
+    cs_out_init(&o, buf, cap);
+    head(&o, 0x00, 0x02, 0x03);
+    cs_out_byte(&o, id);
+    cs_out_byte(&o, r);
+    cs_out_byte(&o, g);
+    cs_out_byte(&o, b);
+    cs_out_byte(&o, 0x00);
+    cs_out_byte(&o, 0xF7);
+    return cs_out_end(&o);
+}
+
+/* The context buttons on the display (added by Ritournelle, after Arturia's FL
+ * Studio script for this keyboard, KL3Buttons.ButtonSysEx and KL3Return): one
+ * message per button, 00 02 04 then its display id and the fields 0 type,
+ * 1 line, 2 color mode, 4 color (r g b), 5 text and 6 second text, each followed
+ * by a zero (the icon field 3 is left out, as the script does without an icon).
+ * The display ids run against the CC order: buttons 1-4 (CC 45-48) are ids 5-8
+ * and buttons 5-8 (CC 49-52) ids 1-4; the script's "# 1 #" comment and its
+ * Context1 handler (CC 45, the Channel Rack) on id 5 "PLUGIN" agree. Type 4 is a
+ * text button, 6 the same one selected (the script swaps 4 and 6 between its
+ * PLUGIN and MIXER tabs), 0 an empty button. Its labels are up to 6 characters
+ * in capitals; they are cut at 8 here. */
+#define SOFT_MAX 8
+
+static size_t soft_labels(const cs_model *m, const char *const *labels, int count, unsigned active,
+                          uint8_t *buf, size_t cap)
+{
+    cs_out o;
+    int i;
+    (void)m;
+    cs_out_init(&o, buf, cap);
+    for (i = 0; i < count; ++i) {
+        const char *s = labels && labels[i] ? labels[i] : "";
+        head(&o, 0x00, 0x02, 0x04);
+        cs_out_byte(&o, i < 4 ? 5 + i : 1 + (i - 4));
+        field_u7(&o, 0, *s == 0 ? 0 : ((active >> i) & 1u ? 6 : 4));
+        field_u7(&o, 1, 1);
+        field_u7(&o, 2, 1);
+        field_white(&o, 4);
+        cs_out_byte(&o, 0x05);
+        cs_out_ascii(&o, s, SOFT_MAX, 0);
+        cs_out_byte(&o, 0x00);
+        cs_out_byte(&o, 0x06);
+        cs_out_byte(&o, 0x00);
+        cs_out_byte(&o, 0xF7);
+    }
+    return cs_out_end(&o);
+}
+
 const cs_protocol cs_proto_keylab_mk3 = {
     controls, sizeof controls / sizeof controls[0], CS_ENC_OFFSET,
     /* MIDI, DAW */
     {"midi", "daw", NULL, NULL},
     {CS_ROLE_KEYS, CS_ROLE_CONTROLS | CS_ROLE_DISPLAY, 0, 0},
     connect, disconnect, text, value, pad_light,
-    0, 0, "If the display does not change, choose the DAW program with the Prog button.", NULL, NULL,
+    0, 0, "If the display does not change, choose the DAW program with the Prog button.", NULL, button_light,
+    8, soft_labels,
 };

@@ -5,3 +5,9 @@ labsupport, commit 5415573ecfd28df9073aa5d691451e72d040c981 of 2026-12-01 (https
   test vectors), from Arturia's own FL Studio and Logic Pro scripts for it and Arturia's support
   pages: the MiniLab 3's messages on two ports (MIDI: keys; DAW: controls, display, lights) and
   its pads in two rows of four.
+- Button lamps of the KeyLab Essential mk3 and KeyLab mk3 (button_light, LED ids of Arturia's FL Studio
+  scripts) and the codes CS_BTN_METRONOME, UNDO, REDO, SAVE after CS_BTN_TAP.
+- Labels of the buttons under the display: cs_soft_buttons and cs_soft_labels (protocol fields
+  soft_buttons, soft_labels), for the KeyLab Essential mk3 (footer screen 03) and the KeyLab mk3
+  (context buttons, display ids against the CC order), from Arturia's FL Studio scripts; their
+  lamps through button_light with CS_BTN_SOFT1-8; test vectors "softcount" and "soft".

@@ -50,3 +50,16 @@ fichier obtenu à la fin, avec quelques notes sur ce que vous avez vu.
   - les pads : sont-ils allumés en couleurs ? et après le changement de banque ?
   - un son a-t-il été joué par un bouton ou un pad qui n'aurait pas dû en faire ?
   - le dessin du clavier dans Ritournelle a-t-il suivi vos gestes ?
+
+## Depuis la beta 0.7 : les voyants et les boutons sous l'écran
+
+Sans diagnostic, juste en regardant le clavier :
+
+- **Voyants** : Play allumé en vert pendant que la boucle tourne, Record en rouge pendant l'enregistrement, Metro qui
+  clignote au tempo quand une boucle en mesures joue avec le métronome ; Undo et Redo allumés faiblement quand il y a
+  une couche à annuler ou à rétablir. Les voyants des boutons sous l'écran : faiblement allumés.
+- **Boutons sous l'écran** : l'écran montre-t-il au-dessus d'eux `<FAM`, `FAM>`, `<KIT`, `KIT>` (et `VELO` sur le
+  KeyLab mk3, rangée du bas) ? Les deux premiers changent de famille de sons, les deux suivants de kit de batterie.
+  Les libellés restent-ils affichés après avoir tourné le grand encodeur ? Sont-ils coupés ?
+- **Quantize** : enregistrer une couche un peu en décalé, appuyer sur Quantize (les notes se calent), encore une fois
+  (elles reviennent comme jouées). **Undo** puis **Redo** : la couche part puis revient.

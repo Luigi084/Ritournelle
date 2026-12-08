@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.25)
-project(Ritournelle VERSION 0.6.0 LANGUAGES C CXX)
+project(Ritournelle VERSION 0.7.0 LANGUAGES C CXX)
 # Label shown to the user (title, About, installer, file names). Raise both lines for each release.
-set(RITOURNELLE_VERSION_LABEL "beta 0.6")
+set(RITOURNELLE_VERSION_LABEL "beta 0.7")
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -205,6 +205,7 @@ add_executable(ritournelle WIN32 MACOSX_BUNDLE
     src/ui/StaffView.cpp src/ui/StaffView.h
     src/ui/FallingView.cpp src/ui/FallingView.h
     src/ui/FreeLibraryDialog.cpp src/ui/FreeLibraryDialog.h
+    src/ui/AudioOutputDialog.cpp src/ui/AudioOutputDialog.h
     src/ui/VuMeter.cpp src/ui/VuMeter.h
     src/ui/DiagnosticDialog.cpp src/ui/DiagnosticDialog.h
     src/ui/Dialogs.cpp src/ui/Dialogs.h

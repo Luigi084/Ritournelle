@@ -441,6 +441,7 @@ int Looper::record(const Sound& keysSound, int channel) {
         break;
     }
     if (full()) return -1;
+    m_redo.clear();   // a new recording: what was undone is forgotten
     LoopLayer layer = newLayer(keysSound, channel);
     layer.units = std::max(1, unitCount());   // over the whole loop
     m_layers.push_back(layer);
@@ -556,7 +557,23 @@ bool Looper::undo() {
         m_held.clear();
         m_autoFinish = false;
     } else if (!m_layers.empty()) {
+        // A finished layer: kept to be redone (the last 16).
+        RedoStep step;
+        step.layer = m_layers.back();
+        step.playing = m_state == State::Playing;
+        if (m_layers.size() == 1) step.whole = saved();
         m_layers.pop_back();
+        silenceLayer(step.layer);
+        std::vector<RedoStep> redo = std::move(m_redo);
+        if (redo.size() >= 16) redo.erase(redo.begin());
+        redo.push_back(std::move(step));
+        if (m_layers.empty()) clear();
+        else {
+            relength();
+            publish();
+        }
+        m_redo = std::move(redo);
+        return true;
     }
     if (m_layers.empty()) {
         clear();
@@ -567,7 +584,76 @@ bool Looper::undo() {
     return true;
 }
 
+bool Looper::redo() {
+    if (m_redo.empty() || m_recLayer >= 0 || m_state == State::Armed || m_state == State::RecordingFirst) return false;
+    std::vector<RedoStep> redo = std::move(m_redo);
+    RedoStep step = std::move(redo.back());
+    redo.pop_back();
+    if (m_layers.empty()) {
+        // The loop was emptied: it comes back whole, playing again if it was.
+        if (step.whole.layers.empty() || !restore(step.whole)) {
+            m_redo = std::move(redo);
+            return false;
+        }
+        if (step.playing) play();
+    } else {
+        for (const LoopLayer& l : m_layers)
+            if (l.channel == step.layer.channel || full()) {   // its channel taken meanwhile: no going back
+                m_redo.clear();
+                return false;
+            }
+        m_layers.push_back(std::move(step.layer));
+        relength();
+        publish();
+    }
+    m_redo = std::move(redo);
+    return true;
+}
+
+int Looper::quantizeLast() {
+    if (m_layers.empty() || m_recLayer >= 0 || m_unit <= 0) return 0;
+    LoopLayer& l = m_layers.back();
+    if (!l.asPlayed.empty()) {   // quantized: back as played
+        l.events = std::move(l.asPlayed);
+        l.asPlayed.clear();
+        publish();
+        return -1;
+    }
+    const double step = m_loopHasGrid ? beatFrames() / 4.0 : m_unit / 16.0;
+    const uint32_t end = std::max<uint32_t>(2, unitFrame(l.units));
+    if (step < 1.0) return 0;
+    std::vector<LoopEvent> ev = l.events;
+    bool moved = false;
+    for (size_t i = 0; i < ev.size(); ++i) {
+        const LoopEvent e = ev[i];
+        if ((e.status & 0xF0) != 0x90 || e.d2 == 0) continue;
+        const double q = std::round(e.frame / step) * step;
+        const uint32_t to = static_cast<uint32_t>(std::clamp(q, 0.0, static_cast<double>(end - 2)));
+        if (to == e.frame) continue;
+        const int64_t delta = static_cast<int64_t>(to) - static_cast<int64_t>(e.frame);
+        ev[i].frame = to;
+        moved = true;
+        // Its note-off moves with it: the note keeps its length (within the block).
+        for (size_t j = i + 1; j < l.events.size(); ++j) {
+            const LoopEvent& o = l.events[j];
+            const bool off = (o.status & 0x0F) == (e.status & 0x0F) && o.d1 == e.d1 &&
+                             ((o.status & 0xF0) == 0x80 || ((o.status & 0xF0) == 0x90 && o.d2 == 0));
+            if (!off) continue;
+            const int64_t f = std::clamp<int64_t>(static_cast<int64_t>(o.frame) + delta, to + 1, end - 1);
+            ev[j].frame = static_cast<uint32_t>(f);
+            break;
+        }
+    }
+    if (!moved) return 0;
+    std::stable_sort(ev.begin(), ev.end(), [](const LoopEvent& a, const LoopEvent& b) { return a.frame < b.frame; });
+    l.asPlayed = std::move(l.events);
+    l.events = std::move(ev);
+    publish();
+    return 1;
+}
+
 void Looper::clear() {
+    m_redo.clear();
     m_padPending.fill(false);
     m_layers.clear();
     m_length = 0;

@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "MainWindow.h"
 
+#include <cmath>
+
+#include "AudioOutputDialog.h"
+
 #include <QAction>
 #include <QActionGroup>
 #include <QApplication>
@@ -289,6 +293,30 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
             showBriefly();
             break;
         }
+        // The buttons under the KeyLab's display (labels: updateSoftLabels).
+        case CS_BTN_SOFT1:
+        case CS_BTN_SOFT2:
+            if (m_engine->sounds().empty()) break;
+            if (button == CS_BTN_SOFT1) m_engine->previousCategory();
+            else m_engine->nextCategory();   // the display follows (soundChanged)
+            break;
+        case CS_BTN_SOFT3:
+        case CS_BTN_SOFT4: {
+            const auto& kits = m_engine->drumKits();
+            if (kits.empty()) break;
+            m_engine->stepKit(button == CS_BTN_SOFT3 ? -1 : 1);
+            const int k = m_engine->currentKit();
+            sendDisplay(oled(QT_TR_NOOP("Kit of the pads")),
+                        k >= 0 && k < static_cast<int>(kits.size()) ? QString::fromStdString(kits[k].name) : QString());
+            showBriefly();
+            break;
+        }
+        case CS_BTN_SOFT5:
+            m_fixedVelocity->toggle();   // the menu follows; the engine through it
+            sendDisplay(oled(QT_TR_NOOP("Same loudness")), m_engine->fixedVelocity() ? oled(QT_TR_NOOP("On: velocity off"))
+                                                                                       : oled(QT_TR_NOOP("Off: velocity on")));
+            showBriefly();
+            break;
         default:
             sendDisplay(QStringLiteral("Ritournelle"), transportName(button));
             showBriefly();
@@ -309,12 +337,20 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
         case MiniLabDevice::Undo:
             line = m_engine->loopUndo() ? oled(QT_TR_NOOP("Last layer undone")) : oled(QT_TR_NOOP("Nothing to undo"));
             break;
+        case MiniLabDevice::Redo:
+            line = m_engine->loopRedo() ? oled(QT_TR_NOOP("Layer back")) : oled(QT_TR_NOOP("Nothing to redo"));
+            break;
+        case MiniLabDevice::Quantize: {
+            const int q = m_engine->loopQuantize();
+            line = q > 0 ? oled(QT_TR_NOOP("Layer quantized")) : q < 0 ? oled(QT_TR_NOOP("As played again")) : oled(QT_TR_NOOP("Nothing to quantize"));
+            break;
+        }
         case MiniLabDevice::Save:
             if (!saveProject(false)) return;
             line = oled(QT_TR_NOOP("Project saved"));
             break;
         default:
-            return;   // Quantize, Redo, Bank, Part: no role in Ritournelle
+            return;   // Bank, Part: no role in Ritournelle
         }
         m_surface->setTransport(line);
         sendDisplay(QStringLiteral("Ritournelle"), line);
@@ -354,6 +390,12 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     connect(m_engine, &Engine::stateChanged, this, [this] { showHome(); });
     connect(m_engine, &Engine::loopChanged, this, &MainWindow::showLoop);
     connect(m_engine, &Engine::loopChanged, this, &MainWindow::updateLoopPads);
+    connect(m_engine, &Engine::loopChanged, this, &MainWindow::updateLamps);
+    // The lamps of the transport buttons follow the loop; Metro (Tap on a MiniLab) beats with the metronome.
+    m_lampTimer = new QTimer(this);
+    m_lampTimer->setInterval(25);
+    connect(m_lampTimer, &QTimer::timeout, this, &MainWindow::updateLamps);
+    m_lampTimer->start();
     // Pads of a layer being recorded (or of the count-in) blink.
     m_blinkTimer = new QTimer(this);
     m_blinkTimer->setInterval(300);
@@ -541,6 +583,7 @@ MainWindow::~MainWindow() {
 }
 
 void MainWindow::startDevice() {
+    AudioOutputDialog::applySaved(m_engine);   // the output chosen, before the sound opens
     m_engine->start();
     m_device->start();
     refreshStatus();
@@ -592,6 +635,12 @@ void MainWindow::buildMenus() {
         m_scores->askImportFolder();
     });
     m_importFolder->setShortcut(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_I));
+    m_fileMenu->addSeparator();
+    m_audioOutput = m_fileMenu->addAction(QString(), this, [this] {
+        AudioOutputDialog d(m_engine, this);
+        d.exec();
+        refreshStatus();
+    });
     m_fileMenu->addSeparator();
     m_quit = m_fileMenu->addAction(QString(), this, [] { QApplication::closeAllWindows(); });
     m_quit->setShortcut(QKeySequence::Quit);
@@ -652,6 +701,10 @@ void MainWindow::buildMenus() {
     m_loopPlay->setShortcut(QKeySequence(Qt::Key_Space));
     m_loopUndo = m_loopMenu->addAction(QString(), m_engine, &Engine::loopUndo);
     m_loopUndo->setShortcut(QKeySequence::Undo);
+    m_loopRedo = m_loopMenu->addAction(QString(), m_engine, &Engine::loopRedo);
+    m_loopRedo->setShortcut(QKeySequence::Redo);
+    m_loopQuantize = m_loopMenu->addAction(QString(), m_engine, &Engine::loopQuantize);
+    m_loopQuantize->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_U));
     m_loopMenu->addSeparator();
     m_loopClear = m_loopMenu->addAction(QString(), this, [this] { m_loop->askClear(); });
     m_loopMenu->addSeparator();
@@ -722,6 +775,7 @@ void MainWindow::retranslate() {
     m_importFolder->setText(tr("Import a &folder of pieces..."));
     m_tabs->setTabText(0, tr("Loop"));
     m_tabs->setTabText(1, tr("Scores"));
+    m_audioOutput->setText(tr("Sound o&utput and latency..."));
     m_quit->setText(tr("&Quit"));
     m_keyboardMenu->setTitle(tr("&Keyboard"));
     m_reconnectAction->setText(tr("&Reconnect"));
@@ -733,6 +787,8 @@ void MainWindow::retranslate() {
     m_loopMenu->setTitle(tr("L&oop"));
     m_loopRecord->setText(tr("&Record (loop, then a new layer)"));
     m_loopUndo->setText(tr("&Undo the last layer"));
+    m_loopRedo->setText(tr("&Redo the layer undone"));
+    m_loopQuantize->setText(tr("&Quantize the last layer (again: as played)"));
     m_loopClear->setText(tr("&Clear the loop..."));
     m_loopCopy->setText(tr("Cop&y the selected block"));
     m_loopPaste->setText(tr("P&aste it after the copied block"));
@@ -772,6 +828,62 @@ void MainWindow::refreshControllerMenu() {
     }));
 }
 
+void MainWindow::updateLamps() {
+    if (!m_device->isConnected()) {
+        m_lampsSent.clear();   // all sent again on the next connection
+        return;
+    }
+    const rt::audio::Looper& lp = m_engine->looper();
+    const rt::audio::Looper::State st = lp.state();
+    const bool playing = st == rt::audio::Looper::State::Playing || st == rt::audio::Looper::State::RecordingFirst;
+    const bool recording = st == rt::audio::Looper::State::Armed || st == rt::audio::Looper::State::RecordingFirst || lp.recordingLayer() >= 0;
+    const bool metronome = lp.metronome();
+    // The beat: lit the first fifth of each beat of a loop in bars that plays, with the metronome on.
+    bool beat = metronome;
+    const rt::audio::LoopGrid& g = lp.loopGrid();
+    const unsigned rate = m_engine->sampleRate();
+    if (metronome && st == rt::audio::Looper::State::Playing && lp.hasGrid() && rate && lp.length() && g.bpm > 0) {
+        const double beatFrames = rate * 60.0 / g.bpm;
+        const double at = lp.position() * lp.length();
+        beat = std::fmod(at, beatFrames) < beatFrames * 0.2;
+    }
+    const auto dim = [](QColor c) { return QColor(c.red() / 6, c.green() / 6, c.blue() / 6); };
+    const QColor green(0, 255, 0), red(255, 0, 0), white(230, 230, 230), orange(255, 110, 0);
+    const bool minilab = m_device->family() == CS_FAMILY_MINILAB3 || m_device->family() == CS_FAMILY_MINILAB37;
+    const QList<QPair<int, QColor>> lamps = {
+        {CS_BTN_PLAY, playing ? green : dim(green)},
+        {CS_BTN_RECORD, recording ? red : dim(red)},
+        {CS_BTN_STOP, st == rt::audio::Looper::State::Stopped ? white : dim(white)},
+        {CS_BTN_LOOP, dim(orange)},
+        // The MiniLabs have no Metro lamp: their Tap lamp beats; the KeyLabs' Metro does, Tap stays dim.
+        {CS_BTN_TAP, minilab && beat ? white : dim(white)},
+        {CS_BTN_METRONOME, beat ? white : (metronome ? dim(white) : QColor(0, 0, 0))},
+        {CS_BTN_UNDO, lp.layers().empty() ? QColor(0, 0, 0) : dim(white)},
+        {CS_BTN_REDO, lp.canRedo() ? dim(white) : QColor(0, 0, 0)},
+        {CS_BTN_SAVE, dim(white)},
+    };
+    // The buttons under a KeyLab's display: their labels, and their lamps (lit when on, dim when labelled).
+    const int soft = m_device->softButtonCount();
+    QStringList labels;
+    unsigned active = 0;
+    if (soft > 0) {
+        // Kept in ASCII capitals and short: the keyboard shows 5 characters a button (8 on a KeyLab mk3).
+        labels = {QStringLiteral("<FAM"), QStringLiteral("FAM>"), QStringLiteral("<KIT"), QStringLiteral("KIT>")};
+        if (soft >= 8) labels << QStringLiteral("VELO") << QString() << QString() << QString();
+        if (m_engine->fixedVelocity()) active |= 1u << 4;
+        m_device->setSoftLabels(labels, active);
+    }
+    QList<QPair<int, QColor>> all = lamps;
+    for (int i = 0; i < soft && i < labels.size(); ++i)
+        all.append({CS_BTN_SOFT1 + i, (active >> i) & 1u ? white : (labels[i].isEmpty() ? QColor(0, 0, 0) : dim(white))});
+    for (const auto& l : all) {
+        const QRgb rgb = l.second.rgb();
+        if (m_lampsSent.value(l.first, 0x01000000) == rgb) continue;   // unchanged: nothing sent
+        m_lampsSent.insert(l.first, rgb);
+        m_device->setButtonLight(l.first, l.second);
+    }
+}
+
 void MainWindow::refreshHint() {
     QSettings settings;
     const bool on = m_device->isConnected();
@@ -784,8 +896,10 @@ void MainWindow::refreshHint() {
                                                  "hold to remove.");
         m_hint->setText(tr("Main encoder: turn to change the sound, press for the next family. %1 "
                            "Knobs 1 and 2: volume and pan of the keys, 3 to 8: the sound. Faders 1 to 4: volume, reverb, chorus, "
-                           "drums; 5 to 9: volume of loop layers 1 to 5. Record, Play, Stop: the loop; Undo: its last layer; "
-                           "Metronome: on or off; Tap: tempo; Save: the project.").arg(padsText));
+                           "drums; 5 to 9: volume of loop layers 1 to 5. Record, Play, Stop: the loop; Undo: its last layer, Redo: "
+                           "brings it back; Quantize: the last layer on the beat (again: as played); Metronome: on or off; "
+                           "Tap: tempo; Save: the project. Buttons under the display: family before or after, drum kit "
+                           "before or after (KeyLab mk3: and the same loudness for every key).").arg(padsText));
     } else if (family == CS_FAMILY_MINILAB37) {
         m_hint->setText(tr("Main encoder: turn to change the sound, press for the next family. Pads of bank A: drums; bank B: one pad "
                            "per loop layer, press to record, mute or hear, hold to remove. Faders: volume, reverb, chorus, drums. "

@@ -105,6 +105,9 @@ typedef enum {
     CS_BTN_PLAY, CS_BTN_STOP, CS_BTN_RECORD, CS_BTN_LOOP, CS_BTN_REWIND, CS_BTN_FORWARD,
     CS_BTN_BACK, CS_BTN_OK,
     CS_BTN_TAP,                         /* tap tempo */
+    /* Added by Ritournelle, for the lamps of the KeyLab mk3 families (their buttons are decoded by the
+     * application): */
+    CS_BTN_METRONOME, CS_BTN_UNDO, CS_BTN_REDO, CS_BTN_SAVE,
     CS_BTN_COUNT
 } cs_button;
 
@@ -153,6 +156,20 @@ cs_event cs_decode_mmc(const cs_model *m, const uint8_t *msg, size_t len);
 /* The lamp of a transport button (CS_BTN_PLAY, STOP, RECORD, LOOP) in 0..127
  * per channel; 0 when the device has no such lamp to write. */
 size_t cs_button_light(const cs_model *m, int button, int r, int g, int b, uint8_t *buf, size_t cap);
+
+/* ------------------------------------------------------ soft buttons ---- */
+
+/* How many buttons under the display (CS_BTN_SOFT1..) take a label written by
+ * the host: 4 on the KeyLab Essential mk3, 8 on the KeyLab mk3, else 0. */
+int cs_soft_buttons(const cs_model *m);
+
+/* The labels of the soft buttons: LABELS[i] for CS_BTN_SOFT1 + i (NULL or ""
+ * an empty button), COUNT of them (at most cs_soft_buttons); bit i of ACTIVE
+ * shows button i as on. Labels are cut to what the device shows (about 5
+ * characters on the KeyLab Essential mk3, 8 on the KeyLab mk3). Their lamps
+ * are cs_button_light with the CS_BTN_SOFT index. */
+size_t cs_soft_labels(const cs_model *m, const char *const *labels, int count, unsigned active,
+                      uint8_t *buf, size_t cap);
 
 /* ------------------------------------------------------------- modes ---- */
 

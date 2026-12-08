@@ -2,6 +2,89 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="ja" sourcelanguage="en">
 <context>
+    <name>AudioOutputDialog</name>
+    <message>
+        <source>Sound output and latency</source>
+        <translation>サウンド出力とレイテンシー</translation>
+    </message>
+    <message>
+        <source>The latency is the time between a key and its sound. Under 10 ms it cannot be felt; a smaller buffer gives less of it, but if the sound crackles, choose a bigger one.</source>
+        <translation>レイテンシーは鍵盤を押してから音が出るまでの時間です。10 ms 未満なら感じられません。バッファーを小さくすると短くなりますが、音にノイズが出る場合は大きくしてください。</translation>
+    </message>
+    <message>
+        <source>Refresh</source>
+        <translation>更新</translation>
+    </message>
+    <message>
+        <source>&amp;Output:</source>
+        <translation>出力(&amp;O):</translation>
+    </message>
+    <message>
+        <source>&amp;Buffer:</source>
+        <translation>バッファー(&amp;B):</translation>
+    </message>
+    <message>
+        <source>&amp;Exclusive mode (Windows): the shortest delay, but no sound from other programs meanwhile</source>
+        <translation>排他モード(&amp;E)（Windows）：遅延は最短ですが、その間ほかのプログラムの音は出ません</translation>
+    </message>
+    <message>
+        <source>Ritournelle alone uses the output (WASAPI exclusive mode). If the system refuses it, the shared mode is used and this window says so.</source>
+        <translation>Ritournelle が出力を単独で使います（WASAPI 排他モード）。システムが拒否した場合は共有モードを使い、このウィンドウに表示します。</translation>
+    </message>
+    <message>
+        <source>&amp;Apply</source>
+        <translation>適用(&amp;A)</translation>
+    </message>
+    <message>
+        <source>The system's default output</source>
+        <translation>システムの既定の出力</translation>
+    </message>
+    <message>
+        <source>The system's default output (now %1)</source>
+        <translation>システムの既定の出力（現在は %1）</translation>
+    </message>
+    <message>
+        <source>Automatic (%1 frames, %2 ms)</source>
+        <translation>自動（%1 フレーム、%2 ms）</translation>
+    </message>
+    <message>
+        <source>%1 frames (%2 ms)</source>
+        <translation>%1 フレーム（%2 ms）</translation>
+    </message>
+    <message>
+        <source>The sound is not running.</source>
+        <translation>サウンドは動作していません。</translation>
+    </message>
+    <message>
+        <source>Now: %1%2, "%3", %4 Hz, %5 buffers of %6 frames: latency %7 ms.</source>
+        <translation>現在：%1%2、「%3」、%4 Hz、%6 フレームのバッファー %5 個：レイテンシー %7 ms。</translation>
+    </message>
+    <message>
+        <source> exclusive</source>
+        <translation> 排他</translation>
+    </message>
+    <message>
+        <source>Measured: a buffer every %1 ms.</source>
+        <translation>実測：%1 ms ごとに 1 バッファー。</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;Very good&lt;/b&gt;: the delay cannot be felt.</source>
+        <translation>&lt;b&gt;とても良好&lt;/b&gt;：遅延は感じられません。</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;Good&lt;/b&gt;: fine for playing; a smaller buffer would make it shorter.</source>
+        <translation>&lt;b&gt;良好&lt;/b&gt;：演奏には十分です。バッファーを小さくすると短くなります。</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;Can be felt&lt;/b&gt;: choose a smaller buffer%1.</source>
+        <translation>&lt;b&gt;感じられます&lt;/b&gt;：小さいバッファー%1を選んでください。</translation>
+    </message>
+    <message>
+        <source> or the exclusive mode</source>
+        <translation>か排他モード</translation>
+    </message>
+</context>
+<context>
     <name>DiagnosticDialog</name>
     <message>
         <source>Mark %1</source>
@@ -582,6 +665,22 @@
         <translation>タップテンポ</translation>
     </message>
     <message>
+        <source>Kit of the pads</source>
+        <translation>パッドのドラムキット</translation>
+    </message>
+    <message>
+        <source>Same loudness</source>
+        <translation>音量を一定に</translation>
+    </message>
+    <message>
+        <source>On: velocity off</source>
+        <translation>オン：ベロシティ無効</translation>
+    </message>
+    <message>
+        <source>Off: velocity on</source>
+        <translation>オフ：ベロシティ有効</translation>
+    </message>
+    <message>
         <source>Metronome on</source>
         <translation>メトロノーム オン</translation>
     </message>
@@ -596,6 +695,26 @@
     <message>
         <source>Nothing to undo</source>
         <translation>取り消すものはありません</translation>
+    </message>
+    <message>
+        <source>Layer back</source>
+        <translation>レイヤーを戻しました</translation>
+    </message>
+    <message>
+        <source>Nothing to redo</source>
+        <translation>やり直すものはありません</translation>
+    </message>
+    <message>
+        <source>Layer quantized</source>
+        <translation>レイヤーをクオンタイズ</translation>
+    </message>
+    <message>
+        <source>As played again</source>
+        <translation>演奏どおりに戻す</translation>
+    </message>
+    <message>
+        <source>Nothing to quantize</source>
+        <translation>クオンタイズ対象なし</translation>
     </message>
     <message>
         <source>Project saved</source>
@@ -710,6 +829,10 @@
         <translation>楽譜</translation>
     </message>
     <message>
+        <source>Sound o&amp;utput and latency...</source>
+        <translation>サウンド出力とレイテンシー(&amp;U)...</translation>
+    </message>
+    <message>
         <source>&amp;Quit</source>
         <translation>終了(&amp;Q)</translation>
     </message>
@@ -748,6 +871,14 @@
     <message>
         <source>&amp;Undo the last layer</source>
         <translation>最後のレイヤーを元に戻す(&amp;U)</translation>
+    </message>
+    <message>
+        <source>&amp;Redo the layer undone</source>
+        <translation>取り消したレイヤーをやり直す(&amp;R)</translation>
+    </message>
+    <message>
+        <source>&amp;Quantize the last layer (again: as played)</source>
+        <translation>最後のレイヤーをクオンタイズ(&amp;Q)（もう一度：演奏どおり）</translation>
     </message>
     <message>
         <source>&amp;Clear the loop...</source>
@@ -834,8 +965,8 @@
         <translation>バンク A のパッド：ドラム。バンク B：ループのレイヤーごとに 1 パッド、押して録音・ミュート・再生、長押しで削除。</translation>
     </message>
     <message>
-        <source>Main encoder: turn to change the sound, press for the next family. %1 Knobs 1 and 2: volume and pan of the keys, 3 to 8: the sound. Faders 1 to 4: volume, reverb, chorus, drums; 5 to 9: volume of loop layers 1 to 5. Record, Play, Stop: the loop; Undo: its last layer; Metronome: on or off; Tap: tempo; Save: the project.</source>
-        <translation>メインエンコーダー：回して音色を変更、押して次のカテゴリー。%1ノブ 1 と 2：鍵盤の音量とパン、3〜8：音色。フェーダー 1〜4：音量、リバーブ、コーラス、ドラム。5〜9：ループのレイヤー 1〜5 の音量。Record、Play、Stop：ループ。Undo：最後のレイヤー。Metronome：オン/オフ。Tap：テンポ。Save：プロジェクト。</translation>
+        <source>Main encoder: turn to change the sound, press for the next family. %1 Knobs 1 and 2: volume and pan of the keys, 3 to 8: the sound. Faders 1 to 4: volume, reverb, chorus, drums; 5 to 9: volume of loop layers 1 to 5. Record, Play, Stop: the loop; Undo: its last layer, Redo: brings it back; Quantize: the last layer on the beat (again: as played); Metronome: on or off; Tap: tempo; Save: the project. Buttons under the display: family before or after, drum kit before or after (KeyLab mk3: and the same loudness for every key).</source>
+        <translation>メインエンコーダー：回すと音色を切り替え、押すと次のカテゴリー。%1 ノブ 1 と 2：鍵盤の音量とパン、3〜8：音色。フェーダー 1〜4：音量、リバーブ、コーラス、ドラム。5〜9：ループのレイヤー 1〜5 の音量。Record、Play、Stop：ループ。Undo：最後のレイヤーを取り消し、Redo：元に戻す。Quantize：最後のレイヤーを拍に合わせる（もう一度：演奏どおり）。Metronome：オン／オフ。Tap：テンポ。Save：プロジェクト。画面下のボタン：前後のカテゴリー、前後のドラムキット（KeyLab mk3：全鍵盤の音量を一定に）。</translation>
     </message>
     <message>
         <source>Main encoder: turn to change the sound, press for the next family. Pads of bank A: drums; bank B: one pad per loop layer, press to record, mute or hear, hold to remove. Faders: volume, reverb, chorus, drums. Knobs 1 and 2: volume and pan of the keys, 3 to 8: the sound. Transport pads: Record and Play/Stop for the loop, Loop undoes its last layer, Metro: the metronome, Tap: tempo.</source>

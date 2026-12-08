@@ -26,13 +26,16 @@ src/
     DeviceState    messages d'état envoyés par le clavier : programme, banque de pads (C++ pur, testé)
     MiniLabDevice  QObject : branchement / débranchement, décodage en signaux, écran, lumières ; tout clavier que
                    labsupport connaît (MiniLab 3, KeyLab Essential mk3...), famille préférée quand il y en a
-                   plusieurs, boutons du KeyLab que labsupport laisse de côté (Metro, Save, Undo...)
+                   plusieurs, boutons du KeyLab que labsupport laisse de côté (Metro, Save, Quantize, Undo,
+                   Redo...), libellés des boutons sous l'écran (renvoyés après chaque texte)
   audio/     Le son
     Sounds         liste des sons d'une banque, familles General MIDI, notes de batterie des pads (C++ pur, testé)
     Synth          FluidSynth : charge une banque .sf2, joue, rend des échantillons (C++ pur, testé sans carte son)
-    AudioOutput    miniaudio : sortie par défaut du système (la suit si elle change), flux stéréo flottant,
-                   mesures du fil audio pour le diagnostic (C++ pur)
-    Looper         la boucle : couches MIDI, instantanés passés au fil audio sans attente (C++ pur, testé)
+    AudioOutput    miniaudio : liste des sorties, sortie choisie ou par défaut du système (la suit si elle change),
+                   tampon (automatique : 256 trames, 128 en exclusif), mode exclusif WASAPI avec repli en partagé,
+                   flux stéréo flottant, période mesurée et mesures du fil audio pour le diagnostic (C++ pur, testé)
+    Looper         la boucle : couches MIDI, instantanés passés au fil audio sans attente, annuler / rétablir
+                   (16 pas), quantification de la dernière couche réversible (C++ pur, testé)
     Performance    une prise : ce que le synthétiseur a reçu (messages MIDI, sons, volume) depuis un état de
                    départ ; collectée sans verrou depuis le fil audio (anneau SPSC) et l'interface (C++ pur, testé)
     Exporter       rejoue une prise hors temps réel sur un synthétiseur à part, à la fréquence du fichier
@@ -52,12 +55,14 @@ src/
     Languages      langues proposées, choix selon la langue du système
     TsTranslator   lit directement les fichiers .ts (pas d'étape lrelease sur aucune plateforme)
   ui/        Interface (Qt Widgets)
-    MainWindow, SoundPanel (sons, kit, niveaux), LoopPanel (boucle), TrackView (pistes), VuMeter, SurfaceView (le MiniLab dessiné en direct), DiagnosticDialog,
+    MainWindow (voyants du transport toutes les 25 ms, boutons sous l'écran des KeyLab), AudioOutputDialog
+    (sortie, tampon, exclusif, latence mesurée), SoundPanel (sons, kit, niveaux), LoopPanel (boucle), TrackView (pistes), VuMeter, SurfaceView (le MiniLab dessiné en direct), DiagnosticDialog,
     ScorePanel (partitions : niveau, genre, recherche), FreeLibraryDialog (réception d'une bibliothèque libre, Qt Network),
     Updater, Dialogs, Translation
 third_party/
-  labsupport     protocole des MiniLab 3 et 37 et des KeyLab (BSD-2-Clause) ; MiniLab 37 ajoutée et pads du KeyLab mk3
-                 corrigés par Ritournelle (voir UPSTREAM.txt)
+  labsupport     protocole des MiniLab 3 et 37 et des KeyLab (BSD-2-Clause) ; MiniLab 37, voyants des boutons et
+                 libellés des boutons sous l'écran ajoutés, pads du KeyLab mk3 corrigés par Ritournelle (voir
+                 UPSTREAM.txt)
   rtmidi         RtMidi 6.0.0 (ALSA, CoreMIDI, Windows MM), inchangé
   miniaudio      miniaudio 0.11.26 (WASAPI, DirectSound, Core Audio, PulseAudio / PipeWire, ALSA), inchangé
   generaluser-gs licence de la banque GeneralUser GS (la banque est téléchargée par CMake, SHA-256 vérifié)
@@ -100,13 +105,15 @@ pas empaqueté.
    l'échantillon dans le fil audio, notes placées là où elles ont été entendues (latence de sortie retirée) ;
    transport sur Shift + Pads 4-7. **alpha 0.05** (fait) : boucles en mesures (tempo, tap tempo Shift + Pad 8,
    décompte d'une mesure, fermeture automatique, métronome dans le fil audio), vue des pistes, vumètre.
-   **Suite** : quantification, sauvegarde (fichier MIDI), couches audio.
+   **bêta 0.7** (fait) : rétablir une couche annulée, quantifier la dernière (double croche d'un temps, ou
+   seizième de la première prise pour une boucle libre ; chaque note garde sa durée ; à nouveau : comme jouée).
+   **Suite** : couches audio.
 5. **Enregistrement** — **alpha 0.07** (fait) : prises rejouées hors temps réel (pas de capture de la carte son),
    FLAC 16/24 bits de 44,1 à 192 kHz, Ogg Opus, MP3 (libsndfile), export de la boucle sans blanc, nommage
    automatique. **Suite** : normalisation, export piste par piste.
 6. **Réglages du clavier** : programmes User (protocole établi par sysex-controls), courbes de vélocité.
 7. **Plus tard** : Ableton Link, effets (réverbération, délai), autres claviers Arturia gérés par labsupport
-   (KeyLab), arabe (écriture de droite à gauche), chinois traditionnel.
+   (KeyLab mk2), arabe (écriture de droite à gauche), chinois traditionnel.
 
 ## Langues
 
