@@ -65,6 +65,9 @@ third_party/
                  UPSTREAM.txt)
   rtmidi         RtMidi 6.0.0 (ALSA, CoreMIDI, Windows MM), inchangé
   miniaudio      miniaudio 0.11.26 (WASAPI, DirectSound, Core Audio, PulseAudio / PipeWire, ALSA), inchangé
+  sfizz          sfizz 1.2.3 (BSD-2-Clause) et ses sous-modules, inchangé, allégé de ses tests et outils (143 Mo -> 25 Mo,
+                 voir UPSTREAM-RITOURNELLE.txt) ; compilé en bibliothèque statique par cmake/Sfizz.cmake (sans JACK
+                 ni libsndfile, runtime DLL sous Windows, processeur nommé sous macOS)
   generaluser-gs licence de la banque GeneralUser GS (la banque est téléchargée par CMake, SHA-256 vérifié)
 ```
 
@@ -91,8 +94,14 @@ pas empaqueté.
    CI 3 plateformes, mises à jour.
 2. **alpha 0.02 — premiers sons** (fait) : miniaudio sur la sortie par défaut, FluidSynth + GeneralUser GS,
    choix du son avec l'encodeur principal et affichage sur l'écran du MiniLab, pads = batterie, faders = niveaux.
-   **Suite du son** : choix de la sortie et de la latence (menu), lecteur SFZ avec
-   [sfizz](https://github.com/sfztools/sfizz) (BSD-2).
+   **Suite du son** : lecteur SFZ avec [sfizz](https://github.com/sfztools/sfizz) (BSD-2). Étapes : (1) sfizz
+   compilé et testé sur les trois systèmes (`tests/test_sfz.cpp` : hauteur des notes, conversion de fréquence,
+   fin des voix, note placée dans un bloc) — fait, à confirmer par la CI Windows et macOS ; (2) `SfzSynth`
+   (MidiTarget) : une instance sfizz par canal utilisé, chargée hors du fil audio, mélangée à FluidSynth, pour
+   qu'un instrument SFZ côtoie les sons General MIDI et les kits SF2 ; (3) les sons SFZ dans la liste, avec leur
+   fiche (famille, licence, attribution) et dans les projets ; (4) l'Exporter avec sfizz ; (5) le gestionnaire
+   de bibliothèque (téléchargement à la demande, licence affichée, jamais « NC »). La réverbération des sons SFZ
+   pourra passer par l'effet fverb de sfizz ; il n'a pas de chorus.
    **bêta 0.1** (fait) : banque *Ritournelle 80s* calculée à la compilation (`tools/synthbank` : ondes à bande
    limitée en boucles exactes, FM à deux opérateurs, filtre et enveloppes SoundFont, couches désaccordées,
    niveaux mesurés contre GeneralUser GS), réglages du son sur les encodeurs 3 à 8 (modulateurs par défaut de

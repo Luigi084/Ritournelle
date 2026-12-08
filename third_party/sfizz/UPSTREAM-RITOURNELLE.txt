@@ -1,0 +1,22 @@
+sfizz 1.2.3 (tag 1.2.3, commit 4e70dc0bef53b41f2853ed46e26f5911114c92d0), https://github.com/sfztools/sfizz,
+with its git submodules at the commits of that tag:
+  external/abseil-cpp                          c2435f8342c2d0ed8101cb43adfd605fdc52dca2
+  external/filesystem                          8a2edd6d92ed820521d42c94d179462bf06b5ed3
+  external/simde                               2bf459d4ed6d7ed6b9f31bd9e07c91bace5009e0
+  external/st_audiofile/thirdparty/dr_libs     4b3d07849537ce0b71b22180c0b1335eacc6e9be
+  external/st_audiofile/thirdparty/libaiff     78864a4a2e769e426be8cfd78ae7f5f72e236c33
+  external/st_audiofile/thirdparty/wavpack     07ffb331d23c16e2d2979370441f63ea722760bc
+
+No file changed. Removed, being neither built nor needed for the library (143 MB down to 25 MB):
+  .git data; tests, benchmarks, demos, devtools; scripts (except scripts/doxygen, read by CMake);
+  external/simde/test and docker; external/abseil-cpp/ci and its *_test.cc, *_benchmark.cc, *_testing.cc;
+  external/filesystem/test and examples; dr_libs/old and tests; wavpack/winamp, doc, cli, fuzzing.
+
+Built by cmake/Sfizz.cmake (options, DLL runtime on Windows, processor name on macOS).
+
+Licences, all compatible with Ritournelle's GPL-3.0: sfizz BSD-2-Clause; Abseil Apache-2.0; atomic_queue,
+ghc filesystem, SIMDe, pugixml, cxxopts, Surge tunings MIT; st_audiofile BSD-2-Clause; dr_libs and stb_vorbis
+public domain or MIT-0; libaiff MIT-style; WavPack BSD-3-Clause; cpuid, spline, KISS FFT BSD-3-Clause;
+hiir WTFPL; cephes BSD (author's permission in external/cephes/LICENSE.txt); fmidi, jsl Boost-1.0;
+threadpool zlib; the Faust effects BSD-2-Clause.
+- .gitignore, .gitattributes, .gitmodules, .github and CI files of each part (so that git keeps every file).

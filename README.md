@@ -20,7 +20,7 @@ drawn in the window as it is.
 | Arturia KeyLab Essential mk3 | 49, 61, 88 | being tested (checked against Arturia's own scripts) |
 | Arturia KeyLab mk3 | 49, 61, 88 | being tested (checked against Arturia's own scripts) |
 
-## Status: beta 0.6 — the MiniLab 37, KeyLab Essential mk3 and KeyLab mk3 too (being tested)
+## Status: beta 0.7 — sound output and latency, Redo and Quantize, KeyLab lamps and buttons
 
 What works today:
 
@@ -140,7 +140,7 @@ tout seul et dessiné dans la fenêtre tel qu'il est.
 | Arturia KeyLab Essential mk3 | 49, 61, 88 | en test (vérifié avec les scripts d'Arturia) |
 | Arturia KeyLab mk3 | 49, 61, 88 | en test (vérifié avec les scripts d'Arturia) |
 
-**État : bêta 0.6, la MiniLab 37 (mode DAW : Shift + pad Prog) et les KeyLab Essential mk3 et KeyLab mk3 aussi, en 49, 61 ou 88 touches (en test, voir
+**État : bêta 0.7 ; la MiniLab 37 (mode DAW : Shift + pad Prog) et les KeyLab Essential mk3 et KeyLab mk3 aussi, en 49, 61 ou 88 touches (en test, voir
 [docs/TEST-KEYLAB.md](docs/TEST-KEYLAB.md)) : le clavier branché est reconnu et dessiné tel qu'il est ; Clavier >
 Contrôleur choisit quand plusieurs sont branchés.** Branchez le MiniLab 3 et jouez : 274 sons et 13 kits de
 batterie (la banque libre *GeneralUser GS*, fournie) et **20 sons de synthés des années 80** (*Ritournelle 80s* :

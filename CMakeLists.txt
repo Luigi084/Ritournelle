@@ -52,6 +52,11 @@ else()
     target_link_libraries(rtmidi PUBLIC ALSA::ALSA Threads::Threads)
 endif()
 
+# sfizz 1.2.3 (BSD-2-Clause): the SFZ player, for sample libraries (cmake/Sfizz.cmake). Not linked into the
+# application yet: built and tested on every system first.
+include(cmake/Sfizz.cmake)
+ritournelle_add_sfizz()
+
 # miniaudio 0.11.26 (public domain / MIT-0): the sound output. WASAPI then DirectSound on Windows, Core Audio on
 # macOS, PulseAudio (PipeWire too) then ALSA on Linux, those libraries being loaded at run time.
 add_library(miniaudio STATIC third_party/miniaudio/miniaudio.c third_party/miniaudio/miniaudio.h)
@@ -301,6 +306,10 @@ add_test(NAME test_update COMMAND test_update)
 add_executable(test_i18n tests/test_i18n.cpp ${CMAKE_SOURCE_DIR}/src/resources/resources.qrc)
 target_link_libraries(test_i18n PRIVATE rt_core Qt6::Test)
 add_test(NAME test_i18n COMMAND test_i18n)
+
+add_executable(test_sfz tests/test_sfz.cpp)
+target_link_libraries(test_sfz PRIVATE sfizz::sfizz)
+add_test(NAME test_sfz COMMAND test_sfz)
 
 # labsupport's own test vectors (every byte of every message, checked against the device's measurements).
 add_executable(test_labsupport third_party/labsupport/tests/test_labsupport.c)
