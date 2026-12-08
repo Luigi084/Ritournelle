@@ -105,22 +105,22 @@ cat > "$DESKTOP" <<DESKTOP_EOF
 [Desktop Entry]
 Type=Application
 Name=Ritournelle
-GenericName=MiniLab 3 looper
-GenericName[fr]=Looper pour MiniLab 3
-GenericName[de]=Looper für MiniLab 3
-GenericName[es]=Looper para MiniLab 3
-GenericName[it]=Looper per MiniLab 3
-GenericName[pt_BR]=Looper para MiniLab 3
-GenericName[ru]=Лупер для MiniLab 3
-GenericName[zh_CN]=MiniLab 3 循环器
-GenericName[ja]=MiniLab 3 用ルーパー
-Comment=Play, loop and record with the Arturia MiniLab 3
-Comment[fr]=Jouer, boucler et enregistrer avec l'Arturia MiniLab 3
+GenericName=Looper for Arturia keyboards
+GenericName[fr]=Looper pour claviers Arturia
+GenericName[de]=Looper für Arturia-Keyboards
+GenericName[es]=Looper para teclados Arturia
+GenericName[it]=Looper per tastiere Arturia
+GenericName[pt_BR]=Looper para teclados Arturia
+GenericName[ru]=Лупер для клавиатур Arturia
+GenericName[zh_CN]=Arturia 键盘循环器
+GenericName[ja]=Arturia キーボード用ルーパー
+Comment=Play, loop and record with an Arturia keyboard (MiniLab, KeyLab: 25 to 88 keys)
+Comment[fr]=Jouer, boucler et enregistrer avec un clavier Arturia (MiniLab, KeyLab : 25 à 88 touches)
 Exec=ritournelle
 Icon=ritournelle
 Terminal=false
 Categories=AudioVideo;Audio;Midi;
-Keywords=MIDI;MiniLab;Arturia;looper;music;
+Keywords=MIDI;MiniLab;KeyLab;Arturia;looper;music;
 DESKTOP_EOF
 ICON="$DIST/ritournelle.png"
 cp src/resources/icons/ritournelle.png "$ICON"   # 256 x 256

@@ -17,7 +17,7 @@ BEGIN
         BLOCK "040904b0"
         BEGIN
             VALUE "CompanyName", "Luigi LAPLACE"
-            VALUE "FileDescription", "Ritournelle - free software for the Arturia MiniLab 3"
+            VALUE "FileDescription", "Ritournelle - free software for Arturia keyboards (25 to 88 keys)"
             VALUE "FileVersion", "@PROJECT_VERSION@.0"
             VALUE "InternalName", "ritournelle"
             VALUE "LegalCopyright", "Copyright (c) 2026 Luigi LAPLACE and contributors - GPL-3.0-or-later"

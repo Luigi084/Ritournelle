@@ -1,6 +1,6 @@
 # Architecture de Ritournelle
 
-Objectif : exploiter 100 % de l'Arturia MiniLab 3 (sons choisis depuis le clavier, jeu, boucles, enregistrement
+Objectif : exploiter 100 % des claviers Arturia, de 25 à 88 touches (MiniLab 3 et 37, KeyLab Essential mk3, KeyLab mk3) (sons choisis depuis le clavier, jeu, boucles, enregistrement
 haute qualité) sous Windows 10/11, Linux (Fedora KDE en tête) et macOS (application universelle), en logiciel
 libre (GPL-3.0), multilingue, avec mises à jour automatiques par GitHub.
 
@@ -56,7 +56,8 @@ src/
     ScorePanel (partitions : niveau, genre, recherche), FreeLibraryDialog (réception d'une bibliothèque libre, Qt Network),
     Updater, Dialogs, Translation
 third_party/
-  labsupport     protocole du MiniLab 3 et des KeyLab (BSD-2-Clause), inchangé
+  labsupport     protocole des MiniLab 3 et 37 et des KeyLab (BSD-2-Clause) ; MiniLab 37 ajoutée et pads du KeyLab mk3
+                 corrigés par Ritournelle (voir UPSTREAM.txt)
   rtmidi         RtMidi 6.0.0 (ALSA, CoreMIDI, Windows MM), inchangé
   miniaudio      miniaudio 0.11.26 (WASAPI, DirectSound, Core Audio, PulseAudio / PipeWire, ALSA), inchangé
   generaluser-gs licence de la banque GeneralUser GS (la banque est téléchargée par CMake, SHA-256 vérifié)

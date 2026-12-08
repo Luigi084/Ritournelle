@@ -27,7 +27,7 @@ find_package(Qt6 6.4 REQUIRED COMPONENTS Core Gui Widgets Network Test)
 find_package(Threads REQUIRED)
 
 # --- Third-party code kept in the repository (see THIRD_PARTY.md) ---
-# labsupport (BSD-2-Clause): the protocol of the MiniLab 3 and of the KeyLab family (display, lights, controls).
+# labsupport (BSD-2-Clause): the protocol of the MiniLab 3 and 37 and of the KeyLab family (display, lights, controls).
 file(GLOB LABSUPPORT_SOURCES CONFIGURE_DEPENDS third_party/labsupport/src/*.c)
 add_library(labsupport STATIC ${LABSUPPORT_SOURCES})
 target_include_directories(labsupport PUBLIC third_party/labsupport/include PRIVATE third_party/labsupport/src)
