@@ -7,7 +7,11 @@ with its git submodules at the commits of that tag:
   external/st_audiofile/thirdparty/libaiff     78864a4a2e769e426be8cfd78ae7f5f72e236c33
   external/st_audiofile/thirdparty/wavpack     07ffb331d23c16e2d2979370441f63ea722760bc
 
-Three changes:
+Four changes:
+- external/atomic_queue/include/atomic_queue/atomic_queue.h: "Base::template do_pop_any(...)" and
+  "Base::template do_push_any(...)" (4 lines) without the "template" keyword, which needs a template argument
+  list after it: refused by recent Clang (macOS: AppleClang 17, -Wmissing-template-arg-list-after-template-kw);
+  the same change atomic_queue made upstream.
 - src/sfizz/FilePool.h: dispatchFlag and garbageFlag, flags between sfizz's own threads, std::atomic<bool>
   instead of volatile bool (a data race seen by ThreadSanitizer when an instrument is deleted).
 - src/sfizz/SIMDHelpers.cpp: initializeSIMDDispatchers() fills its global table of SIMD functions once
