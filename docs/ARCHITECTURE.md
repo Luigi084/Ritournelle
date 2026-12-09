@@ -60,7 +60,7 @@ src/
     TsTranslator   lit directement les fichiers .ts (pas d'étape lrelease sur aucune plateforme)
   ui/        Interface (Qt Widgets)
     MainWindow (voyants du transport toutes les 25 ms, boutons sous l'écran des KeyLab), AudioOutputDialog
-    (sortie, tampon, exclusif, latence mesurée), SfzDialog (instruments SFZ : ajout, famille, retrait),
+    (sortie, tampon, exclusif, latence mesurée), SfzDialog (instruments SFZ : ajout, famille, retrait), SfzLibraryDialog (bibliothèque d'instruments libres),
     SoundPanel (sons, kit, niveaux ; « (SFZ) » et le chargement), LoopPanel (boucle), TrackView (pistes), VuMeter, SurfaceView (le MiniLab dessiné en direct), DiagnosticDialog,
     ScorePanel (partitions : niveau, genre, recherche), FreeLibraryDialog (réception d'une bibliothèque libre, Qt Network),
     Updater, Dialogs, Translation
@@ -118,7 +118,15 @@ pas empaqueté.
    MTG, Salamander…) et VSCO 2 CE (orchestre), chacun figé sur un commit et téléchargé en zip GitHub, vérifié après décompression par une
    empreinte de son contenu (fichier par fichier, insensible à la façon dont GitHub refait le zip) ; licences lues
    dans chaque dépôt ; chargement dans sfizz et niveau mesurés ; dépôts dont git abîme les échantillons écartés.
-   Reste l'application : téléchargement, décompression en flux, vérification, installation, fenêtre. La réverbération des sons SFZ
+   L'application — fait (bêta 0.9) : `SfzCatalog` (Qt Core, testé seul par `tests/test_sfzcatalog.cpp`) lit le
+   catalogue intégré (`:/data/sfz-catalog.json`), décompresse un zip par morceaux (stocké ou deflate, ZIP64,
+   descripteurs de données ; taille et CRC de chaque fichier vérifiés ; chemins qui sortiraient du dossier, liens
+   symboliques et entrées hors du dossier racine refusés), calcule l'empreinte du contenu comme `make_catalog.py`,
+   installe à côté (`<id>.part`) puis remplace l'ancien dossier, avec une note `ritournelle-installed.json` (commit,
+   empreinte). `SfzLibraryDialog` télécharge un instrument à la fois (QNetworkAccessManager, fichier `.zip.part`),
+   décompresse dans un fil, ajoute les programmes au moteur avec leur nom et leur famille (`Engine::addSfzSounds`)
+   et supprime (`Engine::removeSfzIn`). Les 52 instruments vérifiés depuis des zips faits par `git archive` (ce que
+   sert GitHub). La réverbération des sons SFZ
    pourra passer par l'effet fverb de sfizz ; il n'a pas de chorus.
    **bêta 0.1** (fait) : banque *Ritournelle 80s* calculée à la compilation (`tools/synthbank` : ondes à bande
    limitée en boucles exactes, FM à deux opérateurs, filtre et enveloppes SoundFont, couches désaccordées,

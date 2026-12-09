@@ -837,6 +837,10 @@
         <translation>SFZ 乐器(&amp;Z)...</translation>
     </message>
     <message>
+        <source>Free SFZ instruments (li&amp;brary)...</source>
+        <translation>免费 SFZ 乐器（音色库）(&amp;B)...</translation>
+    </message>
+    <message>
         <source>&amp;Quit</source>
         <translation>退出(&amp;Q)</translation>
     </message>
@@ -1389,6 +1393,14 @@
         <translation>将乐器从 Ritournelle 的列表中移除；其文件保留在原处。</translation>
     </message>
     <message>
+        <source>Free &amp;instruments...</source>
+        <translation>免费乐器(&amp;I)...</translation>
+    </message>
+    <message>
+        <source>The library of free instruments: installed in one click, sorted by family.</source>
+        <translation>免费乐器库：一键安装，按类别排列。</translation>
+    </message>
+    <message>
         <source>Add SFZ instruments</source>
         <translation>添加 SFZ 乐器</translation>
     </message>
@@ -1411,6 +1423,217 @@
     <message>
         <source>Instruments added: %1. The others were already in the list.</source>
         <translation>已添加的乐器：%1。其他的已在列表中。</translation>
+    </message>
+</context>
+<context>
+    <name>SfzLibraryDialog</name>
+    <message>
+        <source>%1 GB</source>
+        <translation>%1 GB</translation>
+    </message>
+    <message>
+        <source>%1 MB</source>
+        <translation>%1 MB</translation>
+    </message>
+    <message>
+        <source>Library of SFZ instruments</source>
+        <translation>SFZ 乐器库</translation>
+    </message>
+    <message>
+        <source>Free sampled instruments, made and shared by their authors. Check the ones you want and install them: each one is downloaded from its authors' repository, checked, then added to the list of sounds in its family. The light selection holds the small instruments; the large ones (grand pianos, orchestra) take several hundred megabytes each.</source>
+        <translation>由作者制作并分享的免费采样乐器。勾选想要的乐器并安装：每个乐器都会从作者的仓库下载、校验，然后加入音色列表的相应类别。轻量选择包含小型乐器；大型乐器（三角钢琴、管弦乐）每个占用数百 MB。</translation>
+    </message>
+    <message>
+        <source>C&amp;hange...</source>
+        <translation>更改(&amp;H)...</translation>
+    </message>
+    <message>
+        <source>Where new instruments are installed. Those already installed stay where they are.</source>
+        <translation>新乐器的安装位置。已安装的乐器保持原位。</translation>
+    </message>
+    <message>
+        <source>Instrument</source>
+        <translation>乐器</translation>
+    </message>
+    <message>
+        <source>Size</source>
+        <translation>大小</translation>
+    </message>
+    <message>
+        <source>Licence</source>
+        <translation>许可证</translation>
+    </message>
+    <message>
+        <source>State</source>
+        <translation>状态</translation>
+    </message>
+    <message>
+        <source>&amp;Light selection</source>
+        <translation>轻量选择(&amp;L)</translation>
+    </message>
+    <message>
+        <source>&amp;Everything</source>
+        <translation>全部(&amp;E)</translation>
+    </message>
+    <message>
+        <source>N&amp;one</source>
+        <translation>不选(&amp;O)</translation>
+    </message>
+    <message>
+        <source>&amp;Install</source>
+        <translation>安装(&amp;I)</translation>
+    </message>
+    <message>
+        <source>Installs the checked instruments that are not installed yet, and updates the others.</source>
+        <translation>安装已勾选但尚未安装的乐器，并更新其他乐器。</translation>
+    </message>
+    <message>
+        <source>&amp;Remove</source>
+        <translation>删除(&amp;R)</translation>
+    </message>
+    <message>
+        <source>Takes the checked instruments out of the list of sounds and deletes their files.</source>
+        <translation>从音色列表中移除已勾选的乐器并删除其文件。</translation>
+    </message>
+    <message>
+        <source>&amp;Stop</source>
+        <translation>停止(&amp;S)</translation>
+    </message>
+    <message>
+        <source>Checking and installing %1 (%2 of %3)...</source>
+        <translation>正在校验并安装 %1（%2 / %3）...</translation>
+    </message>
+    <message>
+        <source>The catalogue of instruments is empty.</source>
+        <translation>乐器目录为空。</translation>
+    </message>
+    <message>
+        <source> (%1 sounds)</source>
+        <translation>（%1 个音色）</translation>
+    </message>
+    <message>
+        <source>By %1</source>
+        <translation>作者：%1</translation>
+    </message>
+    <message>
+        <source>Folder: %1</source>
+        <translation>文件夹：%1</translation>
+    </message>
+    <message>
+        <source>Installed</source>
+        <translation>已安装</translation>
+    </message>
+    <message>
+        <source>Update available</source>
+        <translation>有可用更新</translation>
+    </message>
+    <message>
+        <source>Installing...</source>
+        <translation>正在安装...</translation>
+    </message>
+    <message>
+        <source>Nothing checked.</source>
+        <translation>未勾选任何项。</translation>
+    </message>
+    <message>
+        <source>Checked: %1 instruments, %2 to install.</source>
+        <translation>已勾选：%1 个乐器，需安装 %2。</translation>
+    </message>
+    <message>
+        <source>by %1</source>
+        <translation>作者：%1</translation>
+    </message>
+    <message>
+        <source>Licence: %1</source>
+        <translation>许可证：%1</translation>
+    </message>
+    <message>
+        <source>its page</source>
+        <translation>其主页</translation>
+    </message>
+    <message>
+        <source>Credit to give when sharing what you make with it: %1</source>
+        <translation>分享用它制作的作品时需注明：%1</translation>
+    </message>
+    <message>
+        <source>Folder of the SFZ instruments</source>
+        <translation>SFZ 乐器文件夹</translation>
+    </message>
+    <message>
+        <source>The folder %1 cannot be made.</source>
+        <translation>无法创建文件夹 %1。</translation>
+    </message>
+    <message>
+        <source>There is not enough room on the disk: %1 needed, %2 free. Check fewer instruments, or choose another folder.</source>
+        <translation>磁盘空间不足：需要 %1，可用 %2。请少勾选一些乐器，或选择其他文件夹。</translation>
+    </message>
+    <message>
+        <source>Stopped.</source>
+        <translation>已停止。</translation>
+    </message>
+    <message>
+        <source>%1: %2 cannot be written.</source>
+        <translation>%1：无法写入 %2。</translation>
+    </message>
+    <message>
+        <source>Downloading %1...</source>
+        <translation>正在下载 %1...</translation>
+    </message>
+    <message>
+        <source>Downloading %1 (%2 of %3)...</source>
+        <translation>正在下载 %1（%2 / %3）...</translation>
+    </message>
+    <message>
+        <source>Downloading %1 (%2)...</source>
+        <translation>正在下载 %1（%2）...</translation>
+    </message>
+    <message>
+        <source>stopped</source>
+        <translation>已停止</translation>
+    </message>
+    <message>
+        <source>the disk is full, or the folder cannot be written</source>
+        <translation>磁盘已满，或文件夹不可写</translation>
+    </message>
+    <message>
+        <source>the server answered %1</source>
+        <translation>服务器返回 %1</translation>
+    </message>
+    <message>
+        <source>what was received is not what the catalogue checked (damaged download?)</source>
+        <translation>收到的内容与目录校验的不一致（下载损坏？）</translation>
+    </message>
+    <message>
+        <source>%1: %2</source>
+        <translation>%1：%2</translation>
+    </message>
+    <message>
+        <source>Instruments installed: %1. They are in the list of sounds, at the head of their family.</source>
+        <translation>已安装乐器：%1。它们位于音色列表中相应类别的最前面。</translation>
+    </message>
+    <message>
+        <source>Not installed:</source>
+        <translation>未安装：</translation>
+    </message>
+    <message>
+        <source>Remove these instruments? They leave the list of sounds and their files are deleted.
+
+%1</source>
+        <translation>删除这些乐器？它们将从音色列表中移除，文件也会被删除。
+
+%1</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>删除</translation>
+    </message>
+    <message>
+        <source>Instruments removed: %1.</source>
+        <translation>已删除乐器：%1。</translation>
+    </message>
+    <message>
+        <source>Some files could not be deleted (in use?): %1</source>
+        <translation>部分文件无法删除（正在使用？）：%1</translation>
     </message>
 </context>
 <context>

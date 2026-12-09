@@ -15,6 +15,8 @@ class SfzDialog : public QDialog {
     Q_OBJECT
 public:
     explicit SfzDialog(rt::audio::Engine* engine, QWidget* parent = nullptr);
+    // Closed to open the library of free instruments (SfzLibraryDialog).
+    bool libraryWanted() const { return m_libraryWanted; }
 
 private:
     void fill();
@@ -27,4 +29,5 @@ private:
     QTableWidget* m_table = nullptr;
     QPushButton* m_remove = nullptr;
     bool m_filling = false;
+    bool m_libraryWanted = false;
 };

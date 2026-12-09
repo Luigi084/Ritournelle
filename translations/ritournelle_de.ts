@@ -837,6 +837,10 @@
         <translation>SF&amp;Z-Instrumente...</translation>
     </message>
     <message>
+        <source>Free SFZ instruments (li&amp;brary)...</source>
+        <translation>Freie SFZ-Instrumente (Bibliot&amp;hek)...</translation>
+    </message>
+    <message>
         <source>&amp;Quit</source>
         <translation>&amp;Beenden</translation>
     </message>
@@ -1389,6 +1393,14 @@
         <translation>Nimmt das Instrument aus Ritournelles Liste; seine Dateien bleiben, wo sie sind.</translation>
     </message>
     <message>
+        <source>Free &amp;instruments...</source>
+        <translation>Freie &amp;Instrumente...</translation>
+    </message>
+    <message>
+        <source>The library of free instruments: installed in one click, sorted by family.</source>
+        <translation>Die Bibliothek freier Instrumente: mit einem Klick installiert, nach Familien geordnet.</translation>
+    </message>
+    <message>
         <source>Add SFZ instruments</source>
         <translation>SFZ-Instrumente hinzufügen</translation>
     </message>
@@ -1411,6 +1423,217 @@
     <message>
         <source>Instruments added: %1. The others were already in the list.</source>
         <translation>Hinzugefügte Instrumente: %1. Die anderen waren schon in der Liste.</translation>
+    </message>
+</context>
+<context>
+    <name>SfzLibraryDialog</name>
+    <message>
+        <source>%1 GB</source>
+        <translation>%1 GB</translation>
+    </message>
+    <message>
+        <source>%1 MB</source>
+        <translation>%1 MB</translation>
+    </message>
+    <message>
+        <source>Library of SFZ instruments</source>
+        <translation>Bibliothek der SFZ-Instrumente</translation>
+    </message>
+    <message>
+        <source>Free sampled instruments, made and shared by their authors. Check the ones you want and install them: each one is downloaded from its authors' repository, checked, then added to the list of sounds in its family. The light selection holds the small instruments; the large ones (grand pianos, orchestra) take several hundred megabytes each.</source>
+        <translation>Freie gesampelte Instrumente, von ihren Autoren erstellt und geteilt. Haken Sie die gewünschten an und installieren Sie sie: Jedes wird aus dem Repository seiner Autoren heruntergeladen, geprüft und dann der Klangliste in seiner Familie hinzugefügt. Die leichte Auswahl enthält die kleinen Instrumente; die großen (Flügel, Orchester) belegen jeweils mehrere hundert Megabyte.</translation>
+    </message>
+    <message>
+        <source>C&amp;hange...</source>
+        <translation>Ä&amp;ndern...</translation>
+    </message>
+    <message>
+        <source>Where new instruments are installed. Those already installed stay where they are.</source>
+        <translation>Wohin neue Instrumente installiert werden. Bereits installierte bleiben, wo sie sind.</translation>
+    </message>
+    <message>
+        <source>Instrument</source>
+        <translation>Instrument</translation>
+    </message>
+    <message>
+        <source>Size</source>
+        <translation>Größe</translation>
+    </message>
+    <message>
+        <source>Licence</source>
+        <translation>Lizenz</translation>
+    </message>
+    <message>
+        <source>State</source>
+        <translation>Zustand</translation>
+    </message>
+    <message>
+        <source>&amp;Light selection</source>
+        <translation>&amp;Leichte Auswahl</translation>
+    </message>
+    <message>
+        <source>&amp;Everything</source>
+        <translation>&amp;Alles</translation>
+    </message>
+    <message>
+        <source>N&amp;one</source>
+        <translation>&amp;Keine</translation>
+    </message>
+    <message>
+        <source>&amp;Install</source>
+        <translation>&amp;Installieren</translation>
+    </message>
+    <message>
+        <source>Installs the checked instruments that are not installed yet, and updates the others.</source>
+        <translation>Installiert die angehakten Instrumente, die noch nicht installiert sind, und aktualisiert die anderen.</translation>
+    </message>
+    <message>
+        <source>&amp;Remove</source>
+        <translation>&amp;Entfernen</translation>
+    </message>
+    <message>
+        <source>Takes the checked instruments out of the list of sounds and deletes their files.</source>
+        <translation>Nimmt die angehakten Instrumente aus der Klangliste und löscht ihre Dateien.</translation>
+    </message>
+    <message>
+        <source>&amp;Stop</source>
+        <translation>&amp;Stopp</translation>
+    </message>
+    <message>
+        <source>Checking and installing %1 (%2 of %3)...</source>
+        <translation>%1 wird geprüft und installiert (%2 von %3)...</translation>
+    </message>
+    <message>
+        <source>The catalogue of instruments is empty.</source>
+        <translation>Der Instrumentenkatalog ist leer.</translation>
+    </message>
+    <message>
+        <source> (%1 sounds)</source>
+        <translation> (%1 Klänge)</translation>
+    </message>
+    <message>
+        <source>By %1</source>
+        <translation>Von %1</translation>
+    </message>
+    <message>
+        <source>Folder: %1</source>
+        <translation>Ordner: %1</translation>
+    </message>
+    <message>
+        <source>Installed</source>
+        <translation>Installiert</translation>
+    </message>
+    <message>
+        <source>Update available</source>
+        <translation>Aktualisierung verfügbar</translation>
+    </message>
+    <message>
+        <source>Installing...</source>
+        <translation>Wird installiert...</translation>
+    </message>
+    <message>
+        <source>Nothing checked.</source>
+        <translation>Nichts angehakt.</translation>
+    </message>
+    <message>
+        <source>Checked: %1 instruments, %2 to install.</source>
+        <translation>Angehakt: %1 Instrumente, %2 zu installieren.</translation>
+    </message>
+    <message>
+        <source>by %1</source>
+        <translation>von %1</translation>
+    </message>
+    <message>
+        <source>Licence: %1</source>
+        <translation>Lizenz: %1</translation>
+    </message>
+    <message>
+        <source>its page</source>
+        <translation>seine Seite</translation>
+    </message>
+    <message>
+        <source>Credit to give when sharing what you make with it: %1</source>
+        <translation>Nennung beim Teilen dessen, was Sie damit machen: %1</translation>
+    </message>
+    <message>
+        <source>Folder of the SFZ instruments</source>
+        <translation>Ordner der SFZ-Instrumente</translation>
+    </message>
+    <message>
+        <source>The folder %1 cannot be made.</source>
+        <translation>Der Ordner %1 kann nicht angelegt werden.</translation>
+    </message>
+    <message>
+        <source>There is not enough room on the disk: %1 needed, %2 free. Check fewer instruments, or choose another folder.</source>
+        <translation>Auf dem Datenträger ist nicht genug Platz: %1 benötigt, %2 frei. Haken Sie weniger Instrumente an oder wählen Sie einen anderen Ordner.</translation>
+    </message>
+    <message>
+        <source>Stopped.</source>
+        <translation>Angehalten.</translation>
+    </message>
+    <message>
+        <source>%1: %2 cannot be written.</source>
+        <translation>%1: %2 kann nicht geschrieben werden.</translation>
+    </message>
+    <message>
+        <source>Downloading %1...</source>
+        <translation>%1 wird heruntergeladen...</translation>
+    </message>
+    <message>
+        <source>Downloading %1 (%2 of %3)...</source>
+        <translation>%1 wird heruntergeladen (%2 von %3)...</translation>
+    </message>
+    <message>
+        <source>Downloading %1 (%2)...</source>
+        <translation>%1 wird heruntergeladen (%2)...</translation>
+    </message>
+    <message>
+        <source>stopped</source>
+        <translation>angehalten</translation>
+    </message>
+    <message>
+        <source>the disk is full, or the folder cannot be written</source>
+        <translation>der Datenträger ist voll, oder in den Ordner kann nicht geschrieben werden</translation>
+    </message>
+    <message>
+        <source>the server answered %1</source>
+        <translation>der Server antwortete %1</translation>
+    </message>
+    <message>
+        <source>what was received is not what the catalogue checked (damaged download?)</source>
+        <translation>das Empfangene entspricht nicht dem, was der Katalog geprüft hat (beschädigter Download?)</translation>
+    </message>
+    <message>
+        <source>%1: %2</source>
+        <translation>%1: %2</translation>
+    </message>
+    <message>
+        <source>Instruments installed: %1. They are in the list of sounds, at the head of their family.</source>
+        <translation>Installierte Instrumente: %1. Sie stehen in der Klangliste am Anfang ihrer Familie.</translation>
+    </message>
+    <message>
+        <source>Not installed:</source>
+        <translation>Nicht installiert:</translation>
+    </message>
+    <message>
+        <source>Remove these instruments? They leave the list of sounds and their files are deleted.
+
+%1</source>
+        <translation>Diese Instrumente entfernen? Sie verlassen die Klangliste, und ihre Dateien werden gelöscht.
+
+%1</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Entfernen</translation>
+    </message>
+    <message>
+        <source>Instruments removed: %1.</source>
+        <translation>Entfernte Instrumente: %1.</translation>
+    </message>
+    <message>
+        <source>Some files could not be deleted (in use?): %1</source>
+        <translation>Einige Dateien konnten nicht gelöscht werden (in Benutzung?): %1</translation>
     </message>
 </context>
 <context>

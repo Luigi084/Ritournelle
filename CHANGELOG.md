@@ -3,6 +3,20 @@
 Each section `## <label> — <date>` becomes the text of the GitHub release and of the "Update available"
 window. / Chaque section devient le texte de la version sur GitHub et de la fenêtre « Mise à jour disponible ».
 
+## beta 0.9 — 2026-12-09
+
+- Free SFZ instruments (File > Free SFZ instruments, also from the SFZ instruments window): a library of 52
+  instruments, 86 sounds (Freepats, Karoryfer, MTG, Salamander, Splendid, VSCO 2 Community Edition...), sorted by
+  family with their installed size, licence and the credit to give. Check them one by one, or the light selection
+  (38 instruments, 354 MB), or everything (about 6 GB), and install: each one is downloaded from its authors'
+  repository on GitHub, unpacked in pieces (never whole in memory), checked file by file against the catalogue (an
+  instrument that differs is not installed), then added to the list of sounds in its family. Free space checked
+  first; the window can be closed while it works; Stop leaves nothing behind. Installed in Ritournelle's data
+  folder, or one you choose; removed from the same window. / Bibliothèque d'instruments SFZ libres, installés en
+  un clic : sélection légère (354 Mo) ou tout (environ 6 Go), vérifiés, rangés par famille, supprimables.
+- The SFZ instruments window remembers the last folder again (the list's settings wiped it). / La fenêtre des
+  instruments SFZ retient de nouveau le dernier dossier.
+
 ## beta 0.8 — 2026-12-09
 
 - SFZ instruments (File > SFZ instruments): sampled instruments added from their .sfz files or a whole folder,

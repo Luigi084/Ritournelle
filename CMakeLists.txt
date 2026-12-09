@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.25)
-project(Ritournelle VERSION 0.8.0 LANGUAGES C CXX)
+project(Ritournelle VERSION 0.9.0 LANGUAGES C CXX)
 # Label shown to the user (title, About, installer, file names). Raise both lines for each release.
-set(RITOURNELLE_VERSION_LABEL "beta 0.8")
+set(RITOURNELLE_VERSION_LABEL "beta 0.9")
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -196,6 +196,7 @@ add_library(rt_score STATIC src/score/Score.cpp src/score/Score.h)
 target_link_libraries(rt_score PUBLIC rt_audio_core)
 
 add_library(rt_audio STATIC src/audio/Engine.cpp src/audio/Engine.h src/audio/EngineProject.cpp
+    src/audio/SfzCatalog.cpp src/audio/SfzCatalog.h
     src/score/ScoreFiles.cpp src/score/ScoreFiles.h src/score/Mutopia.cpp src/score/Mutopia.h)
 target_link_libraries(rt_audio PUBLIC rt_audio_core rt_score Qt6::Core ZLIB::ZLIB)
 
@@ -214,6 +215,7 @@ add_executable(ritournelle WIN32 MACOSX_BUNDLE
     src/ui/FreeLibraryDialog.cpp src/ui/FreeLibraryDialog.h
     src/ui/AudioOutputDialog.cpp src/ui/AudioOutputDialog.h
     src/ui/SfzDialog.cpp src/ui/SfzDialog.h
+    src/ui/SfzLibraryDialog.cpp src/ui/SfzLibraryDialog.h
     src/ui/VuMeter.cpp src/ui/VuMeter.h
     src/ui/DiagnosticDialog.cpp src/ui/DiagnosticDialog.h
     src/ui/Dialogs.cpp src/ui/Dialogs.h
@@ -313,6 +315,10 @@ add_test(NAME test_i18n COMMAND test_i18n)
 add_executable(test_sfz tests/test_sfz.cpp)
 target_link_libraries(test_sfz PRIVATE rt_audio_core sfizz::sfizz)
 add_test(NAME test_sfz COMMAND test_sfz ${GUGS_FILE})
+
+add_executable(test_sfzcatalog tests/test_sfzcatalog.cpp)
+target_link_libraries(test_sfzcatalog PRIVATE rt_audio Qt6::Core ZLIB::ZLIB)
+add_test(NAME test_sfzcatalog COMMAND test_sfzcatalog ${CMAKE_SOURCE_DIR}/data/sfz-catalog.json)
 
 # labsupport's own test vectors (every byte of every message, checked against the device's measurements).
 add_executable(test_labsupport third_party/labsupport/tests/test_labsupport.c)

@@ -92,6 +92,11 @@ public:
     // Adds .sfz files (those already there, or not found, left out); returns how many were added.
     int addSfz(const QStringList& files);
     void removeSfz(int index);
+    // Instruments named and placed already (the catalogue's): FILE (local encoding, as Sound::sfz), name and
+    // family given. One already there keeps its family (it may have been changed). Returns how many were added.
+    int addSfzSounds(const std::vector<Sound>& sounds);
+    // Takes out every instrument whose file is in FOLDER (an instrument of the library being removed).
+    int removeSfzIn(const QString& folder);
     void setSfzFamily(int index, int family);
     // The SFZ instrument of the keys: loading, ready or failed (SfzSynth::Status); its error, in English.
     int keysSfzStatus() const;

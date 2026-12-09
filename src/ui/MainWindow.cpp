@@ -5,6 +5,7 @@
 
 #include "AudioOutputDialog.h"
 #include "SfzDialog.h"
+#include "SfzLibraryDialog.h"
 
 #include <QAction>
 #include <QActionGroup>
@@ -579,6 +580,8 @@ MainWindow::~MainWindow() {
     m_loop = nullptr;
     delete m_scores;        // its timer reads the score being played
     m_scores = nullptr;
+    delete m_sfzLibrary;    // stops what it was installing (it adds to the engine's list)
+    m_sfzLibrary = nullptr;
     delete m_engine;
     m_engine = nullptr;
 }
@@ -645,7 +648,9 @@ void MainWindow::buildMenus() {
     m_sfzInstruments = m_fileMenu->addAction(QString(), this, [this] {
         SfzDialog d(m_engine, this);
         d.exec();
+        if (d.libraryWanted()) showSfzLibrary();
     });
+    m_sfzLibraryAction = m_fileMenu->addAction(QString(), this, &MainWindow::showSfzLibrary);
     m_fileMenu->addSeparator();
     m_quit = m_fileMenu->addAction(QString(), this, [] { QApplication::closeAllWindows(); });
     m_quit->setShortcut(QKeySequence::Quit);
@@ -782,6 +787,7 @@ void MainWindow::retranslate() {
     m_tabs->setTabText(1, tr("Scores"));
     m_audioOutput->setText(tr("Sound o&utput and latency..."));
     m_sfzInstruments->setText(tr("SF&Z instruments..."));
+    m_sfzLibraryAction->setText(tr("Free SFZ instruments (li&brary)..."));
     m_quit->setText(tr("&Quit"));
     m_keyboardMenu->setTitle(tr("&Keyboard"));
     m_reconnectAction->setText(tr("&Reconnect"));
@@ -1107,4 +1113,11 @@ void MainWindow::dropEvent(QDropEvent* e) {
     e->acceptProposedAction();
     m_tabs->setCurrentWidget(m_scores);
     m_scores->importFiles(files);
+}
+
+void MainWindow::showSfzLibrary() {
+    if (!m_sfzLibrary) m_sfzLibrary = new SfzLibraryDialog(m_engine, this);
+    m_sfzLibrary->show();
+    m_sfzLibrary->raise();
+    m_sfzLibrary->activateWindow();
 }

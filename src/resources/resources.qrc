@@ -15,4 +15,8 @@
         <file alias="ritournelle_zh_CN.ts">../../translations/ritournelle_zh_CN.ts</file>
         <file alias="ritournelle_ja.ts">../../translations/ritournelle_ja.ts</file>
     </qresource>
+    <!-- The catalogue of free SFZ instruments (tools/sfz-catalog). -->
+    <qresource prefix="/data">
+        <file alias="sfz-catalog.json">../../data/sfz-catalog.json</file>
+    </qresource>
 </RCC>

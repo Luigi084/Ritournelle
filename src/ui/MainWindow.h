@@ -26,6 +26,7 @@ namespace rt::device { class MiniLabDevice; }
 // Main window: the state of the keyboard (connected, mode to choose...), the MiniLab drawn live, and the
 // menus (language, MIDI diagnostic, updates). Everything written here is translated (tr) and written again
 // when the language changes.
+class SfzLibraryDialog;
 class MainWindow : public QMainWindow {
     Q_OBJECT
 public:
@@ -42,6 +43,7 @@ protected:
 
 private:
     void buildMenus();
+    void showSfzLibrary();
     // Projects (.ritournelle files) and the session: what was there when Ritournelle closed (or 2 s after
     // the last change, in case the computer stops) comes back at the next launch.
     void newProject();
@@ -118,6 +120,8 @@ private:
     QAction* m_quit = nullptr;
     QAction* m_audioOutput = nullptr;
     QAction* m_sfzInstruments = nullptr;
+    QAction* m_sfzLibraryAction = nullptr;
+    SfzLibraryDialog* m_sfzLibrary = nullptr;   // kept: it can go on working once closed
     QAction* m_takeAction = nullptr;
     QAction* m_newProject = nullptr;
     QAction* m_openProject = nullptr;

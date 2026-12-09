@@ -29,11 +29,11 @@ namespace {
 
 // Where the file dialogs open: the folder used last, else the user's music.
 QString lastFolder() {
-    const QString f = QSettings().value(QStringLiteral("sfz/lastFolder")).toString();
+    const QString f = QSettings().value(QStringLiteral("sfzFiles/lastFolder")).toString();
     return !f.isEmpty() && QDir(f).exists() ? f : QStandardPaths::writableLocation(QStandardPaths::MusicLocation);
 }
 
-void rememberFolder(const QString& folder) { QSettings().setValue(QStringLiteral("sfz/lastFolder"), folder); }
+void rememberFolder(const QString& folder) { QSettings().setValue(QStringLiteral("sfzFiles/lastFolder"), folder); }
 
 constexpr int kFolderMax = 1000;   // .sfz files taken from one folder
 
@@ -68,6 +68,9 @@ SfzDialog::SfzDialog(Engine* engine, QWidget* parent) : QDialog(parent), m_engin
     auto* addFolder = new QPushButton(tr("Add a f&older..."));
     m_remove = new QPushButton(tr("&Remove"));
     m_remove->setToolTip(tr("Takes the instrument out of Ritournelle's list; its files stay where they are."));
+    auto* library = new QPushButton(tr("Free &instruments..."));
+    library->setToolTip(tr("The library of free instruments: installed in one click, sorted by family."));
+    row->addWidget(library);
     row->addWidget(addFiles);
     row->addWidget(addFolder);
     row->addStretch(1);
@@ -76,6 +79,10 @@ SfzDialog::SfzDialog(Engine* engine, QWidget* parent) : QDialog(parent), m_engin
     auto* buttons = new QDialogButtonBox(QDialogButtonBox::Close);
     lay->addWidget(buttons);
 
+    connect(library, &QPushButton::clicked, this, [this] {
+        m_libraryWanted = true;
+        accept();
+    });
     connect(addFiles, &QPushButton::clicked, this, &SfzDialog::addFiles);
     connect(addFolder, &QPushButton::clicked, this, &SfzDialog::addFolder);
     connect(m_remove, &QPushButton::clicked, this, &SfzDialog::removeSelected);

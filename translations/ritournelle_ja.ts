@@ -837,6 +837,10 @@
         <translation>SFZ 音源(&amp;Z)...</translation>
     </message>
     <message>
+        <source>Free SFZ instruments (li&amp;brary)...</source>
+        <translation>無料の SFZ 音源（ライブラリ）(&amp;B)...</translation>
+    </message>
+    <message>
         <source>&amp;Quit</source>
         <translation>終了(&amp;Q)</translation>
     </message>
@@ -1389,6 +1393,14 @@
         <translation>音源を Ritournelle のリストから外します。ファイルはそのまま残ります。</translation>
     </message>
     <message>
+        <source>Free &amp;instruments...</source>
+        <translation>無料の楽器(&amp;I)...</translation>
+    </message>
+    <message>
+        <source>The library of free instruments: installed in one click, sorted by family.</source>
+        <translation>無料の楽器ライブラリ：ワンクリックでインストールでき、ファミリー別に並んでいます。</translation>
+    </message>
+    <message>
         <source>Add SFZ instruments</source>
         <translation>SFZ 音源を追加</translation>
     </message>
@@ -1411,6 +1423,217 @@
     <message>
         <source>Instruments added: %1. The others were already in the list.</source>
         <translation>追加した音源：%1。ほかはすでにリストにありました。</translation>
+    </message>
+</context>
+<context>
+    <name>SfzLibraryDialog</name>
+    <message>
+        <source>%1 GB</source>
+        <translation>%1 GB</translation>
+    </message>
+    <message>
+        <source>%1 MB</source>
+        <translation>%1 MB</translation>
+    </message>
+    <message>
+        <source>Library of SFZ instruments</source>
+        <translation>SFZ 音源ライブラリ</translation>
+    </message>
+    <message>
+        <source>Free sampled instruments, made and shared by their authors. Check the ones you want and install them: each one is downloaded from its authors' repository, checked, then added to the list of sounds in its family. The light selection holds the small instruments; the large ones (grand pianos, orchestra) take several hundred megabytes each.</source>
+        <translation>作者が制作・公開している無料のサンプリング楽器です。欲しいものにチェックを入れてインストールしてください。各楽器は作者のリポジトリからダウンロードされ、検証されたあと、音色リストの該当ファミリーに追加されます。軽量セレクションには小さな楽器が入っています。大きな楽器（グランドピアノ、オーケストラ）はそれぞれ数百 MB になります。</translation>
+    </message>
+    <message>
+        <source>C&amp;hange...</source>
+        <translation>変更(&amp;H)...</translation>
+    </message>
+    <message>
+        <source>Where new instruments are installed. Those already installed stay where they are.</source>
+        <translation>新しい楽器のインストール先です。インストール済みの楽器はそのままの場所に残ります。</translation>
+    </message>
+    <message>
+        <source>Instrument</source>
+        <translation>楽器</translation>
+    </message>
+    <message>
+        <source>Size</source>
+        <translation>サイズ</translation>
+    </message>
+    <message>
+        <source>Licence</source>
+        <translation>ライセンス</translation>
+    </message>
+    <message>
+        <source>State</source>
+        <translation>状態</translation>
+    </message>
+    <message>
+        <source>&amp;Light selection</source>
+        <translation>軽量セレクション(&amp;L)</translation>
+    </message>
+    <message>
+        <source>&amp;Everything</source>
+        <translation>すべて(&amp;E)</translation>
+    </message>
+    <message>
+        <source>N&amp;one</source>
+        <translation>なし(&amp;O)</translation>
+    </message>
+    <message>
+        <source>&amp;Install</source>
+        <translation>インストール(&amp;I)</translation>
+    </message>
+    <message>
+        <source>Installs the checked instruments that are not installed yet, and updates the others.</source>
+        <translation>チェックした楽器のうち未インストールのものをインストールし、その他を更新します。</translation>
+    </message>
+    <message>
+        <source>&amp;Remove</source>
+        <translation>削除(&amp;R)</translation>
+    </message>
+    <message>
+        <source>Takes the checked instruments out of the list of sounds and deletes their files.</source>
+        <translation>チェックした楽器を音色リストから外し、ファイルを削除します。</translation>
+    </message>
+    <message>
+        <source>&amp;Stop</source>
+        <translation>停止(&amp;S)</translation>
+    </message>
+    <message>
+        <source>Checking and installing %1 (%2 of %3)...</source>
+        <translation>%1 を検証・インストール中（%2 / %3）...</translation>
+    </message>
+    <message>
+        <source>The catalogue of instruments is empty.</source>
+        <translation>楽器カタログが空です。</translation>
+    </message>
+    <message>
+        <source> (%1 sounds)</source>
+        <translation>（%1 音色）</translation>
+    </message>
+    <message>
+        <source>By %1</source>
+        <translation>作者：%1</translation>
+    </message>
+    <message>
+        <source>Folder: %1</source>
+        <translation>フォルダー：%1</translation>
+    </message>
+    <message>
+        <source>Installed</source>
+        <translation>インストール済み</translation>
+    </message>
+    <message>
+        <source>Update available</source>
+        <translation>更新あり</translation>
+    </message>
+    <message>
+        <source>Installing...</source>
+        <translation>インストール中...</translation>
+    </message>
+    <message>
+        <source>Nothing checked.</source>
+        <translation>何もチェックされていません。</translation>
+    </message>
+    <message>
+        <source>Checked: %1 instruments, %2 to install.</source>
+        <translation>チェック済み：%1 個の楽器、インストール容量 %2。</translation>
+    </message>
+    <message>
+        <source>by %1</source>
+        <translation>作者：%1</translation>
+    </message>
+    <message>
+        <source>Licence: %1</source>
+        <translation>ライセンス：%1</translation>
+    </message>
+    <message>
+        <source>its page</source>
+        <translation>紹介ページ</translation>
+    </message>
+    <message>
+        <source>Credit to give when sharing what you make with it: %1</source>
+        <translation>これを使った作品を公開するときに表記するクレジット：%1</translation>
+    </message>
+    <message>
+        <source>Folder of the SFZ instruments</source>
+        <translation>SFZ 音源のフォルダー</translation>
+    </message>
+    <message>
+        <source>The folder %1 cannot be made.</source>
+        <translation>フォルダー %1 を作成できません。</translation>
+    </message>
+    <message>
+        <source>There is not enough room on the disk: %1 needed, %2 free. Check fewer instruments, or choose another folder.</source>
+        <translation>ディスクの空き容量が足りません：必要 %1、空き %2。楽器を減らすか、別のフォルダーを選んでください。</translation>
+    </message>
+    <message>
+        <source>Stopped.</source>
+        <translation>停止しました。</translation>
+    </message>
+    <message>
+        <source>%1: %2 cannot be written.</source>
+        <translation>%1：%2 に書き込めません。</translation>
+    </message>
+    <message>
+        <source>Downloading %1...</source>
+        <translation>%1 をダウンロード中...</translation>
+    </message>
+    <message>
+        <source>Downloading %1 (%2 of %3)...</source>
+        <translation>%1 をダウンロード中（%2 / %3）...</translation>
+    </message>
+    <message>
+        <source>Downloading %1 (%2)...</source>
+        <translation>%1 をダウンロード中（%2）...</translation>
+    </message>
+    <message>
+        <source>stopped</source>
+        <translation>停止</translation>
+    </message>
+    <message>
+        <source>the disk is full, or the folder cannot be written</source>
+        <translation>ディスクがいっぱいか、フォルダーに書き込めません</translation>
+    </message>
+    <message>
+        <source>the server answered %1</source>
+        <translation>サーバーの応答：%1</translation>
+    </message>
+    <message>
+        <source>what was received is not what the catalogue checked (damaged download?)</source>
+        <translation>受信した内容がカタログで検証済みのものと一致しません（ダウンロードの破損？）</translation>
+    </message>
+    <message>
+        <source>%1: %2</source>
+        <translation>%1：%2</translation>
+    </message>
+    <message>
+        <source>Instruments installed: %1. They are in the list of sounds, at the head of their family.</source>
+        <translation>インストールした楽器：%1。音色リストの各ファミリーの先頭にあります。</translation>
+    </message>
+    <message>
+        <source>Not installed:</source>
+        <translation>インストールされなかったもの：</translation>
+    </message>
+    <message>
+        <source>Remove these instruments? They leave the list of sounds and their files are deleted.
+
+%1</source>
+        <translation>これらの楽器を削除しますか？音色リストから外され、ファイルも削除されます。
+
+%1</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>削除</translation>
+    </message>
+    <message>
+        <source>Instruments removed: %1.</source>
+        <translation>削除した楽器：%1。</translation>
+    </message>
+    <message>
+        <source>Some files could not be deleted (in use?): %1</source>
+        <translation>一部のファイルを削除できませんでした（使用中？）：%1</translation>
     </message>
 </context>
 <context>

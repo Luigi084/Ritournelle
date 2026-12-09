@@ -20,7 +20,7 @@ drawn in the window as it is.
 | Arturia KeyLab Essential mk3 | 49, 61, 88 | being tested (checked against Arturia's own scripts) |
 | Arturia KeyLab mk3 | 49, 61, 88 | being tested (checked against Arturia's own scripts) |
 
-## Status: beta 0.8 — SFZ instruments of your own, mixed with the General MIDI sounds
+## Status: beta 0.9 — a library of free SFZ instruments, installed in one click
 
 What works today:
 
@@ -76,9 +76,13 @@ What works today:
   whole folder, each one a sound of the list at the head of its family (guessed from its name, changeable),
   mixed with the General MIDI sounds, kept in projects and in exported recordings (played by
   [sfizz](https://github.com/sfztools/sfizz));
+- **free SFZ instruments** (File > Free SFZ instruments): a library of 52 instruments (86 sounds) by Freepats,
+  Karoryfer, the MTG, Salamander, VSCO 2 CE and others, sorted by family with their size, licence and credit; a
+  light selection (354 MB) or everything (about 6 GB), or one by one; each one downloaded from its authors'
+  repository, checked against the catalogue, and added to the list of sounds; removed as easily;
 - MIDI diagnostic window, 9 languages, automatic updates.
 
-Coming next (see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)): a catalogue of free SFZ instruments to download.
+Coming next (see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)): the level of each catalogue instrument matched to the others; SFZ drum kits on the pads.
 
 ### The MiniLab 3 must be in DAW mode
 
@@ -144,7 +148,7 @@ tout seul et dessiné dans la fenêtre tel qu'il est.
 | Arturia KeyLab Essential mk3 | 49, 61, 88 | en test (vérifié avec les scripts d'Arturia) |
 | Arturia KeyLab mk3 | 49, 61, 88 | en test (vérifié avec les scripts d'Arturia) |
 
-**État : bêta 0.8 ; la MiniLab 37 (mode DAW : Shift + pad Prog) et les KeyLab Essential mk3 et KeyLab mk3 aussi, en 49, 61 ou 88 touches (en test, voir
+**État : bêta 0.9 ; la MiniLab 37 (mode DAW : Shift + pad Prog) et les KeyLab Essential mk3 et KeyLab mk3 aussi, en 49, 61 ou 88 touches (en test, voir
 [docs/TEST-KEYLAB.md](docs/TEST-KEYLAB.md)) : le clavier branché est reconnu et dessiné tel qu'il est ; Clavier >
 Contrôleur choisit quand plusieurs sont branchés.** Branchez le MiniLab 3 et jouez : 274 sons et 13 kits de
 batterie (la banque libre *GeneralUser GS*, fournie) et **20 sons de synthés des années 80** (*Ritournelle 80s* :
@@ -182,7 +186,8 @@ Détection automatique, clavier dessiné en direct, diagnostic MIDI, 9 langues, 
 Sortie son et latence au choix
 (menu Fichier : sortie, tampon, mode exclusif WASAPI, latence mesurée), boucle avec Annuler, Rétablir et
 Quantifier, voyants et boutons sous l'écran des KeyLab. Instruments SFZ à soi (menu Fichier), rangés
-dans leur famille et mêlés aux sons General MIDI. À venir : un catalogue d'instruments SFZ libres à télécharger.
+dans leur famille et mêlés aux sons General MIDI, et une bibliothèque de 52 instruments SFZ libres installés en un
+clic (menu Fichier : sélection légère de 354 Mo, ou tout, environ 6 Go).
 
 **Le MiniLab 3 doit être en mode DAW** : appuyez sur **Shift + Pad 3** jusqu'à ce que l'écran affiche **DAW**
 (l'ordinateur ne peut pas changer le mode lui-même). Ritournelle vous prévient si ce n'est pas le cas. Les KeyLab,

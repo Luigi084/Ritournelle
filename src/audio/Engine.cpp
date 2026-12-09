@@ -693,7 +693,7 @@ void Engine::loadSfzList() {
 
 void Engine::saveSfzList() const {
     QSettings st;
-    st.remove(QStringLiteral("sfz"));
+    st.remove(QStringLiteral("sfz"));   // the array alone: nothing else is kept under "sfz"
     st.beginWriteArray(QStringLiteral("sfz"), static_cast<int>(m_sfzList.size()));
     for (int i = 0; i < static_cast<int>(m_sfzList.size()); ++i) {
         st.setArrayIndex(i);
@@ -722,6 +722,42 @@ int Engine::addSfz(const QStringList& files) {
     }
     if (added) sfzListChanged();
     return added;
+}
+
+int Engine::addSfzSounds(const std::vector<Sound>& sounds) {
+    int added = 0;
+    bool changed = false;
+    for (Sound s : sounds) {
+        if (s.sfz.empty()) continue;
+        s.family = std::clamp(s.family, 0, Sound::kSynth80Category);
+        const auto it = std::find_if(m_sfzList.begin(), m_sfzList.end(), [&s](const Sound& o) { return o.sfz == s.sfz; });
+        if (it != m_sfzList.end()) {
+            if (it->name != s.name) {
+                it->name = s.name;
+                changed = true;
+            }
+            continue;
+        }
+        m_sfzList.push_back(s);
+        ++added;
+    }
+    if (added || changed) sfzListChanged();
+    return added;
+}
+
+int Engine::removeSfzIn(const QString& folder) {
+    QString dir = QDir::cleanPath(QFileInfo(folder).absoluteFilePath());
+    if (!dir.endsWith(QLatin1Char('/'))) dir += QLatin1Char('/');
+    const auto before = m_sfzList.size();
+    m_sfzList.erase(std::remove_if(m_sfzList.begin(), m_sfzList.end(),
+                                   [&dir](const Sound& s) {
+                                       const QString f = QDir::cleanPath(QFile::decodeName(QByteArray::fromStdString(s.sfz)));
+                                       return f.startsWith(dir);
+                                   }),
+                    m_sfzList.end());
+    const int removed = static_cast<int>(before - m_sfzList.size());
+    if (removed) sfzListChanged();
+    return removed;
 }
 
 void Engine::removeSfz(int index) {
