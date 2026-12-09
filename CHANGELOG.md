@@ -3,7 +3,7 @@
 Each section `## <label> — <date>` becomes the text of the GitHub release and of the "Update available"
 window. / Chaque section devient le texte de la version sur GitHub et de la fenêtre « Mise à jour disponible ».
 
-## Unreleased
+## beta 0.8 — 2026-12-09
 
 - SFZ instruments (File > SFZ instruments): sampled instruments added from their .sfz files or a whole folder,
   played by sfizz 1.2.3 (vendored, built on the three systems). Each one is a sound of the list, at the head of its
@@ -12,6 +12,9 @@ window. / Chaque section devient le texte de la version sur GitHub et de la fen�
   layer), loaded without stopping the sound, the old one finishing its notes; channel volume and pan applied;
   level matched to the General MIDI sounds. Kept in the settings, in projects (added back on another computer if
   the file is there, else a sound of the same family) and in recordings (exported as heard). / Instruments SFZ.
+- Where to find free SFZ instruments: https://sfzinstruments.github.io (check each licence), also linked from the
+  window; a catalogue to download them from Ritournelle comes next. / Où trouver des instruments SFZ libres : lien
+  ci-dessus, aussi dans la fenêtre ; un catalogue à télécharger depuis Ritournelle arrive ensuite.
 
 ## beta 0.7 — 2026-12-08
 
