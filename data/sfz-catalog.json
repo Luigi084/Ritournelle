@@ -1,0 +1,1348 @@
+{
+ "format": 1,
+ "generated": "2026-12-09",
+ "about": "Free SFZ instruments Ritournelle offers to download (tools/sfz-catalog). Each one pinned to a commit and checked by its content hash after unpacking.",
+ "instruments": [
+  {
+   "id": "splendid-grand-piano",
+   "name": "Splendid Grand Piano",
+   "author": "AKAI (Steinway samples)",
+   "license": "Public domain",
+   "license_url": "",
+   "homepage": "https://sfzinstruments.github.io/pianos/splendid_grand_piano/",
+   "download": {
+    "url": "https://codeload.github.com/sfzinstruments/SplendidGrandPiano/zip/1c595d827b7fd7f0be3134aaed0f90b3662a09cf",
+    "root": "SplendidGrandPiano-1c595d827b7fd7f0be3134aaed0f90b3662a09cf"
+   },
+   "commit": "1c595d827b7fd7f0be3134aaed0f90b3662a09cf",
+   "installed_bytes": 76861502,
+   "files": 234,
+   "content_sha256": "125f00a7cbf9f43cbac83b5ea231fccf0cc8948ac01836d5ec64b4c103978641",
+   "selection": "large",
+   "programs": [
+    {
+     "file": "Splendid Grand Piano.sfz",
+     "name": "Splendid Grand Piano",
+     "family": 0,
+     "level_db": -3.5
+    }
+   ]
+  },
+  {
+   "id": "salamander-grand-piano",
+   "name": "Salamander Grand Piano",
+   "author": "Alexander Holm",
+   "license": "CC-BY-3.0",
+   "license_url": "https://creativecommons.org/licenses/by/3.0/",
+   "homepage": "https://sfzinstruments.github.io/pianos/salamander/",
+   "download": {
+    "url": "https://codeload.github.com/sfzinstruments/SalamanderGrandPiano/zip/3382bf9496bba2486f5ab0de55a264d1dfc38404",
+    "root": "SalamanderGrandPiano-3382bf9496bba2486f5ab0de55a264d1dfc38404"
+   },
+   "commit": "3382bf9496bba2486f5ab0de55a264d1dfc38404",
+   "installed_bytes": 748451483,
+   "files": 668,
+   "content_sha256": "ad57ae2567a9ff45f375b940429c7269d71c162e87c7be22a3a624179db44c00",
+   "selection": "large",
+   "programs": [
+    {
+     "file": "Salamander Grand Piano V3.sfz",
+     "name": "Salamander Grand Piano",
+     "family": 0,
+     "level_db": -5.4
+    }
+   ],
+   "attribution": "Salamander Grand Piano by Alexander Holm, CC BY 3.0"
+  },
+  {
+   "id": "headroom-piano",
+   "name": "Headroom Piano",
+   "author": "Bengt Nilsson",
+   "license": "CC-BY-4.0",
+   "license_url": "https://creativecommons.org/licenses/by/4.0/",
+   "homepage": "https://github.com/sfzinstruments/BengtNilsson.HeadroomPiano",
+   "download": {
+    "url": "https://codeload.github.com/sfzinstruments/BengtNilsson.HeadroomPiano/zip/2a7df3f7252227a3484202c1d61bc1bfe352a971",
+    "root": "BengtNilsson.HeadroomPiano-2a7df3f7252227a3484202c1d61bc1bfe352a971"
+   },
+   "commit": "2a7df3f7252227a3484202c1d61bc1bfe352a971",
+   "installed_bytes": 156227297,
+   "files": 312,
+   "content_sha256": "da7ce8d82298eaed3bf7046c9199be748d12feda45a86a467066dc3009cffde7",
+   "selection": "large",
+   "programs": [
+    {
+     "file": "Headroom Piano.sfz",
+     "name": "Headroom Piano",
+     "family": 0,
+     "level_db": -13.8
+    },
+    {
+     "file": "Intimate Piano.sfz",
+     "name": "Intimate Piano",
+     "family": 0,
+     "level_db": -17.6
+    }
+   ],
+   "attribution": "Headroom Piano by Bengt Nilsson, CC BY 4.0"
+  },
+  {
+   "id": "greg-sullivan-e-pianos",
+   "name": "Greg Sullivan E-Pianos",
+   "author": "Greg Sullivan",
+   "license": "CC-BY-3.0",
+   "license_url": "https://creativecommons.org/licenses/by/3.0/",
+   "homepage": "https://github.com/sfzinstruments/GregSullivan.E-Pianos",
+   "download": {
+    "url": "https://codeload.github.com/sfzinstruments/GregSullivan.E-Pianos/zip/8c3e581acda3594b553948ff0222d4f84a698376",
+    "root": "GregSullivan.E-Pianos-8c3e581acda3594b553948ff0222d4f84a698376"
+   },
+   "commit": "8c3e581acda3594b553948ff0222d4f84a698376",
+   "installed_bytes": 21484396,
+   "files": 178,
+   "content_sha256": "ed787055d235459f35694bee0f845f850b6062ede2512c371758a7409a762324",
+   "selection": "light",
+   "programs": [
+    {
+     "file": "Wurlitzer EP200/Wurlitzer EP200.sfz",
+     "name": "Wurlitzer EP200",
+     "family": 0,
+     "level_db": -4.7
+    },
+    {
+     "file": "CP80/CP80.sfz",
+     "name": "Yamaha CP80",
+     "family": 0,
+     "level_db": -5.0
+    },
+    {
+     "file": "Pianet T/Pianet T.sfz",
+     "name": "Hohner Pianet T",
+     "family": 0,
+     "level_db": -1.6
+    }
+   ],
+   "attribution": "E-Pianos by Greg Sullivan, CC BY 3.0"
+  },
+  {
+   "id": "freepats-upright-piano-kw",
+   "name": "Upright Piano KW",
+   "author": "FreePats",
+   "license": "CC0-1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "homepage": "https://freepats.zenvoid.org/Piano/upright-piano-KW.html",
+   "download": {
+    "url": "https://codeload.github.com/freepats/upright-piano-KW/zip/570f6c60ed2eff67accad3b85d5b452e57a3ad28",
+    "root": "upright-piano-KW-570f6c60ed2eff67accad3b85d5b452e57a3ad28"
+   },
+   "commit": "570f6c60ed2eff67accad3b85d5b452e57a3ad28",
+   "installed_bytes": 32969377,
+   "files": 74,
+   "content_sha256": "271f53e3721ec62a9988251befe3bdfef0940380651789ca1bf0b955d87500bd",
+   "selection": "light",
+   "programs": [
+    {
+     "file": "UprightPianoKW-20220221.sfz",
+     "name": "Upright Piano KW",
+     "family": 0,
+     "level_db": -4.3
+    }
+   ]
+  },
+  {
+   "id": "freepats-old-piano-fb",
+   "name": "Old Piano FB (honky-tonk)",
+   "author": "FreePats",
+   "license": "CC0-1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "homepage": "https://freepats.zenvoid.org/Piano/honky-tonk-piano.html",
+   "download": {
+    "url": "https://codeload.github.com/freepats/old-piano-FB/zip/9707673c65d8a52d7b374af807384005564a89f2",
+    "root": "old-piano-FB-9707673c65d8a52d7b374af807384005564a89f2"
+   },
+   "commit": "9707673c65d8a52d7b374af807384005564a89f2",
+   "installed_bytes": 41273779,
+   "files": 106,
+   "content_sha256": "63875df79b8b9972e4069d159960b9574c186173d9ff5c76a4ea6469bfd40bf0",
+   "selection": "light",
+   "programs": [
+    {
+     "file": "PianoFB 20200401.sfz",
+     "name": "Old Piano FB",
+     "family": 0,
+     "level_db": -4.2
+    }
+   ]
+  },
+  {
+   "id": "freepats-fm-piano1",
+   "name": "FM Piano 1",
+   "author": "FreePats",
+   "license": "CC0-1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "homepage": "https://github.com/freepats/fm-piano1",
+   "download": {
+    "url": "https://codeload.github.com/freepats/fm-piano1/zip/89a92d10b47aea841597408f5cf2e9c8164ecb00",
+    "root": "fm-piano1-89a92d10b47aea841597408f5cf2e9c8164ecb00"
+   },
+   "commit": "89a92d10b47aea841597408f5cf2e9c8164ecb00",
+   "installed_bytes": 25322320,
+   "files": 39,
+   "content_sha256": "e68400d094e2ab72bdf3cc6dbdadeb4b54b709def32c00f20f97a489aeda5e72",
+   "selection": "light",
+   "programs": [
+    {
+     "file": "FM-Piano1 20190916.sfz",
+     "name": "FM Piano 1",
+     "family": 0,
+     "level_db": 2.7
+    }
+   ]
+  },
+  {
+   "id": "freepats-fm-piano2",
+   "name": "FM Piano 2",
+   "author": "FreePats",
+   "license": "CC0-1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "homepage": "https://github.com/freepats/fm-piano2",
+   "download": {
+    "url": "https://codeload.github.com/freepats/fm-piano2/zip/2e1241f5db3ff6b938b1645a2f2f82f7e510c708",
+    "root": "fm-piano2-2e1241f5db3ff6b938b1645a2f2f82f7e510c708"
+   },
+   "commit": "2e1241f5db3ff6b938b1645a2f2f82f7e510c708",
+   "installed_bytes": 9222062,
+   "files": 15,
+   "content_sha256": "1fcabcd6afa2287f5e6f3ef8562ca2b1db16bd5bfa755bf697988f906210b794",
+   "selection": "light",
+   "programs": [
+    {
+     "file": "FM-Piano2 20161112.sfz",
+     "name": "FM Piano 2",
+     "family": 0,
+     "level_db": -3.3
+    }
+   ]
+  },
+  {
+   "id": "freepats-tubular-bells",
+   "name": "Tubular Bells",
+   "author": "FreePats",
+   "license": "CC0-1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "homepage": "https://github.com/freepats/tubular-bells1",
+   "download": {
+    "url": "https://codeload.github.com/freepats/tubular-bells1/zip/7809b71545dab785a424280c67642a4b8c7b1cdd",
+    "root": "tubular-bells1-7809b71545dab785a424280c67642a4b8c7b1cdd"
+   },
+   "commit": "7809b71545dab785a424280c67642a4b8c7b1cdd",
+   "installed_bytes": 16551617,
+   "files": 33,
+   "content_sha256": "71783f63593abe02be36e3ad7782076688fe773a5897641256d60c466f69f812",
+   "selection": "light",
+   "programs": [
+    {
+     "file": "TubularBells 20241130.sfz",
+     "name": "Tubular Bells",
+     "family": 1,
+     "level_db": -2.8
+    }
+   ]
+  },
+  {
+   "id": "freepats-glass",
+   "name": "Glass",
+   "author": "FreePats",
+   "license": "CC0-1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "homepage": "https://github.com/freepats/glass",
+   "download": {
+    "url": "https://codeload.github.com/freepats/glass/zip/8b2fd2c0dfc334b6c16eaac418c8e73020be1105",
+    "root": "glass-8b2fd2c0dfc334b6c16eaac418c8e73020be1105"
+   },
+   "commit": "8b2fd2c0dfc334b6c16eaac418c8e73020be1105",
+   "installed_bytes": 12034401,
+   "files": 160,
+   "content_sha256": "b5d91263d1ac6915c358b4187bda0278de6e7c913c771c2125663895a5ce77cc",
+   "selection": "light",
+   "programs": [
+    {
+     "file": "Glass-20191227.sfz",
+     "name": "Glass (glasses of water)",
+     "family": 1,
+     "level_db": -6.4
+    }
+   ]
+  },
+  {
+   "id": "freepats-hang",
+   "name": "Hang in D minor",
+   "author": "FreePats",
+   "license": "CC0-1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "homepage": "https://github.com/freepats/hang-D-minor",
+   "download": {
+    "url": "https://codeload.github.com/freepats/hang-D-minor/zip/fdeca2ec981ab374607f250bccb1452b531ac13a",
+    "root": "hang-D-minor-fdeca2ec981ab374607f250bccb1452b531ac13a"
+   },
+   "commit": "fdeca2ec981ab374607f250bccb1452b531ac13a",
+   "installed_bytes": 13927470,
+   "files": 55,
+   "content_sha256": "3412589701596d2a16f4fe757f78f10d84d382723745025cc4faa9c7689ec96d",
+   "selection": "light",
+   "programs": [
+    {
+     "file": "Hang-D-minor 20220330.sfz",
+     "name": "Hang (D minor)",
+     "family": 1,
+     "level_db": -1.5
+    }
+   ]
+  },
+  {
+   "id": "freepats-button-accordion",
+   "name": "Button Accordion HN",
+   "author": "FreePats",
+   "license": "CC0-1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "homepage": "https://github.com/freepats/button-accordion-HN",
+   "download": {
+    "url": "https://codeload.github.com/freepats/button-accordion-HN/zip/d70d16456fd99305d1c24c612b205ab38846eb0f",
+    "root": "button-accordion-HN-d70d16456fd99305d1c24c612b205ab38846eb0f"
+   },
+   "commit": "d70d16456fd99305d1c24c612b205ab38846eb0f",
+   "installed_bytes": 5329931,
+   "files": 38,
+   "content_sha256": "dd15a0150821eeb99936736ef89f764c7736190991b2bf6789b98d0ebbecb6dc",
+   "selection": "light",
+   "programs": [
+    {
+     "file": "PRESET Button Accordion HN tuned.sfz",
+     "name": "Button Accordion",
+     "family": 2,
+     "level_db": -1.2
+    }
+   ]
+  },
+  {
+   "id": "freepats-spanish-classical-guitar",
+   "name": "Spanish Classical Guitar",
+   "author": "FreePats",
+   "license": "CC0-1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "homepage": "https://github.com/freepats/spanish-classical-guitar",
+   "download": {
+    "url": "https://codeload.github.com/freepats/spanish-classical-guitar/zip/6f4eb1b092acc88f5448cea1a0001bd07b971af8",
+    "root": "spanish-classical-guitar-6f4eb1b092acc88f5448cea1a0001bd07b971af8"
+   },
+   "commit": "6f4eb1b092acc88f5448cea1a0001bd07b971af8",
+   "installed_bytes": 5523319,
+   "files": 56,
+   "content_sha256": "e41194922007a807dbc6529895ea3efe67e01b70e1cf09b12412486d9a7ded51",
+   "selection": "light",
+   "programs": [
+    {
+     "file": "SpanishClassicalGuitar-20190618.sfz",
+     "name": "Spanish Classical Guitar",
+     "family": 3,
+     "level_db": -5.6
+    }
+   ]
+  },
+  {
+   "id": "freepats-ukulele",
+   "name": "Ukulele",
+   "author": "FreePats",
+   "license": "CC0-1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "homepage": "https://github.com/freepats/ukulele1",
+   "download": {
+    "url": "https://codeload.github.com/freepats/ukulele1/zip/86d345f6f7b79a106ace98eca0da19b087786dba",
+    "root": "ukulele1-86d345f6f7b79a106ace98eca0da19b087786dba"
+   },
+   "commit": "86d345f6f7b79a106ace98eca0da19b087786dba",
+   "installed_bytes": 2525769,
+   "files": 18,
+   "content_sha256": "7f602a89045a31f2c83ae811a1f8428f0618f259fece164a81a0a365e81bb0fe",
+   "selection": "light",
+   "programs": [
+    {
+     "file": "Ukulele 20260811.sfz",
+     "name": "Ukulele",
+     "family": 3,
+     "level_db": -9.5
+    }
+   ]
+  },
+  {
+   "id": "freepats-eguitar-jazz",
+   "name": "Electric Guitar (jazz)",
+   "author": "FreePats",
+   "license": "CC0-1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "homepage": "https://github.com/freepats/electric-guitar-FSBS-jazz",
+   "download": {
+    "url": "https://codeload.github.com/freepats/electric-guitar-FSBS-jazz/zip/9a5430a220725ee26f272f62de1381de8da982ed",
+    "root": "electric-guitar-FSBS-jazz-9a5430a220725ee26f272f62de1381de8da982ed"
+   },
+   "commit": "9a5430a220725ee26f272f62de1381de8da982ed",
+   "installed_bytes": 70204615,
+   "files": 140,
+   "content_sha256": "a5cb5a7f406e6ece138bff8fdfce45823a49d3b40de20172304c421fb0e71bb6",
+   "selection": "large",
+   "programs": [
+    {
+     "file": "EGuitarFSBS-jazz bridge 20260807.sfz",
+     "name": "Electric Guitar Jazz",
+     "family": 3,
+     "level_db": -5.0
+    }
+   ]
+  },
+  {
+   "id": "freepats-eguitar-clean",
+   "name": "Electric Guitar (clean)",
+   "author": "FreePats",
+   "license": "CC0-1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "homepage": "https://github.com/freepats/electric-guitar-FSBS-clean",
+   "download": {
+    "url": "https://codeload.github.com/freepats/electric-guitar-FSBS-clean/zip/192cf0d9bf2c4ba6ead8e3524ba3f78818e4fe91",
+    "root": "electric-guitar-FSBS-clean-192cf0d9bf2c4ba6ead8e3524ba3f78818e4fe91"
+   },
+   "commit": "192cf0d9bf2c4ba6ead8e3524ba3f78818e4fe91",
+   "installed_bytes": 132591661,
+   "files": 140,
+   "content_sha256": "3c5e575bf4a81cff9d6d0056440f8f5780c0ff607a1f3432c7704f54d42e1931",
+   "selection": "large",
+   "programs": [
+    {
+     "file": "EGuitarFSBS-clean bridge 20260807.sfz",
+     "name": "Electric Guitar Clean",
+     "family": 3,
+     "level_db": -7.2
+    }
+   ]
+  },
+  {
+   "id": "freepats-eguitar-dist2",
+   "name": "Electric Guitar (overdrive)",
+   "author": "FreePats",
+   "license": "CC0-1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "homepage": "https://github.com/freepats/electric-guitar-FSBS-dist2",
+   "download": {
+    "url": "https://codeload.github.com/freepats/electric-guitar-FSBS-dist2/zip/21261b8bcb02d1cbf52dc02f1b1636df52d4a947",
+    "root": "electric-guitar-FSBS-dist2-21261b8bcb02d1cbf52dc02f1b1636df52d4a947"
+   },
+   "commit": "21261b8bcb02d1cbf52dc02f1b1636df52d4a947",
+   "installed_bytes": 137025486,
+   "files": 126,
+   "content_sha256": "952d2dbddf1248302f060dd998cc3a451043e89f1ab07806d9b0ca87807fcd3a",
+   "selection": "large",
+   "programs": [
+    {
+     "file": "EGuitarFSBS-dist2 bridge 20220911.sfz",
+     "name": "Electric Guitar Overdrive",
+     "family": 3,
+     "level_db": 0.9
+    }
+   ]
+  },
+  {
+   "id": "freepats-eguitar-dist1",
+   "name": "Electric Guitar (distortion)",
+   "author": "FreePats",
+   "license": "CC0-1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "homepage": "https://github.com/freepats/electric-guitar-FSBS-dist1",
+   "download": {
+    "url": "https://codeload.github.com/freepats/electric-guitar-FSBS-dist1/zip/bbae17f0ad16f5edd7ec22178d181f3e3f6696fa",
+    "root": "electric-guitar-FSBS-dist1-bbae17f0ad16f5edd7ec22178d181f3e3f6696fa"
+   },
+   "commit": "bbae17f0ad16f5edd7ec22178d181f3e3f6696fa",
+   "installed_bytes": 315428237,
+   "files": 126,
+   "content_sha256": "f1b844d03506031439e50f68d41209d211c2c9302a64fae5be49db259879dc95",
+   "selection": "large",
+   "programs": [
+    {
+     "file": "EGuitarFSBS-dist1 bridge 20220911.sfz",
+     "name": "Electric Guitar Distortion",
+     "family": 3,
+     "level_db": -0.2
+    }
+   ]
+  },
+  {
+   "id": "freepats-electric-bass-yr",
+   "name": "Electric Bass YR",
+   "author": "FreePats",
+   "license": "CC0-1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "homepage": "https://github.com/freepats/electric-bass-YR",
+   "download": {
+    "url": "https://codeload.github.com/freepats/electric-bass-YR/zip/8dcb7ea9116f417273ef8c030d15e7b3aa654301",
+    "root": "electric-bass-YR-8dcb7ea9116f417273ef8c030d15e7b3aa654301"
+   },
+   "commit": "8dcb7ea9116f417273ef8c030d15e7b3aa654301",
+   "installed_bytes": 6277261,
+   "files": 29,
+   "content_sha256": "44a1240d6380a0f1338b4182ddf3ec6239fb6bb299ff6b40549ba0713226075e",
+   "selection": "light",
+   "programs": [
+    {
+     "file": "FingerBassYR 20190930.sfz",
+     "name": "Finger Bass YR",
+     "family": 4,
+     "level_db": 1.2
+    },
+    {
+     "file": "PickedBassYR 20190930.sfz",
+     "name": "Picked Bass YR",
+     "family": 4,
+     "level_db": 0.3
+    }
+   ]
+  },
+  {
+   "id": "freepats-lately-bass",
+   "name": "Lately Bass",
+   "author": "FreePats",
+   "license": "CC0-1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "homepage": "https://github.com/freepats/lately-bass",
+   "download": {
+    "url": "https://codeload.github.com/freepats/lately-bass/zip/e27530dec05161ec3b661e86f4feb2065e0675aa",
+    "root": "lately-bass-e27530dec05161ec3b661e86f4feb2065e0675aa"
+   },
+   "commit": "e27530dec05161ec3b661e86f4feb2065e0675aa",
+   "installed_bytes": 4001326,
+   "files": 14,
+   "content_sha256": "92617a0829f81b5c7e9c4374414337def303d0c0def7e793d1fb5efdb689ebe4",
+   "selection": "light",
+   "programs": [
+    {
+     "file": "LatelyBass 20240409.sfz",
+     "name": "Lately Bass",
+     "family": 4,
+     "level_db": 0.8
+    }
+   ]
+  },
+  {
+   "id": "freepats-synth-bass-1",
+   "name": "Synth Bass 1",
+   "author": "FreePats",
+   "license": "CC0-1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "homepage": "https://github.com/freepats/synth-bass-1",
+   "download": {
+    "url": "https://codeload.github.com/freepats/synth-bass-1/zip/17095d4d23e960b0566489dc506cc858e3b50e0b",
+    "root": "synth-bass-1-17095d4d23e960b0566489dc506cc858e3b50e0b"
+   },
+   "commit": "17095d4d23e960b0566489dc506cc858e3b50e0b",
+   "installed_bytes": 1005853,
+   "files": 18,
+   "content_sha256": "183a80f7e69d42e211e8aa2fc5457dd175df68e7c0312dbef8ff187fc6c41f31",
+   "selection": "light",
+   "programs": [
+    {
+     "file": "SynthBass1 20190723.sfz",
+     "name": "Synth Bass 1",
+     "family": 4,
+     "level_db": -0.2
+    }
+   ]
+  },
+  {
+   "id": "freepats-synth-bass-2",
+   "name": "Synth Bass 2",
+   "author": "FreePats",
+   "license": "CC0-1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "homepage": "https://github.com/freepats/synth-bass-2",
+   "download": {
+    "url": "https://codeload.github.com/freepats/synth-bass-2/zip/66e5cee74977d2b7804ce9820c1667e7aaf3737f",
+    "root": "synth-bass-2-66e5cee74977d2b7804ce9820c1667e7aaf3737f"
+   },
+   "commit": "66e5cee74977d2b7804ce9820c1667e7aaf3737f",
+   "installed_bytes": 2765274,
+   "files": 12,
+   "content_sha256": "439c9b60c8d40eb804a208a4e2b170fea2b32d5707beef7dc5aae84c7558f2e5",
+   "selection": "light",
+   "programs": [
+    {
+     "file": "SynthBass2 20210405.sfz",
+     "name": "Synth Bass 2",
+     "family": 4,
+     "level_db": 0.2
+    }
+   ]
+  },
+  {
+   "id": "karoryfer-swagbass",
+   "name": "Swagbass",
+   "author": "Karoryfer Samples",
+   "license": "CC0-1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "homepage": "https://shop.karoryfer.com/pages/free-swagbass",
+   "download": {
+    "url": "https://codeload.github.com/sfzinstruments/karoryfer.swagbass/zip/9d10fcae71af1975988ddecd5af1c95d372c7355",
+    "root": "karoryfer.swagbass-9d10fcae71af1975988ddecd5af1c95d372c7355"
+   },
+   "commit": "9d10fcae71af1975988ddecd5af1c95d372c7355",
+   "installed_bytes": 174246860,
+   "files": 348,
+   "content_sha256": "ad10bb1dae38556d36e3da253a27eb93ec4b0fca5f87cd7e73f84907360c84d7",
+   "selection": "large",
+   "programs": [
+    {
+     "file": "swagbass.sfz",
+     "name": "Swagbass",
+     "family": 4,
+     "level_db": -10.6
+    },
+    {
+     "file": "swagbass_shiny.sfz",
+     "name": "Swagbass Shiny",
+     "family": 4,
+     "level_db": -10.6
+    }
+   ]
+  },
+  {
+   "id": "karoryfer-growlybass",
+   "name": "Growlybass",
+   "author": "Karoryfer Samples",
+   "license": "CC0-1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "homepage": "https://shop.karoryfer.com/pages/free-growlybass",
+   "download": {
+    "url": "https://codeload.github.com/sfzinstruments/karoryfer.growlybass/zip/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6",
+    "root": "karoryfer.growlybass-4f483268fc66b5a6d5781d421c0d11b8d08d3fc6"
+   },
+   "commit": "4f483268fc66b5a6d5781d421c0d11b8d08d3fc6",
+   "installed_bytes": 190765200,
+   "files": 389,
+   "content_sha256": "2a4b570d5eb8cd8cfe653ad886de511d3aea589dfcdcb96ca06e00af70cba24d",
+   "selection": "large",
+   "programs": [
+    {
+     "file": "growlybass_clean.sfz",
+     "name": "Growlybass Clean",
+     "family": 4,
+     "level_db": -7.5
+    },
+    {
+     "file": "growlybass_dirty.sfz",
+     "name": "Growlybass Dirty",
+     "family": 4,
+     "level_db": -7.5
+    }
+   ]
+  },
+  {
+   "id": "freepats-timpani",
+   "name": "Timpani",
+   "author": "FreePats",
+   "license": "CC0-1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "homepage": "https://github.com/freepats/timpani",
+   "download": {
+    "url": "https://codeload.github.com/freepats/timpani/zip/21e505407fc6c43bdaa801ce57ff6a3a16dbe8b0",
+    "root": "timpani-21e505407fc6c43bdaa801ce57ff6a3a16dbe8b0"
+   },
+   "commit": "21e505407fc6c43bdaa801ce57ff6a3a16dbe8b0",
+   "installed_bytes": 9592009,
+   "files": 24,
+   "content_sha256": "c09eab65786df37d19f9aa4b63a6c1415e503c4aec7055fcadfccc7a4eb8e004",
+   "selection": "light",
+   "programs": [
+    {
+     "file": "Timpani 20240809.sfz",
+     "name": "Timpani",
+     "family": 5,
+     "level_db": -13.6
+    }
+   ]
+  },
+  {
+   "id": "freepats-synth-strings-1",
+   "name": "Synth Strings 1",
+   "author": "FreePats",
+   "license": "CC0-1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "homepage": "https://github.com/freepats/synth-strings-1",
+   "download": {
+    "url": "https://codeload.github.com/freepats/synth-strings-1/zip/c0ecbfd69cc242703c6342fcb3a7ffe8cd493ec7",
+    "root": "synth-strings-1-c0ecbfd69cc242703c6342fcb3a7ffe8cd493ec7"
+   },
+   "commit": "c0ecbfd69cc242703c6342fcb3a7ffe8cd493ec7",
+   "installed_bytes": 3936504,
+   "files": 15,
+   "content_sha256": "34688c333eb905d8d7be52b8f65546b822aacf32500ca280443b7cfea1d240bc",
+   "selection": "light",
+   "programs": [
+    {
+     "file": "SynthStrings1 20200528.sfz",
+     "name": "Synth Strings 1",
+     "family": 6,
+     "level_db": 0.7
+    }
+   ]
+  },
+  {
+   "id": "freepats-synth-strings-2",
+   "name": "Synth Strings 2",
+   "author": "FreePats",
+   "license": "CC0-1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "homepage": "https://github.com/freepats/synth-strings-2",
+   "download": {
+    "url": "https://codeload.github.com/freepats/synth-strings-2/zip/1f4f3ba29bcbbb182fa9843f3e3acb463155e9aa",
+    "root": "synth-strings-2-1f4f3ba29bcbbb182fa9843f3e3acb463155e9aa"
+   },
+   "commit": "1f4f3ba29bcbbb182fa9843f3e3acb463155e9aa",
+   "installed_bytes": 5854663,
+   "files": 21,
+   "content_sha256": "04153cee430b4c3fd3415944efa8daee6848461174b13fcca4ec30a34a506b2d",
+   "selection": "light",
+   "programs": [
+    {
+     "file": "SynthStrings2 20200528.sfz",
+     "name": "Synth Strings 2",
+     "family": 6,
+     "level_db": -1.4
+    }
+   ]
+  },
+  {
+   "id": "karoryfer-war-tuba",
+   "name": "War Tuba",
+   "author": "Karoryfer Samples",
+   "license": "CC0-1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "homepage": "https://shop.karoryfer.com/pages/free-war-tuba",
+   "download": {
+    "url": "https://codeload.github.com/sfzinstruments/karoryfer.war-tuba/zip/5b62dd6ef6b00281bb734769e44a63f5e013018a",
+    "root": "karoryfer.war-tuba-5b62dd6ef6b00281bb734769e44a63f5e013018a"
+   },
+   "commit": "5b62dd6ef6b00281bb734769e44a63f5e013018a",
+   "installed_bytes": 139948464,
+   "files": 1552,
+   "content_sha256": "5c85ff27ac81d6ff9d38ef8687d03d5a891320b9c71b698597eb3bc75f23f5f6",
+   "selection": "large",
+   "programs": [
+    {
+     "file": "Programs/2-solo-poly.sfz",
+     "name": "War Tuba",
+     "family": 7,
+     "level_db": -1.4
+    },
+    {
+     "file": "Programs/6-trio-poly.sfz",
+     "name": "War Tuba Trio",
+     "family": 7,
+     "level_db": -2.4
+    }
+   ]
+  },
+  {
+   "id": "freepats-synth-brass-1",
+   "name": "Synth Brass 1",
+   "author": "FreePats",
+   "license": "CC0-1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "homepage": "https://github.com/freepats/synth-brass-1",
+   "download": {
+    "url": "https://codeload.github.com/freepats/synth-brass-1/zip/a2d2111daae3e45761c5cabd480f4c60258bd645",
+    "root": "synth-brass-1-a2d2111daae3e45761c5cabd480f4c60258bd645"
+   },
+   "commit": "a2d2111daae3e45761c5cabd480f4c60258bd645",
+   "installed_bytes": 3179650,
+   "files": 15,
+   "content_sha256": "f6d5f11433bbb90b060bcf0262ad7b360a75ac5a500b8dabd43157ca037c627e",
+   "selection": "light",
+   "programs": [
+    {
+     "file": "SynthBrass1 20210426.sfz",
+     "name": "Synth Brass 1",
+     "family": 7,
+     "level_db": 3.2
+    }
+   ]
+  },
+  {
+   "id": "freepats-synth-brass-2",
+   "name": "Synth Brass 2",
+   "author": "FreePats",
+   "license": "CC0-1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "homepage": "https://github.com/freepats/synth-brass-2",
+   "download": {
+    "url": "https://codeload.github.com/freepats/synth-brass-2/zip/d62f2c8af4553fb3282cb7509ac5dbc2c429937b",
+    "root": "synth-brass-2-d62f2c8af4553fb3282cb7509ac5dbc2c429937b"
+   },
+   "commit": "d62f2c8af4553fb3282cb7509ac5dbc2c429937b",
+   "installed_bytes": 2068456,
+   "files": 13,
+   "content_sha256": "bedcd3d0ac6aa9a026f565aaa959826025abc6afab31f76cc7d0a0e8333d7f6e",
+   "selection": "light",
+   "programs": [
+    {
+     "file": "SynthBrass2 20240610.sfz",
+     "name": "Synth Brass 2",
+     "family": 7,
+     "level_db": 2.5
+    }
+   ]
+  },
+  {
+   "id": "mtg-solo-sax",
+   "name": "MTG Solo Saxophones",
+   "author": "Music Technology Group (Universitat Pompeu Fabra)",
+   "license": "CC-BY-4.0",
+   "license_url": "https://creativecommons.org/licenses/by/4.0/",
+   "homepage": "https://github.com/sfzinstruments/MTG.SoloSax",
+   "download": {
+    "url": "https://codeload.github.com/sfzinstruments/MTG.SoloSax/zip/b494d256549b3d088fdec176ce82867f8a1f58b2",
+    "root": "MTG.SoloSax-b494d256549b3d088fdec176ce82867f8a1f58b2"
+   },
+   "commit": "b494d256549b3d088fdec176ce82867f8a1f58b2",
+   "installed_bytes": 110931965,
+   "files": 785,
+   "content_sha256": "0fbf77fee3fa4b0c7c7141a53ce9199b397e8641a20e62a16f0b99ec989f8b02",
+   "selection": "large",
+   "programs": [
+    {
+     "file": "MTG Solo Saxophones/MTG Alto Sax.sfz",
+     "name": "Alto Sax",
+     "family": 8,
+     "level_db": -7.7
+    },
+    {
+     "file": "MTG Solo Saxophones/MTG Tenor Sax.sfz",
+     "name": "Tenor Sax",
+     "family": 8,
+     "level_db": -10.5
+    },
+    {
+     "file": "MTG Solo Saxophones/MTG Soprano Sax.sfz",
+     "name": "Soprano Sax",
+     "family": 8,
+     "level_db": -5.0
+    },
+    {
+     "file": "MTG Solo Saxophones/MTG Baritone Sax.sfz",
+     "name": "Baritone Sax",
+     "family": 8,
+     "level_db": -13.0
+    }
+   ],
+   "attribution": "MTG Solo Saxophones by the Music Technology Group, Universitat Pompeu Fabra, CC BY 4.0"
+  },
+  {
+   "id": "ixox-flute",
+   "name": "Ixox Flute",
+   "author": "Xavier Hosxe",
+   "license": "CC-BY-4.0",
+   "license_url": "https://creativecommons.org/licenses/by/4.0/",
+   "homepage": "https://github.com/sfzinstruments/Ixox.Flute",
+   "download": {
+    "url": "https://codeload.github.com/sfzinstruments/Ixox.Flute/zip/0cc54468bb0d2d9b32921958585caad65ba8df21",
+    "root": "Ixox.Flute-0cc54468bb0d2d9b32921958585caad65ba8df21"
+   },
+   "commit": "0cc54468bb0d2d9b32921958585caad65ba8df21",
+   "installed_bytes": 10215373,
+   "files": 162,
+   "content_sha256": "5a64f487e621edbde70e3bd39182bc456037b34e5e6607fd0244e1256593f67a",
+   "selection": "light",
+   "programs": [
+    {
+     "file": "Ixox Flute.sfz",
+     "name": "Ixox Flute",
+     "family": 9,
+     "level_db": -5.2
+    }
+   ],
+   "attribution": "Ixox Flute by Xavier Hosxe, CC BY 4.0"
+  },
+  {
+   "id": "freepats-ocarina",
+   "name": "Ocarina",
+   "author": "FreePats",
+   "license": "CC0-1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "homepage": "https://github.com/freepats/ocarina1",
+   "download": {
+    "url": "https://codeload.github.com/freepats/ocarina1/zip/241bdfde388624d9ea598ac183c3e50071c89924",
+    "root": "ocarina1-241bdfde388624d9ea598ac183c3e50071c89924"
+   },
+   "commit": "241bdfde388624d9ea598ac183c3e50071c89924",
+   "installed_bytes": 4475181,
+   "files": 17,
+   "content_sha256": "9168c09dd361aebdb1d1127d280c3c08efeee8aa44f70ba1de2bcfd8c9d051a9",
+   "selection": "light",
+   "programs": [
+    {
+     "file": "Ocarina 20241002.sfz",
+     "name": "Ocarina",
+     "family": 9,
+     "level_db": 6.9
+    }
+   ]
+  },
+  {
+   "id": "freepats-synth-square",
+   "name": "Synth Square",
+   "author": "FreePats",
+   "license": "CC0-1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "homepage": "https://github.com/freepats/synth-square",
+   "download": {
+    "url": "https://codeload.github.com/freepats/synth-square/zip/6d204b085af42f023770a3add2eeea9f9dbc5f14",
+    "root": "synth-square-6d204b085af42f023770a3add2eeea9f9dbc5f14"
+   },
+   "commit": "6d204b085af42f023770a3add2eeea9f9dbc5f14",
+   "installed_bytes": 7436514,
+   "files": 22,
+   "content_sha256": "a7b438927d19ba46b4787d987b45fc5c7e8683754948b9fb02c8cc719ae1f7a6",
+   "selection": "light",
+   "programs": [
+    {
+     "file": "SynthSquare 20200512.sfz",
+     "name": "Synth Square",
+     "family": 10,
+     "level_db": -2.2
+    }
+   ]
+  },
+  {
+   "id": "freepats-synth-calliope",
+   "name": "Synth Lead Calliope",
+   "author": "FreePats",
+   "license": "CC0-1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "homepage": "https://github.com/freepats/synth-calliope",
+   "download": {
+    "url": "https://codeload.github.com/freepats/synth-calliope/zip/b2a14048eeb82c8e6745a94221f1d559e22e2700",
+    "root": "synth-calliope-b2a14048eeb82c8e6745a94221f1d559e22e2700"
+   },
+   "commit": "b2a14048eeb82c8e6745a94221f1d559e22e2700",
+   "installed_bytes": 3812237,
+   "files": 19,
+   "content_sha256": "b4923010a24d36ebc05148c76f9200e5ee4be7a5f672708486d671c0b3b7bce2",
+   "selection": "light",
+   "programs": [
+    {
+     "file": "SynthCalliope 20200512.sfz",
+     "name": "Synth Calliope",
+     "family": 10,
+     "level_db": 6.1
+    }
+   ]
+  },
+  {
+   "id": "freepats-synth-fifths",
+   "name": "Synth Fifths",
+   "author": "FreePats",
+   "license": "CC0-1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "homepage": "https://github.com/freepats/synth-fifths",
+   "download": {
+    "url": "https://codeload.github.com/freepats/synth-fifths/zip/7ee6901252a818c257c387bdf89a0a52cc5cb3fc",
+    "root": "synth-fifths-7ee6901252a818c257c387bdf89a0a52cc5cb3fc"
+   },
+   "commit": "7ee6901252a818c257c387bdf89a0a52cc5cb3fc",
+   "installed_bytes": 8061294,
+   "files": 18,
+   "content_sha256": "572b299faa9898ada6549318ca5c0eb95c6ba066b9f4c52d365e9f23d71c2e5e",
+   "selection": "light",
+   "programs": [
+    {
+     "file": "SynthFifths 20200519.sfz",
+     "name": "Synth Fifths",
+     "family": 10,
+     "level_db": 0.0
+    }
+   ]
+  },
+  {
+   "id": "freepats-synth-bass-lead",
+   "name": "Synth Bass + Lead",
+   "author": "FreePats",
+   "license": "CC0-1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "homepage": "https://github.com/freepats/synth-bass-lead",
+   "download": {
+    "url": "https://codeload.github.com/freepats/synth-bass-lead/zip/426f32da700c42a4071b5061ee3bb2fc92de0680",
+    "root": "synth-bass-lead-426f32da700c42a4071b5061ee3bb2fc92de0680"
+   },
+   "commit": "426f32da700c42a4071b5061ee3bb2fc92de0680",
+   "installed_bytes": 4156997,
+   "files": 21,
+   "content_sha256": "4684be7380a33275a732bbfec4cf8aab3f98942c16da9b1d97cf8ea86cfdccc2",
+   "selection": "light",
+   "programs": [
+    {
+     "file": "SynthBassLead 20200522.sfz",
+     "name": "Synth Bass + Lead",
+     "family": 10,
+     "level_db": 1.5
+    }
+   ]
+  },
+  {
+   "id": "freepats-new-age",
+   "name": "New Age",
+   "author": "FreePats",
+   "license": "CC0-1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "homepage": "https://github.com/freepats/new-age",
+   "download": {
+    "url": "https://codeload.github.com/freepats/new-age/zip/f277fa2463180f2aee6f481c3d08644533f3ce98",
+    "root": "new-age-f277fa2463180f2aee6f481c3d08644533f3ce98"
+   },
+   "commit": "f277fa2463180f2aee6f481c3d08644533f3ce98",
+   "installed_bytes": 4617009,
+   "files": 19,
+   "content_sha256": "9e8040e5d4b88fad4195820a08232031542f234062001fb1e3c4c5a0c431ee85",
+   "selection": "light",
+   "programs": [
+    {
+     "file": "NewAge 20190730.sfz",
+     "name": "New Age Pad",
+     "family": 11,
+     "level_db": 0.9
+    }
+   ]
+  },
+  {
+   "id": "freepats-sweep-pad",
+   "name": "Sweep Pad",
+   "author": "FreePats",
+   "license": "CC0-1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "homepage": "https://github.com/freepats/sweep-pad",
+   "download": {
+    "url": "https://codeload.github.com/freepats/sweep-pad/zip/ed3e294fcec8c3ea3ec84471f8c7a75bc09eba04",
+    "root": "sweep-pad-ed3e294fcec8c3ea3ec84471f8c7a75bc09eba04"
+   },
+   "commit": "ed3e294fcec8c3ea3ec84471f8c7a75bc09eba04",
+   "installed_bytes": 3118336,
+   "files": 16,
+   "content_sha256": "eebdf264f543f120ae5652557f60d0b5941dec03cf45356c5ade272dd8f5657e",
+   "selection": "light",
+   "programs": [
+    {
+     "file": "SweepPad 20190813.sfz",
+     "name": "Sweep Pad",
+     "family": 11,
+     "level_db": 2.4
+    }
+   ]
+  },
+  {
+   "id": "freepats-synth-pad-choir",
+   "name": "Synth Pad Choir",
+   "author": "FreePats",
+   "license": "CC0-1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "homepage": "https://github.com/freepats/synth-pad-choir",
+   "download": {
+    "url": "https://codeload.github.com/freepats/synth-pad-choir/zip/b801f7fc3eee44f575cd480750aea4f6a16a07a9",
+    "root": "synth-pad-choir-b801f7fc3eee44f575cd480750aea4f6a16a07a9"
+   },
+   "commit": "b801f7fc3eee44f575cd480750aea4f6a16a07a9",
+   "installed_bytes": 6918210,
+   "files": 15,
+   "content_sha256": "b48248f494b5adeeeee299895651dedbb7eace57127c6f179335a9997449d17a",
+   "selection": "light",
+   "programs": [
+    {
+     "file": "SynthPadChoir 20200516.sfz",
+     "name": "Synth Pad Choir",
+     "family": 11,
+     "level_db": 1.6
+    }
+   ]
+  },
+  {
+   "id": "freepats-synth-pad-bowed",
+   "name": "Synth Pad Bowed",
+   "author": "FreePats",
+   "license": "CC0-1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "homepage": "https://github.com/freepats/synth-pad-bowed",
+   "download": {
+    "url": "https://codeload.github.com/freepats/synth-pad-bowed/zip/1646e448ff4cfa966496af3e07a68d7778c85d58",
+    "root": "synth-pad-bowed-1646e448ff4cfa966496af3e07a68d7778c85d58"
+   },
+   "commit": "1646e448ff4cfa966496af3e07a68d7778c85d58",
+   "installed_bytes": 12177067,
+   "files": 35,
+   "content_sha256": "38ee554488c147c2f79d32921bee074c957647600fc218ce90e899c1acb3be6b",
+   "selection": "light",
+   "programs": [
+    {
+     "file": "SynthPadBowed 20190719.sfz",
+     "name": "Synth Pad Bowed",
+     "family": 11,
+     "level_db": -1.5
+    }
+   ]
+  },
+  {
+   "id": "freepats-synth-soundtrack",
+   "name": "Synth Soundtrack",
+   "author": "FreePats",
+   "license": "CC0-1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "homepage": "https://github.com/freepats/synth-soundtrack",
+   "download": {
+    "url": "https://codeload.github.com/freepats/synth-soundtrack/zip/ecfc6372bf5ece4183b81ced3380758d60bcb4d9",
+    "root": "synth-soundtrack-ecfc6372bf5ece4183b81ced3380758d60bcb4d9"
+   },
+   "commit": "ecfc6372bf5ece4183b81ced3380758d60bcb4d9",
+   "installed_bytes": 10455497,
+   "files": 18,
+   "content_sha256": "18151f9c7fc894f6e686767f3fcf60b0d38fb2e916fdd231e108b350599daae9",
+   "selection": "light",
+   "programs": [
+    {
+     "file": "SynthSoundtrack 20200521.sfz",
+     "name": "Synth Soundtrack",
+     "family": 12,
+     "level_db": -1.1
+    }
+   ]
+  },
+  {
+   "id": "freepats-synth-crystal",
+   "name": "Synth Crystal",
+   "author": "FreePats",
+   "license": "CC0-1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "homepage": "https://github.com/freepats/synth-crystal",
+   "download": {
+    "url": "https://codeload.github.com/freepats/synth-crystal/zip/5db4d88550f124cfd26ffe6bd283befe3a35313f",
+    "root": "synth-crystal-5db4d88550f124cfd26ffe6bd283befe3a35313f"
+   },
+   "commit": "5db4d88550f124cfd26ffe6bd283befe3a35313f",
+   "installed_bytes": 2731476,
+   "files": 14,
+   "content_sha256": "9a0f01acb12af1ce967ca36660acb60a06d6021e91de729e7169089d173d8d4f",
+   "selection": "light",
+   "programs": [
+    {
+     "file": "SynthCrystal 20190812.sfz",
+     "name": "Synth Crystal",
+     "family": 12,
+     "level_db": -0.6
+    }
+   ]
+  },
+  {
+   "id": "freepats-synth-goblins",
+   "name": "Synth Goblins",
+   "author": "FreePats",
+   "license": "CC0-1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "homepage": "https://github.com/freepats/synth-goblins",
+   "download": {
+    "url": "https://codeload.github.com/freepats/synth-goblins/zip/f6034596936ddb8f94832106a6d13c19d7ac07ea",
+    "root": "synth-goblins-f6034596936ddb8f94832106a6d13c19d7ac07ea"
+   },
+   "commit": "f6034596936ddb8f94832106a6d13c19d7ac07ea",
+   "installed_bytes": 11146028,
+   "files": 21,
+   "content_sha256": "6242ce20b936627748685a52f4a9eb6dd75ece1deb4e7f9cc0e826b9d0a65e7f",
+   "selection": "light",
+   "programs": [
+    {
+     "file": "SynthGoblins 20200612.sfz",
+     "name": "Synth Goblins",
+     "family": 12,
+     "level_db": 0.2
+    }
+   ]
+  },
+  {
+   "id": "freepats-synth-scifi",
+   "name": "Synth Sci-Fi",
+   "author": "FreePats",
+   "license": "CC0-1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "homepage": "https://github.com/freepats/synth-scifi",
+   "download": {
+    "url": "https://codeload.github.com/freepats/synth-scifi/zip/b630598bd2832bcf69a8d8ff7cc61f90f2b51421",
+    "root": "synth-scifi-b630598bd2832bcf69a8d8ff7cc61f90f2b51421"
+   },
+   "commit": "b630598bd2832bcf69a8d8ff7cc61f90f2b51421",
+   "installed_bytes": 14083292,
+   "files": 24,
+   "content_sha256": "d29564eedceec048fb14a8b290e180bc86bb549228da76f44e3411a2eb56b630",
+   "selection": "light",
+   "programs": [
+    {
+     "file": "SynthSciFi 20200517.sfz",
+     "name": "Synth Sci-Fi",
+     "family": 12,
+     "level_db": 0.5
+    }
+   ]
+  },
+  {
+   "id": "freepats-bagpipe",
+   "name": "Bagpipe",
+   "author": "FreePats",
+   "license": "CC0-1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "homepage": "https://github.com/freepats/bagpipe",
+   "download": {
+    "url": "https://codeload.github.com/freepats/bagpipe/zip/496f2f6e82f226d650e270c0f0ad5febbebec249",
+    "root": "bagpipe-496f2f6e82f226d650e270c0f0ad5febbebec249"
+   },
+   "commit": "496f2f6e82f226d650e270c0f0ad5febbebec249",
+   "installed_bytes": 21869380,
+   "files": 45,
+   "content_sha256": "624153f17683b165df1633e2f315889cadcd7dc0f9ab0409a4f07e94601dfe1d",
+   "selection": "light",
+   "programs": [
+    {
+     "file": "Bagpipe 20260806.sfz",
+     "name": "Bagpipe (G)",
+     "family": 13,
+     "level_db": -2.8
+    }
+   ]
+  },
+  {
+   "id": "freepats-world-percussion",
+   "name": "World Percussion",
+   "author": "FreePats",
+   "license": "CC0-1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "homepage": "https://github.com/freepats/world-percussion",
+   "download": {
+    "url": "https://codeload.github.com/freepats/world-percussion/zip/e54eb2912a0d6d4444ab205d52f778e27da0fc96",
+    "root": "world-percussion-e54eb2912a0d6d4444ab205d52f778e27da0fc96"
+   },
+   "commit": "e54eb2912a0d6d4444ab205d52f778e27da0fc96",
+   "installed_bytes": 8632588,
+   "files": 244,
+   "content_sha256": "6e3e7dec2ae562e021d68ec82c579aaa0529a7d9da2c7eabf883d4d24869b45f",
+   "selection": "light",
+   "programs": [
+    {
+     "file": "WorldPercussion 20200905.sfz",
+     "name": "World Percussion",
+     "family": 14,
+     "level_db": -16.3
+    }
+   ]
+  },
+  {
+   "id": "freepats-synthesizer-percussion",
+   "name": "Synthesizer Percussion",
+   "author": "FreePats",
+   "license": "CC0-1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "homepage": "https://github.com/freepats/synthesizer-percussion",
+   "download": {
+    "url": "https://codeload.github.com/freepats/synthesizer-percussion/zip/39bbabce8e0e10aa259d5d94fca329f668733185",
+    "root": "synthesizer-percussion-39bbabce8e0e10aa259d5d94fca329f668733185"
+   },
+   "commit": "39bbabce8e0e10aa259d5d94fca329f668733185",
+   "installed_bytes": 1849080,
+   "files": 29,
+   "content_sha256": "cba1d8dd5fd5bb64d243777c91d5df9176663cc4a714802ea09528937c6d5659",
+   "selection": "light",
+   "programs": [
+    {
+     "file": "SynthesizerPercussion-20220718.sfz",
+     "name": "Synthesizer Percussion",
+     "family": 14,
+     "level_db": -6.4
+    }
+   ]
+  },
+  {
+   "id": "freepats-colombo-kit",
+   "name": "Colombo Drumkit",
+   "author": "FreePats (Colombo ADK)",
+   "license": "GPL-2.0",
+   "license_url": "https://www.gnu.org/licenses/old-licenses/gpl-2.0.html",
+   "homepage": "https://github.com/freepats/colomboADK",
+   "download": {
+    "url": "https://codeload.github.com/freepats/colomboADK/zip/7aad6f18af3bc6c9927db3f5ac8379e652b14f94",
+    "root": "colomboADK-7aad6f18af3bc6c9927db3f5ac8379e652b14f94"
+   },
+   "commit": "7aad6f18af3bc6c9927db3f5ac8379e652b14f94",
+   "installed_bytes": 10179127,
+   "files": 88,
+   "content_sha256": "b9a7e49603d7d5d91dbb264452a8c77e87ffcbd8b2b4b2421ca9b3d8385bb521",
+   "selection": "light",
+   "programs": [
+    {
+     "file": "ColomboADK FreePats 20200530.sfz",
+     "name": "Colombo Drumkit",
+     "family": 14,
+     "level_db": -12.7
+    }
+   ]
+  },
+  {
+   "id": "freepats-muldjord-kit",
+   "name": "MuldjordKit",
+   "author": "DrumGizmo team (FreePats version)",
+   "license": "CC-BY-4.0",
+   "license_url": "https://creativecommons.org/licenses/by/4.0/",
+   "homepage": "https://github.com/freepats/muldjordkit",
+   "download": {
+    "url": "https://codeload.github.com/freepats/muldjordkit/zip/719fe72bc6693b94f1229674e202881145ab44ed",
+    "root": "muldjordkit-719fe72bc6693b94f1229674e202881145ab44ed"
+   },
+   "commit": "719fe72bc6693b94f1229674e202881145ab44ed",
+   "installed_bytes": 168101995,
+   "files": 373,
+   "content_sha256": "f99aef40af76ae5f85ced68aa1d4fd6404e52901104c426213a823fd9771a095",
+   "selection": "large",
+   "programs": [
+    {
+     "file": "MuldjordKit 20201018.sfz",
+     "name": "MuldjordKit",
+     "family": 14,
+     "level_db": -9.4
+    }
+   ],
+   "attribution": "MuldjordKit by the DrumGizmo team, CC BY 4.0"
+  },
+  {
+   "id": "karoryfer-gogodze-phu-vol-ii",
+   "name": "Gogodze Phu Vol II",
+   "author": "Karoryfer Samples",
+   "license": "CC0-1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "homepage": "https://shop.karoryfer.com/pages/free-gogodze-phu-vol-ii",
+   "download": {
+    "url": "https://codeload.github.com/sfzinstruments/karoryfer.gogodze-phu-vol-ii/zip/69a0274cdc39c99c3098cde1bc3789690de86d62",
+    "root": "karoryfer.gogodze-phu-vol-ii-69a0274cdc39c99c3098cde1bc3789690de86d62"
+   },
+   "commit": "69a0274cdc39c99c3098cde1bc3789690de86d62",
+   "installed_bytes": 493835820,
+   "files": 1834,
+   "content_sha256": "50551dc8c53118593ea971f7aca8ab9b34210b856a61e082c36bbfba60713bbf",
+   "selection": "large",
+   "programs": [
+    {
+     "file": "Programs/Kit.sfz",
+     "name": "Gogodze Phu Kit",
+     "family": 14,
+     "level_db": -7.1
+    }
+   ]
+  }
+ ]
+}

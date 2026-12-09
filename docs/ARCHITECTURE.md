@@ -113,7 +113,12 @@ pas empaqueté.
    fichier est là, sinon un son de la même famille) et les prises (PerfEvent::sfz, un numéro par fichier) ; niveau
    +3 dB, mesuré contre le piano de GeneralUser GS ; (4) l'Exporter avec sfizz — fait avec (3) (hors ligne, rendu à
    la fréquence du fichier) ; (5) le gestionnaire
-   de bibliothèque (téléchargement à la demande, licence affichée, jamais « NC »). La réverbération des sons SFZ
+   de bibliothèque (téléchargement à la demande, licence affichée, jamais « NC »). Le catalogue est fait
+   (data/sfz-catalog.json, tools/sfz-catalog) : instruments de Freepats et de sfzinstruments (Karoryfer, MTG,
+   Salamander…), chacun figé sur un commit et téléchargé en zip GitHub, vérifié après décompression par une
+   empreinte de son contenu (fichier par fichier, insensible à la façon dont GitHub refait le zip) ; licences lues
+   dans chaque dépôt ; chargement dans sfizz et niveau mesurés ; dépôts dont git abîme les échantillons écartés.
+   Reste l'application : téléchargement, décompression en flux, vérification, installation, fenêtre. La réverbération des sons SFZ
    pourra passer par l'effet fverb de sfizz ; il n'a pas de chorus.
    **bêta 0.1** (fait) : banque *Ritournelle 80s* calculée à la compilation (`tools/synthbank` : ondes à bande
    limitée en boucles exactes, FM à deux opérateurs, filtre et enveloppes SoundFont, couches désaccordées,
