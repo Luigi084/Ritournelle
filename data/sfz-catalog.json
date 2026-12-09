@@ -643,6 +643,175 @@
    ]
   },
   {
+   "id": "vsco-2-ce",
+   "name": "VSCO 2 Community Edition (orchestra)",
+   "author": "Versilian Studios (Sam Gossner, Simon Dalzell)",
+   "license": "CC0-1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "homepage": "https://versilian-studios.com/vsco-community/",
+   "download": {
+    "url": "https://codeload.github.com/sgossner/VSCO-2-CE/zip/6dd651d55dde97fd4028699be9d4481f26917891",
+    "root": "VSCO-2-CE-6dd651d55dde97fd4028699be9d4481f26917891"
+   },
+   "commit": "6dd651d55dde97fd4028699be9d4481f26917891",
+   "installed_bytes": 3238104343,
+   "files": 3273,
+   "content_sha256": "c66961ba2180042b1c687b5c0483025efd92e74d7afc3f6be11651d79af16e35",
+   "selection": "large",
+   "programs": [
+    {
+     "file": "SViolinVib.sfz",
+     "name": "Solo Violin",
+     "family": 5,
+     "level_db": -3.4
+    },
+    {
+     "file": "ViolinEnsTrem.sfz",
+     "name": "Violins Tremolo",
+     "family": 5,
+     "level_db": -11.8
+    },
+    {
+     "file": "ViolinEnsPizz.sfz",
+     "name": "Violins Pizzicato",
+     "family": 5,
+     "level_db": -16.5
+    },
+    {
+     "file": "CelloEnsPizz.sfz",
+     "name": "Cellos Pizzicato",
+     "family": 5,
+     "level_db": -11.5
+    },
+    {
+     "file": "Harp.sfz",
+     "name": "Harp",
+     "family": 5,
+     "level_db": -15.2
+    },
+    {
+     "file": "Timpani.sfz",
+     "name": "Orchestral Timpani",
+     "family": 5,
+     "level_db": -21.7
+    },
+    {
+     "file": "ViolinEnsSusVib.sfz",
+     "name": "Violins",
+     "family": 6,
+     "level_db": -12.9
+    },
+    {
+     "file": "ViolaEnsSusVib.sfz",
+     "name": "Violas",
+     "family": 6,
+     "level_db": -1.6
+    },
+    {
+     "file": "CelloEnsSusVib.sfz",
+     "name": "Cellos",
+     "family": 6,
+     "level_db": -3.1
+    },
+    {
+     "file": "ContrabassSusVB.sfz",
+     "name": "Contrabasses",
+     "family": 6,
+     "level_db": -4.4
+    },
+    {
+     "file": "TrumpetSus.sfz",
+     "name": "Trumpet",
+     "family": 7,
+     "level_db": -5.5
+    },
+    {
+     "file": "TromboneSus.sfz",
+     "name": "Trombone",
+     "family": 7,
+     "level_db": -11.2
+    },
+    {
+     "file": "FHornSus.sfz",
+     "name": "French Horn",
+     "family": 7,
+     "level_db": -4.8
+    },
+    {
+     "file": "TubaSus.sfz",
+     "name": "Tuba",
+     "family": 7,
+     "level_db": -14.3
+    },
+    {
+     "file": "OboeSusVib.sfz",
+     "name": "Oboe",
+     "family": 8,
+     "level_db": -15.2
+    },
+    {
+     "file": "ClarinetSus.sfz",
+     "name": "Clarinet",
+     "family": 8,
+     "level_db": -9.5
+    },
+    {
+     "file": "BassoonSus.sfz",
+     "name": "Bassoon",
+     "family": 8,
+     "level_db": -0.6
+    },
+    {
+     "file": "FluteSusVib.sfz",
+     "name": "Flute",
+     "family": 9,
+     "level_db": -17.5
+    },
+    {
+     "file": "PiccoloSus.sfz",
+     "name": "Piccolo",
+     "family": 9,
+     "level_db": -6.8
+    },
+    {
+     "file": "OrganLoud.sfz",
+     "name": "Church Organ",
+     "family": 2,
+     "level_db": -7.5
+    },
+    {
+     "file": "OrganQuiet.sfz",
+     "name": "Church Organ (soft)",
+     "family": 2,
+     "level_db": -15.3
+    },
+    {
+     "file": "Glockenspiel.sfz",
+     "name": "Glockenspiel",
+     "family": 1,
+     "level_db": -24.7
+    },
+    {
+     "file": "Marimba.sfz",
+     "name": "Marimba",
+     "family": 1,
+     "level_db": -22.3
+    },
+    {
+     "file": "Xylophone.sfz",
+     "name": "Xylophone",
+     "family": 1,
+     "level_db": -6.4
+    },
+    {
+     "file": "VSUpright1.sfz",
+     "name": "VS Upright Piano",
+     "family": 0,
+     "level_db": -0.8
+    }
+   ]
+  },
+  {
    "id": "freepats-timpani",
    "name": "Timpani",
    "author": "FreePats",

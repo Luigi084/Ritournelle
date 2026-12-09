@@ -41,7 +41,7 @@ done > check.tsv
 python3 make_catalog.py clones check.tsv
 ```
 
-Last made: 2026-12-09, 51 instruments, 61 programs (38 under 50 MiB: 354 MiB; 13 larger: 2.7 GiB).
+Last made: 2026-12-09, 52 instruments, 86 programs (38 under 50 MiB: 354 MiB; 14 larger: 5.7 GiB, VSCO 2 CE alone 3 GiB).
 
 ## Levels
 
